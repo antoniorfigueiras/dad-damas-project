@@ -1,18 +1,17 @@
 # Projeto DAD - Grupo 37
 
-Projeto da unidade curricular Desenvolvimento de Aplicações Distribuídas (Engenharia Informática, ESTG/IPLeiria, 2026/27).
-
-Para a entrega intermédia estamos a usar o código base dos tutoriais (`ricardogomes/DAD-Tutorials`) já configurado para o grupo `dad-group-37`.
+Plataforma online de Damas Portuguesas (regras da Federação Portuguesa de Damas), projeto da unidade curricular Desenvolvimento de Aplicações Distribuídas (Engenharia Informática, ESTG/IPLeiria, 2026/27).
 
 ## Estrutura
 
-- `api/` - Backend Laravel (SQLite)
-- `frontend/` - Frontend Vue
-- `websockets/` - Servidor WebSockets (Node.js + Socket.IO)
+- `api/` - API REST em Laravel (SQLite)
+- `websockets/` - Servidor WebSocket (Node.js + Socket.IO): jogos em tempo real, motor de regras FPD, bot, chat
+- `frontend/` - SPA em Vue 3
 - `deployment/` - Dockerfiles e ficheiros Kubernetes
-- `justfile` - Comandos de build/push/deploy (opcional)
-- `setupEntregaIntermedia.md` - Passos para o deploy da entrega intermédia
+- `justfile` - Atalhos de build, push e deploy
+- `docs/guia.md` - Como correr localmente, testar e fazer deploy
 - `docs/alteracoes.md` - Alterações feitas depois da entrega intermédia e como testar cada uma
+- `setupEntregaIntermedia.md` - Passos usados no deploy da entrega intermédia
 
 ## URLs em produção (VPN/Intranet ESTG)
 
@@ -20,34 +19,14 @@ Para a entrega intermédia estamos a usar o código base dos tutoriais (`ricardo
 - API: http://api-dad-group-37-172.22.21.253.sslip.io
 - WebSockets: http://ws-dad-group-37-172.22.21.253.sslip.io
 
-## Correr localmente
+## Arranque rápido (local)
 
-Requisitos: PHP 8.5 + Composer e Node.js 24 (24.12+).
-
-Backend (`http://localhost:8000`):
 ```bash
-cd api
-composer install
-cp .env.example .env
-php artisan key:generate
-php artisan migrate --seed
-php artisan serve
+cd api && composer install && cp .env.example .env && php artisan key:generate && php artisan migrate --seed && php artisan serve
+cd websockets && npm install && cp .env.example .env && npm run dev
+cd frontend && npm install && npm run dev
 ```
 
-Frontend:
-```bash
-cd frontend
-npm install
-npm run dev
-```
+Definir o mesmo `WS_API_TOKEN` em `api/.env` e `websockets/.env`. Detalhes, testes e deploy em [`docs/guia.md`](docs/guia.md).
 
-WebSockets (`http://localhost:3000`):
-```bash
-cd websockets
-npm install
-npm run dev
-```
-
-O servidor WS valida os logins na API (`API_URL`, por omissão `http://localhost:8000`), por isso a API tem de estar a correr. Para gravar os jogos terminados, definir o mesmo `WS_API_TOKEN` no `api/.env` e no ambiente do WS.
-
-Contas de teste (password: `password`): `test@example.com` e `second@example.com`.
+Contas de teste (password `password`): `test@example.com`, `second@example.com`, `player1@example.com`, `player2@example.com`.
