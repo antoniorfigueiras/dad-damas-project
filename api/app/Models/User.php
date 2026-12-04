@@ -35,7 +35,13 @@ class User extends Authenticatable
             'password' => 'hashed',
             'blocked' => 'boolean',
             'custom' => 'array',
+            'coins_balance' => 'integer',
         ];
+    }
+
+    public function coinTransactions(): HasMany
+    {
+        return $this->hasMany(CoinTransaction::class);
     }
 
     public function isAdmin(): bool

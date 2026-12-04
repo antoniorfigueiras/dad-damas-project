@@ -104,3 +104,38 @@ just laravel-seed
 2. A meio de um jogo contra outro utilizador, fazer refresh → volta ao jogo com a mesma cor.
 3. Em DevTools → Application → Local Storage, alterar `damas-token` para um valor qualquer e fazer refresh → a aplicação abre sem sessão e a chave é apagada.
 4. Logout → a chave `damas-token` desaparece e um refresh mantém a sessão terminada.
+
+---
+
+## 5. Peões e carteira (compras e levantamentos)
+
+**Enunciado.** Secção 3: jogos competitivos e torneios pagam inscrição numa moeda virtual; os jogadores compram moeda e levantam através do gateway de pagamentos, com uma taxa fixa de 10% em ambas as operações; os jogadores gerem a carteira e veem o histórico de transações. Anexo A: validação de `type`, `reference` e `value` também na plataforma.
+
+**Regras definidas pelo grupo.**
+- Moeda: **Peões**. Taxa de câmbio: **1 € = 10 Peões**.
+- **Compra:** o jogador paga V € (inteiro de 1 a 99) e recebe V × 10 Peões menos 10%. Ex.: 10 € → 90 Peões (a plataforma fica com 1 €).
+- **Levantamento:** o jogador recebe V € (inteiro de 1 a 99) e paga V × 10 Peões mais 10%. Ex.: receber 10 € custa 110 Peões. A taxa é cobrada em Peões porque o gateway só aceita valores inteiros em euros.
+- Os administradores não têm carteira.
+- Os valores estão em `api/config/wallet.php` (passam para as definições do administrador numa tarefa seguinte).
+
+**O que mudou.**
+- Base de dados: coluna `users.coins_balance` e tabela `coin_transactions` (tipo, estado, Peões com sinal, euros, taxa em euros, método e referência de pagamento, jogo associado). Os tipos `EntryFee`, `Prize`, `Refund` e `Bonus` já ficam preparados para os jogos competitivos e torneios.
+- `App\Services\Wallet`: todas as alterações ao saldo passam por aqui, sempre com a transação registada na mesma transação da BD. O débito é um `UPDATE` condicional (`coins_balance >= custo`), por isso pedidos em simultâneo nunca deixam o saldo negativo.
+- `App\Services\PaymentGateway`: validação das referências (MBWAY, PAYPAL, IBAN, MB, VISA) e chamadas a `/api/payments` e `/api/withdraws`. Erros: `422` do gateway → `422` com a mensagem; gateway em baixo → `503`; outro erro → `502`.
+- Compra: só depois de o gateway aceitar é que o saldo é creditado.
+- Levantamento: o saldo é debitado primeiro (transação `Pending`) para não poder ser gasto duas vezes; se o gateway recusar, a transação fica `Failed` e o saldo é reposto; se aceitar, fica `Completed`.
+- Endpoints (autenticados): `GET /api/wallet`, `GET /api/wallet/transactions?type=`, `POST /api/wallet/purchases`, `POST /api/wallet/withdrawals` (corpo `{ type, reference, value }`).
+- Frontend: página **Carteira** (`/wallet`, só com sessão iniciada) com saldo, formulário de compra/levantamento (mostra quantos Peões recebe ou quanto custa antes de confirmar, valida a referência enquanto se escreve) e histórico paginado com filtro por tipo. Ligação "Carteira" na barra de navegação para jogadores.
+
+**Ficheiros.** `api/database/migrations/2026_12_04_100000_create_coin_transactions_table.php`, `api/config/wallet.php`, `api/app/Models/CoinTransaction.php`, `api/app/Models/User.php`, `api/app/Services/Wallet.php`, `api/app/Services/PaymentGateway.php`, `api/app/Exceptions/PaymentFailedException.php`, `api/app/Http/Controllers/WalletController.php`, `api/routes/api.php`, `api/tests/Feature/WalletTest.php`, `api/.env.example`, `frontend/src/lib/payments.js`, `frontend/src/stores/wallet.js`, `frontend/src/pages/wallet/WalletPage.vue`, `frontend/src/router/index.js`, `frontend/src/components/layout/NavBar.vue`.
+
+**Como testar.**
+- Automático: `cd api && php artisan migrate && php artisan test` → `WalletTest` cobre compra, validação de todas as referências e valores, recusa do gateway, levantamento, saldo insuficiente, reposição do saldo e acesso de administradores. O gateway é simulado com `Http::fake`.
+- Manual (usa o gateway real da cadeira):
+  1. Login com `test@example.com` → Carteira → Comprar, MB WAY `915785345`, 5 € → saldo 45 Peões e transação "Compra · Concluída".
+  2. Comprar com MB WAY `901645932` (conta inexistente no gateway) → erro do gateway e o saldo não muda.
+  3. Comprar com MB WAY `915785345` e 6 € (acima do limite MB WAY de 5 €) → recusado pelo gateway.
+  4. Escrever uma referência mal formatada (ex.: `12345`) → o botão fica desativado; via API (`curl`/Postman) responde `422` sem chamar o gateway.
+  5. Levantar 2 € para IBAN `PT50123456781234567812349` → custa 22 Peões, transação "Levantamento · Concluída".
+  6. Levantar para IBAN `XX50123456781234567812349` → erro do gateway, transação "Falhada" e saldo reposto.
+  7. Tentar levantar mais do que o saldo permite → "Saldo insuficiente".

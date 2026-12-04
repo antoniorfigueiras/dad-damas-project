@@ -18,6 +18,13 @@ const authStore = useAuthStore()
     <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
       <RouterLink to="/" class="text-lg font-semibold">DAD Intermediate Submission</RouterLink>
       <RouterLink to="/lobby" class="text-sm font-medium hover:underline">Jogar</RouterLink>
+      <RouterLink
+        v-if="authStore.isLoggedIn && authStore.user?.type === 'P'"
+        to="/wallet"
+        class="text-sm font-medium hover:underline"
+      >
+        Carteira
+      </RouterLink>
       <NavigationMenu>
         <NavigationMenuList>
           <NavigationMenuItem>
