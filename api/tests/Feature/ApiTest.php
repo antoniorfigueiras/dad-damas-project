@@ -52,41 +52,32 @@ test('utilizador bloqueado não consegue fazer login', function () {
         ->assertJsonPath('message', 'A conta encontra-se bloqueada.');
 });
 
-test('CRUD básico de jogos e partidas funciona para utilizadores autenticados', function () {
-    $p1 = User::factory()->create(['nickname' => 'jog1']);
-    $p2 = User::factory()->create(['nickname' => 'jog2']);
+test('jogadores não podem criar nem alterar jogos e partidas', function () {
+    $p1 = User::factory()->create();
+    $p2 = User::factory()->create();
 
-    $matchRes = $this->actingAs($p1)->postJson('/api/matches', [
+    $game = Game::create([
         'type' => 'Rapid',
-        'opening_type' => '2-move',
         'player1_user_id' => $p1->id,
         'player2_user_id' => $p2->id,
-    ])->assertCreated();
-
-    $matchId = $matchRes->json('id');
-
-    $gameRes = $this->actingAs($p1)->postJson('/api/games', [
-        'type' => 'Rapid',
-        'opening_type' => '2-move',
-        'player1_user_id' => $p1->id,
-        'player2_user_id' => $p2->id,
-        'match_id' => $matchId,
-    ])->assertCreated();
-
-    $gameId = $gameRes->json('id');
-
-    $this->actingAs($p1)->patchJson("/api/games/{$gameId}", [
         'status' => 'Ended',
+        'winner_user_id' => $p2->id,
+        'loser_user_id' => $p1->id,
+    ]);
+
+    $this->actingAs($p1)->postJson('/api/games', [
+        'type' => 'Rapid',
+        'player1_user_id' => $p1->id,
+        'player2_user_id' => $p2->id,
+    ])->assertMethodNotAllowed();
+
+    $this->actingAs($p1)->patchJson("/api/games/{$game->id}", [
         'winner_user_id' => $p1->id,
-        'loser_user_id' => $p2->id,
-        'end_reason' => 'CaptureAll',
-        'player1_captures' => 12,
-        'player2_captures' => 5,
-        'total_moves' => 38,
-        'moves_notation' => ['9-13', '21-17'],
-    ])->assertOk()
-        ->assertJsonPath('winner_user_id', $p1->id)
-        ->assertJsonPath('player1_captures', 12);
+    ])->assertMethodNotAllowed();
+
+    $this->actingAs($p1)->postJson('/api/matches', [])->assertMethodNotAllowed();
+
+    expect($game->fresh()->winner_user_id)->toBe($p2->id);
 
     $this->actingAs($p1)->getJson('/api/games?mine=1')
         ->assertOk()

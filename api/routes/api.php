@@ -28,15 +28,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/users/me', [UserController::class, 'update']);
     Route::delete('/users/me', [UserController::class, 'destroy']);
 
-    // Jogos (Damas)
+    // Jogos e partidas: só leitura, os resultados são gravados pelo servidor WS
     Route::get('/games', [GameController::class, 'index']);
-    Route::post('/games', [GameController::class, 'store']);
     Route::get('/games/{game}', [GameController::class, 'show']);
-    Route::patch('/games/{game}', [GameController::class, 'update']);
-
-    // Partidas (Matches)
     Route::get('/matches', [MatchController::class, 'index']);
-    Route::post('/matches', [MatchController::class, 'store']);
     Route::get('/matches/{match}', [MatchController::class, 'show']);
-    Route::patch('/matches/{match}', [MatchController::class, 'update']);
 });
