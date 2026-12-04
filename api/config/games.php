@@ -8,4 +8,11 @@ return [
     // Jogos competitivos: inscrição por jogador; o vencedor leva o pote menos a taxa da plataforma
     'ranked_entry_fee' => 10,
     'ranked_platform_fee_percent' => 10,
+
+    // Torneios: a plataforma fica com a taxa e o resto do pote é repartido no fim.
+    // O finalista e cada semifinalista vencido recebem a sua parte; o campeão fica com o restante.
+    'tournament_platform_fee_percent' => 10,
+    'tournament_finalist_percent' => 30,
+    'tournament_semifinalist_percent' => 10,
+    'tournament_sizes' => [4, 8, 16],
 ];

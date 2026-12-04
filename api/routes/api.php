@@ -5,9 +5,11 @@ use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatisticsController;
+use App\Http\Controllers\TournamentController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WalletController;
 use App\Http\Controllers\WsGameController;
+use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\VerifyWsToken;
 use Illuminate\Support\Facades\Route;
 
@@ -17,10 +19,13 @@ Route::post('/register', [AuthController::class, 'register']);
 Route::get('/statistics', [StatisticsController::class, 'summary']);
 Route::get('/leaderboards', [StatisticsController::class, 'leaderboards']);
 Route::get('/settings', [SettingsController::class, 'show']);
+Route::get('/tournaments', [TournamentController::class, 'index']);
+Route::get('/tournaments/{tournament}', [TournamentController::class, 'show']);
 
 // Integração interna servidor WebSocket -> API
 Route::middleware(VerifyWsToken::class)->prefix('ws')->group(function () {
     Route::get('/users/{user}', [WsGameController::class, 'user']);
+    Route::get('/tournament-matches/{match}', [WsGameController::class, 'tournamentMatch']);
     Route::post('/games', [WsGameController::class, 'store']);
     Route::post('/games/interrupt', [WsGameController::class, 'interrupt']);
     Route::post('/games/{game}/end', [WsGameController::class, 'end']);
@@ -47,4 +52,16 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/games/{game}', [GameController::class, 'show']);
     Route::get('/matches', [MatchController::class, 'index']);
     Route::get('/matches/{match}', [MatchController::class, 'show']);
+
+    // Torneios: inscrição dos jogadores
+    Route::post('/tournaments/{tournament}/registration', [TournamentController::class, 'register']);
+    Route::delete('/tournaments/{tournament}/registration', [TournamentController::class, 'unregister']);
+
+    // Torneios: gestão pelo administrador
+    Route::middleware(EnsureUserIsAdmin::class)->group(function () {
+        Route::post('/tournaments', [TournamentController::class, 'store']);
+        Route::post('/tournaments/{tournament}/start', [TournamentController::class, 'start']);
+        Route::post('/tournaments/{tournament}/cancel', [TournamentController::class, 'cancel']);
+        Route::post('/tournament-matches/{match}/walkover', [TournamentController::class, 'walkover']);
+    });
 });

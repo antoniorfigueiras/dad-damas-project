@@ -21,6 +21,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | `game:lobby-leave` | – |
 | `game:create` | `{ mode: 'casual'\|'ranked'\|'bot', color: 'w'\|'b'\|'random', isPublic, timeControl: { base, increment } \| null, botLevel: 1-4 }` → ack `{ gameId, color }` |
 | `game:join` | `{ gameId }` → ack `{ gameId, color }` |
+| `game:tournament` | `{ matchId }` → ack `{ gameId, color }` – abre (ou reutiliza) o jogo de um encontro de torneio; só para os dois jogadores do encontro. O jogo começa quando os dois estão na página do jogo |
 | `game:cancel` | `{ gameId }` (criador, antes de alguém entrar) |
 | `game:spectate` / `game:spectate-leave` | `{ gameId }` (jogos públicos) |
 | `game:get` | `{ gameId }` → ack `{ game }` |
@@ -33,7 +34,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | Evento | Payload |
 |---|---|
 | `game:lobby` | lista de jogos abertos e em curso (públicos) |
-| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, ... }` (nos competitivos cada jogador tem `rating`) |
+| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, tournament: { id, name, round, rounds, matchId } ou null, ... }` (nos competitivos e de torneio cada jogador tem `rating`) |
 | `game:ended` | `{ gameId, result: { winner: 'w'\|'b'\|null, reason } }` |
 | `game:player-away` | `{ gameId, color, graceMs }` |
 | `game:player-back` | `{ gameId, color }` |
@@ -43,4 +44,4 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 ## Persistência na API Laravel (`game/persist.js`)
 Configurar `API_URL` e `WS_API_TOKEN` no ambiente do servidor WebSocket (e `WS_API_TOKEN` no `.env` do Laravel).
 Só são gravados jogos entre dois utilizadores registados:
-- `POST /api/ws/games` quando o jogo começa (nos competitivos a API cobra as inscrições), `POST /api/ws/games/{id}/end` quando termina (prémio e rating) e `POST /api/ws/games/interrupt` no arranque do servidor (devolve as inscrições dos jogos perdidos). Todos com `Authorization: Bearer <WS_API_TOKEN>`.
+- `POST /api/ws/games` quando o jogo começa (nos competitivos a API cobra as inscrições), `POST /api/ws/games/{id}/end` quando termina (prémio e rating) e `POST /api/ws/games/interrupt` no arranque do servidor (devolve as inscrições dos jogos perdidos; num torneio o encontro volta a poder ser jogado). `GET /api/ws/tournament-matches/{id}` dá os jogadores e o ritmo de um encontro de torneio. Todos com `Authorization: Bearer <WS_API_TOKEN>`.

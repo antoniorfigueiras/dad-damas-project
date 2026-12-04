@@ -9,7 +9,7 @@ import { getUser } from '../state/connection.js';
 import { createGame, getGame, allGames, gamesOfPlayer, scheduleCleanup, removeGame } from '../state/games.js';
 import { initialState, play, applyMove, legalMoves, resign, timeout, forfeit, agreeDraw, canOfferDraw, opponent } from '../game/engine.js';
 import { chooseMove } from '../game/bot.js';
-import { gameEnded, gameStarted, rankedCheck } from '../game/persist.js';
+import { gameEnded, gameStarted, rankedCheck, tournamentMatch } from '../game/persist.js';
 
 const LOBBY_ROOM = 'lobby';
 const DISCONNECT_GRACE_MS = 60 * 1000;
@@ -57,6 +57,7 @@ function summary(game) {
     players: { w: publicPlayer(game.players.w), b: publicPlayer(game.players.b) },
     spectators: game.spectators.size,
     stakes: game.stakes ?? null,
+    tournament: game.tournament ?? null,
     createdAt: game.createdAt,
   };
 }
@@ -87,6 +88,8 @@ let io = null;
 function broadcastLobby() {
   const list = allGames()
     .filter((g) => g.status !== 'ended' && g.mode !== 'bot' && (g.isPublic || g.status === 'waiting'))
+    // Um jogo de torneio à espera está reservado aos dois jogadores do encontro
+    .filter((g) => !(g.tournament && g.status === 'waiting'))
     .map(summary);
   io.to(LOBBY_ROOM).emit('game:lobby', list);
 }
@@ -147,7 +150,7 @@ function finish(game, endedState) {
   scheduleCleanup(game.id);
   gameEnded(game).then((r) => {
     if (!r.ok) return console.error(`[jogo ${game.id}] não foi possível guardar o resultado`, r.status);
-    if (game.mode === 'ranked' && r.data) {
+    if (game.mode !== 'casual' && r.data) {
       // player1 = brancas, player2 = pretas
       game.ratingChange = { w: r.data.player1_rating_change, b: r.data.player2_rating_change };
       broadcastState(game);
@@ -219,6 +222,8 @@ function rejoinGames(socket) {
   const me = identity(socket);
   if (!me) return;
   for (const game of gamesOfPlayer(me.key)) {
+    // Num jogo de torneio à espera, o jogador entra pela página do jogo (o relógio começa quando os dois lá estão)
+    if (game.tournament && game.status === 'waiting') continue;
     const color = colorOf(game, me.key);
     attachSocket(game, color, socket);
     socket.emit('game:state', view(game));
@@ -230,6 +235,62 @@ const fail = (ack, error) => reply(ack, { ok: false, error });
 
 function newPlayer(me, rating = null) {
   return { key: me.key, id: me.id, name: me.name, guest: me.guest, rating, sockets: new Set(), leaveTimer: null };
+}
+
+// Encontros de torneio cujo jogo está a ser criado (evita dois jogos se os dois jogadores entrarem ao mesmo tempo)
+const openingMatches = new Map();
+
+async function createTournamentGame(matchId, me) {
+  const res = await tournamentMatch(matchId);
+  if (!res.ok) return res;
+  const m = res.match;
+  if (m.status === 'Playing') return { ok: false, error: 'Este jogo do torneio já está a decorrer.' };
+  if (m.status !== 'Ready') return { ok: false, error: 'Este jogo do torneio ainda não pode ser jogado.' };
+  if (m.white.id !== me.id && m.black.id !== me.id) return { ok: false, error: 'Não és jogador deste encontro.' };
+
+  // Os dois lugares ficam reservados; as cores são as do quadro (player1 = brancas)
+  const reserved = (p) => newPlayer({ key: `u:${p.id}`, id: p.id, name: p.name, guest: false }, p.rating);
+  const game = createGame({
+    mode: 'tournament',
+    isPublic: true,
+    timeControl: m.time_control,
+    clocks: { w: m.time_control.base, b: m.time_control.base },
+    players: { w: reserved(m.white), b: reserved(m.black) },
+    spectators: new Set(),
+    state: initialState(),
+    status: 'waiting',
+    drawOffer: null,
+    stakes: null,
+    apiGameId: null,
+    botLevel: null,
+    tournament: { id: m.tournament.id, name: m.tournament.name, round: m.round, rounds: m.tournament.rounds, matchId: m.id },
+  });
+  return { ok: true, game };
+}
+
+function openTournamentGame(matchId, me) {
+  const existing = allGames().find((g) => g.tournament?.matchId === matchId && g.status !== 'ended');
+  if (existing) return Promise.resolve({ ok: true, game: existing });
+  if (!openingMatches.has(matchId)) {
+    openingMatches.set(matchId, createTournamentGame(matchId, me).finally(() => openingMatches.delete(matchId)));
+  }
+  return openingMatches.get(matchId);
+}
+
+// O jogo de torneio começa quando os dois jogadores estão na página do jogo
+async function maybeStartTournament(game) {
+  if (!game.tournament || game.status !== 'waiting') return;
+  if (game.players.w.sockets.size === 0 || game.players.b.sockets.size === 0) return;
+
+  game.status = 'starting';
+  const started = await gameStarted(game);
+  if (!started.ok) {
+    io.to(gameRoom(game.id)).emit('game:error', { gameId: game.id, error: started.error });
+    cancelWaitingGame(game);
+    return;
+  }
+  game.apiGameId = started.apiGameId;
+  startGame(game);
 }
 
 function parseTimeControl(tc) {
@@ -324,8 +385,10 @@ export const handleGameEvents = (ioServer, socket) => {
     if (already) {
       attachSocket(game, already, socket);
       socket.emit('game:state', view(game));
-      return reply(ack, { ok: true, gameId, color: already });
+      reply(ack, { ok: true, gameId, color: already });
+      return maybeStartTournament(game);
     }
+    if (game.tournament) return fail(ack, 'Só os jogadores deste encontro do torneio podem jogar.');
     if (game.status !== 'waiting') return fail(ack, 'Este jogo já começou.');
     if (game.mode === 'ranked' && me.guest) return fail(ack, 'Jogos competitivos são apenas para utilizadores registados.');
     if (gamesOfPlayer(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
@@ -359,6 +422,24 @@ export const handleGameEvents = (ioServer, socket) => {
     attachSocket(game, color, socket);
     reply(ack, { ok: true, gameId, color });
     startGame(game);
+  });
+
+  // Jogar um encontro de um torneio (aberto a partir da página do torneio)
+  socket.on('game:tournament', async ({ matchId } = {}, ack) => {
+    const me = identity(socket);
+    if (!me || me.guest) return fail(ack, 'Inicia sessão para jogar no torneio.');
+    const id = Number(matchId);
+    if (!Number.isInteger(id) || id <= 0) return fail(ack, 'Jogo do torneio não encontrado.');
+    if (gamesOfPlayer(me.key).some((g) => g.tournament?.matchId !== id)) return fail(ack, 'Já estás num jogo em curso.');
+
+    const res = await openTournamentGame(id, me);
+    if (!res.ok) return fail(ack, res.error);
+    const color = colorOf(res.game, me.key);
+    if (!color) return fail(ack, 'Não és jogador deste encontro.');
+
+    attachSocket(res.game, color, socket);
+    reply(ack, { ok: true, gameId: res.game.id, color });
+    maybeStartTournament(res.game);
   });
 
   socket.on('game:cancel', ({ gameId } = {}, ack) => {

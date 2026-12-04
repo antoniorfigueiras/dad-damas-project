@@ -61,6 +61,7 @@ Password `password` em todas:
 
 | Email | Tipo |
 |---|---|
+| `admin@example.com` | administrador (cria e gere torneios) |
 | `test@example.com` | jogador |
 | `second@example.com` | jogador |
 | `player1@example.com` | jogador |
@@ -96,6 +97,7 @@ cd frontend && npm run build && npx eslint src
 | Abandono | Fechar a janela de um jogador a meio | Ao fim de 60 s o outro ganha por abandono |
 | Carteira | Carteira → Comprar 5 € por MB WAY `915785345` | +45 Peões e transação no histórico |
 | Gateway recusa | Comprar com MB WAY `901645932` | Mensagem de erro e o saldo não muda |
+| Torneio | `admin@example.com`: Torneios → criar com 4 jogadores. 2 jogadores inscrevem-se, admin "Começar agora", os dois carregam em "Jogar" | O jogo começa, aparece "Ao vivo" no lobby e o vencedor fica campeão com o prémio |
 
 Os passos detalhados de cada alteração estão em [`alteracoes.md`](alteracoes.md).
 

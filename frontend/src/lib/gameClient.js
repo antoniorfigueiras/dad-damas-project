@@ -34,6 +34,7 @@ export const MODE_LABELS = {
   casual: 'Casual',
   ranked: 'Competitivo',
   bot: 'vs Bot',
+  tournament: 'Torneio',
 }
 
 export const REASONS = {

@@ -10,6 +10,7 @@ import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
 import { useGameStore } from '@/stores/game'
 import { timeLabel, MODE_LABELS, REASONS } from '@/lib/gameClient'
+import { roundName } from '@/lib/tournaments'
 
 const route = useRoute()
 const router = useRouter()
@@ -57,6 +58,18 @@ const stakesText = computed(() => {
   return `Perdeste a inscrição de ${entryFee} ${currency}.`
 })
 
+// Jogos de torneio voltam à página do torneio; os outros ao lobby
+const backLink = computed(() => {
+  const t = game.value?.tournament
+  return t ? { name: 'tournament', params: { id: t.id } } : { name: 'lobby' }
+})
+
+const tournamentText = computed(() => {
+  const g = game.value
+  if (!g?.tournament || g.status !== 'ended' || g.result.winner) return ''
+  return 'Empate: no torneio o jogo repete-se com as cores trocadas (ao segundo empate passa quem jogou com as pretas).'
+})
+
 const statusText = computed(() => {
   const g = game.value
   if (!g) return ''
@@ -89,7 +102,7 @@ watch(gameId, (id) => {
 watch(
   () => gameStore.cancelledGameId,
   (id) => {
-    if (id && id === gameId.value) router.push({ name: 'lobby' })
+    if (id && id === gameId.value) router.push(backLink.value)
   },
 )
 
@@ -117,15 +130,20 @@ async function copyLink() {
 <template>
   <div class="mb-4 flex flex-wrap items-center gap-3">
     <Button variant="ghost" size="sm" as-child>
-      <RouterLink :to="{ name: 'lobby' }"><ArrowLeftIcon /> Lobby</RouterLink>
+      <RouterLink :to="backLink">
+        <ArrowLeftIcon /> {{ game?.tournament ? 'Torneio' : 'Lobby' }}
+      </RouterLink>
     </Button>
     <template v-if="game">
-      <Badge :variant="game.mode === 'ranked' ? 'default' : 'secondary'">
+      <Badge :variant="game.mode === 'casual' ? 'secondary' : 'default'">
         {{ MODE_LABELS[game.mode] }}
       </Badge>
       <Badge variant="outline">{{ timeLabel(game.timeControl) }}</Badge>
       <Badge v-if="game.stakes" variant="outline">
         Inscrição {{ game.stakes.entryFee }} {{ game.stakes.currency }}
+      </Badge>
+      <Badge v-if="game.tournament" variant="outline">
+        {{ game.tournament.name }} · {{ roundName(game.tournament.round, game.tournament.rounds) }}
       </Badge>
       <Badge v-if="!isPlayer" variant="outline"><EyeIcon class="size-3" /> A assistir</Badge>
       <span class="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
@@ -188,7 +206,16 @@ async function copyLink() {
           </CardTitle>
         </CardHeader>
         <CardContent class="space-y-3">
-          <div v-if="game.status === 'waiting' && isPlayer" class="space-y-2">
+          <div v-if="game.status === 'waiting' && isPlayer && game.tournament" class="space-y-2">
+            <p class="text-sm text-muted-foreground">
+              O jogo começa quando o teu adversário abrir este encontro na página do torneio.
+            </p>
+            <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
+              <XIcon /> Sair
+            </Button>
+          </div>
+
+          <div v-else-if="game.status === 'waiting' && isPlayer" class="space-y-2">
             <p class="text-sm text-muted-foreground">
               Partilha esta ligação com um amigo ou aguarda alguém no lobby.
             </p>
@@ -238,10 +265,13 @@ async function copyLink() {
           </div>
 
           <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>
+          <p v-if="tournamentText" class="text-sm">{{ tournamentText }}</p>
 
           <div v-if="game.status === 'ended'" class="flex gap-2">
             <Button size="sm" as-child>
-              <RouterLink :to="{ name: 'lobby' }">Voltar ao lobby</RouterLink>
+              <RouterLink :to="backLink">
+                {{ game.tournament ? 'Voltar ao torneio' : 'Voltar ao lobby' }}
+              </RouterLink>
             </Button>
           </div>
         </CardContent>

@@ -76,7 +76,7 @@ class StatisticsController extends Controller
                 'wins' => (int) $row->wins,
             ]);
 
-        $rankedGames = fn ($q) => $q->where('mode', 'Ranked')->where('status', 'Ended');
+        $rankedGames = fn ($q) => $q->whereIn('mode', ['Ranked', 'Tournament'])->where('status', 'Ended');
 
         $topRatings = User::where('type', 'P')
             ->where(fn ($q) => $q->whereHas('gamesAsPlayer1', $rankedGames)->orWhereHas('gamesAsPlayer2', $rankedGames))

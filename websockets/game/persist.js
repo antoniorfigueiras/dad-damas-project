@@ -1,6 +1,7 @@
 // Registo dos jogos na API Laravel. O servidor WebSocket nunca escreve diretamente na BD.
 // Só são gravados jogos entre dois utilizadores registados (não convidados nem bot):
 //   - quando começa:  POST /api/ws/games            (nos competitivos a API cobra as inscrições)
+//   - torneios:       GET  /api/ws/tournament-matches/{id} (jogadores e ritmo de um encontro)
 //   - quando termina: POST /api/ws/games/{id}/end   (prémio e rating nos competitivos)
 //   - ao arrancar:    POST /api/ws/games/interrupt  (jogos perdidos num reinício; inscrições devolvidas)
 import { apiRequest, hasServiceToken } from '../api.js';
@@ -19,6 +20,7 @@ const END_REASON_MAP = {
 };
 
 const RANKED_UNAVAILABLE = 'Os jogos competitivos não estão disponíveis de momento. Tenta mais tarde.';
+const API_MODES = { casual: 'Casual', ranked: 'Ranked', tournament: 'Tournament' };
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -57,16 +59,27 @@ export async function rankedCheck(userId) {
   return { ok: true, rating: user.data.rating, stakes: { entryFee, prize, currency } };
 }
 
+// Encontro de torneio: { ok, match } com white/black ({ id, name, rating }), time_control em ms e o torneio
+export async function tournamentMatch(matchId) {
+  if (!hasServiceToken()) return { ok: false, error: RANKED_UNAVAILABLE };
+  const res = await apiRequest(`/ws/tournament-matches/${Number(matchId)}`);
+  if (res.status === 404) return { ok: false, error: 'Jogo do torneio não encontrado.' };
+  if (!res.ok) return { ok: false, error: RANKED_UNAVAILABLE };
+  return { ok: true, match: res.data };
+}
+
 // Devolve { ok, apiGameId } ou { ok: false, error, userId } (userId = jogador sem saldo)
 export async function gameStarted(game) {
   if (!isRegisteredGame(game)) return { ok: true, apiGameId: null };
-  const ranked = game.mode === 'ranked';
+  // Competitivos e torneios só começam se ficarem gravados (há Peões e rating em jogo)
+  const ranked = game.mode !== 'casual';
   if (!hasServiceToken()) return ranked ? { ok: false, error: RANKED_UNAVAILABLE } : { ok: true, apiGameId: null };
 
   const res = await apiRequest('/ws/games', {
     method: 'POST',
     body: {
-      mode: ranked ? 'Ranked' : 'Casual',
+      mode: API_MODES[game.mode],
+      tournament_match_id: game.tournament?.matchId ?? null,
       type: rhythmOf(game.timeControl),
       opening_type: 'Free',
       player1_user_id: registeredUserId(game.players.w),
@@ -80,6 +93,7 @@ export async function gameStarted(game) {
   if (res.status === 422 && res.data?.user_id) {
     return { ok: false, error: res.data.message, userId: res.data.user_id };
   }
+  if (game.mode === 'tournament' && res.data?.message) return { ok: false, error: res.data.message };
   if (ranked) return { ok: false, error: RANKED_UNAVAILABLE };
 
   // Um jogo casual continua mesmo que não fique gravado

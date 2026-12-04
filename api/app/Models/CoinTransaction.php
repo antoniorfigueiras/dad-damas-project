@@ -16,6 +16,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'payment_type',
     'payment_reference',
     'game_id',
+    'tournament_id',
     'description',
 ])]
 class CoinTransaction extends Model
@@ -32,6 +33,11 @@ class CoinTransaction extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function tournament(): BelongsTo
+    {
+        return $this->belongsTo(Tournament::class);
     }
 
     public function game(): BelongsTo

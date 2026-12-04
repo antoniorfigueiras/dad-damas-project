@@ -29,6 +29,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'entry_fee',
     'player1_rating_change',
     'player2_rating_change',
+    'tournament_match_id',
 ])]
 class Game extends Model
 {
@@ -55,6 +56,11 @@ class Game extends Model
     public function match(): BelongsTo
     {
         return $this->belongsTo(GameMatch::class, 'match_id');
+    }
+
+    public function tournamentMatch(): BelongsTo
+    {
+        return $this->belongsTo(TournamentMatch::class);
     }
 
     public function player1(): BelongsTo

@@ -79,6 +79,14 @@ export const useGameStore = defineStore('game', () => {
     return res
   }
 
+  // Abre o jogo de um encontro de torneio (o servidor reserva os lugares aos dois jogadores)
+  async function playTournamentMatch(matchId) {
+    error.value = ''
+    const res = await emitAck('game:tournament', { matchId })
+    if (!res.ok) error.value = res.error
+    return res
+  }
+
   // ---------- Jogo ativo ----------
   async function enterGame(gameId) {
     activeGameId.value = gameId
@@ -222,6 +230,7 @@ export const useGameStore = defineStore('game', () => {
     joinLobby,
     leaveLobby,
     createGame,
+    playTournamentMatch,
     enterGame,
     leaveGame,
     sendMove,

@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 // Registo dos jogos jogados no servidor WS: início (inscrições), fim (prémio e rating) e interrupção (reembolso)
 class GameService
 {
-    public function __construct(private Wallet $wallet) {}
+    public function __construct(private Wallet $wallet, private TournamentService $tournaments) {}
 
     // O vencedor leva o pote (2 inscrições) menos a taxa da plataforma: 10 + 10 -> 18
     public static function prize(int $entryFee): int
@@ -33,12 +33,20 @@ class GameService
         return DB::transaction(function () use ($data) {
             $ranked = $data['mode'] === 'Ranked';
 
+            // Jogo de torneio: o encontro tem de estar pronto e com estes jogadores (player1 = brancas)
+            $match = null;
+            if ($data['mode'] === 'Tournament') {
+                $match = $this->tournaments->claimMatch($data['tournament_match_id'], $data['player1_user_id'], $data['player2_user_id']);
+            }
+
             $game = Game::create([
                 ...$data,
                 'status' => 'Playing',
                 'began_at' => $data['began_at'] ?? now(),
                 'entry_fee' => $ranked ? config('games.ranked_entry_fee') : 0,
             ]);
+
+            $match?->update(['game_id' => $game->id]);
 
             // Se um dos jogadores não tiver saldo, a exceção desfaz o jogo e o débito do outro
             if ($ranked) {
@@ -74,6 +82,10 @@ class GameService
 
             if ($game->mode === 'Ranked') {
                 $this->settleRanked($game);
+            } elseif ($game->mode === 'Tournament') {
+                // No torneio não há prémio por jogo, só conta para o rating e para o quadro
+                $this->applyRating($game);
+                $this->tournaments->gameFinished($game);
             }
 
             return $game->fresh();
@@ -90,6 +102,10 @@ class GameService
 
             if (! $claimed) {
                 return false;
+            }
+
+            if ($game->tournament_match_id) {
+                $this->tournaments->gameInterrupted($game);
             }
 
             if ($game->entry_fee > 0) {
@@ -112,7 +128,6 @@ class GameService
         $player2 = User::findOrFail($game->player2_user_id);
 
         if ($game->is_draw) {
-            $score1 = 0.5;
             foreach ([$player1, $player2] as $player) {
                 $this->wallet->credit($player, $game->entry_fee, [
                     'type' => 'Refund',
@@ -122,13 +137,27 @@ class GameService
             }
         } else {
             $winner = (int) $game->winner_user_id === $player1->id ? $player1 : $player2;
-            $score1 = $winner->is($player1) ? 1.0 : 0.0;
             $this->wallet->credit($winner, self::prize($game->entry_fee), [
                 'type' => 'Prize',
                 'game_id' => $game->id,
                 'description' => "Vitória no jogo competitivo #{$game->id}",
             ]);
         }
+
+        $this->applyRating($game);
+    }
+
+    // Elo dos dois jogadores, guardando a variação no jogo
+    private function applyRating(Game $game): void
+    {
+        $player1 = User::findOrFail($game->player1_user_id);
+        $player2 = User::findOrFail($game->player2_user_id);
+
+        $score1 = match (true) {
+            $game->is_draw => 0.5,
+            (int) $game->winner_user_id === $player1->id => 1.0,
+            default => 0.0,
+        };
 
         $change = self::ratingChange($player1->rating, $player2->rating, $score1);
         $min = config('games.min_rating');

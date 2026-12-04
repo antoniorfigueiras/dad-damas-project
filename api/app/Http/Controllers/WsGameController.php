@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Models\TournamentMatch;
 use App\Models\User;
 use App\Services\GameService;
 use Illuminate\Http\Request;
@@ -24,11 +25,40 @@ class WsGameController extends Controller
         ]);
     }
 
+    // Encontro de torneio que um jogador quer jogar: jogadores (player1 = brancas) e ritmo em ms
+    public function tournamentMatch(TournamentMatch $match)
+    {
+        $match->load('tournament', 'player1', 'player2');
+        $player = fn (?User $user) => $user ? [
+            'id' => $user->id,
+            'name' => $user->nickname ?? $user->name,
+            'rating' => $user->rating,
+        ] : null;
+
+        return response()->json([
+            'id' => $match->id,
+            'status' => $match->status,
+            'round' => $match->round,
+            'tournament' => [
+                'id' => $match->tournament->id,
+                'name' => $match->tournament->name,
+                'rounds' => $match->tournament->rounds,
+            ],
+            'white' => $player($match->player1),
+            'black' => $player($match->player2),
+            'time_control' => [
+                'base' => $match->tournament->time_base_seconds * 1000,
+                'increment' => $match->tournament->time_increment_seconds * 1000,
+            ],
+        ]);
+    }
+
     // Um jogo entre dois utilizadores registados começou
     public function store(Request $request)
     {
         $data = $request->validate([
-            'mode' => 'required|in:Casual,Ranked',
+            'mode' => 'required|in:Casual,Ranked,Tournament',
+            'tournament_match_id' => 'nullable|required_if:mode,Tournament|integer|exists:tournament_matches,id',
             'type' => 'required|in:Classic,Rapid,Blitz',
             'opening_type' => 'sometimes|in:Free,2-move,3-move',
             'player1_user_id' => 'required|exists:users,id',
@@ -36,6 +66,10 @@ class WsGameController extends Controller
             'began_at' => 'nullable|date',
             'custom' => 'nullable|array',
         ]);
+
+        if ($data['mode'] !== 'Tournament') {
+            unset($data['tournament_match_id']);
+        }
 
         return response()->json($this->games->start($data), 201);
     }

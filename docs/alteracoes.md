@@ -183,3 +183,41 @@ just laravel-seed
   4. A desiste → A vê "Perdeste a inscrição de 10 Peões" e −16; B vê "Recebeste 18 Peões" e +16. Na Carteira de B aparece "Prémio +18".
   5. Repetir com um jogador sem saldo → "Precisas de 10 Peões para jogar um jogo competitivo" e o botão Criar fica desativado.
   6. Resiliência: começar um jogo competitivo, parar e voltar a arrancar o servidor WS (`npm run dev`) → o jogo fica `Interrupted` (`GET /api/games/{id}`) e os dois recebem "Reembolso +10".
+
+## 7. Torneios
+
+**Enunciado.** Secção 3: a plataforma organiza torneios com inscrição paga na moeda virtual; os vencedores e os vencedores de cada fase recebem prémios; os jogos competitivos e de torneio contam para o rating e são públicos (qualquer pessoa pode assistir). Os torneios são criados e geridos pelos administradores.
+
+**Regras definidas pelo grupo.**
+- Eliminação direta, quadros de **4, 8 ou 16** jogadores. O quadro é sorteado quando o torneio começa: automaticamente quando fica completo, ou antes, pelo administrador, com pelo menos 2 inscritos. Se faltarem jogadores, há **isenções** na 1.ª ronda (o isento passa logo à ronda seguinte).
+- A inscrição é paga no momento da inscrição. Sair do torneio ou o torneio ser cancelado (só antes de começar) devolve a inscrição.
+- Prémios no fim do torneio: a plataforma fica com 10% do pote; do resto, o **finalista** recebe 30%, cada **semifinalista** vencido 10% e o **campeão** fica com o restante. Ex.: 8 jogadores × 10 Peões = 80 → taxa 8, pote 72 → campeão 37, finalista 21, semifinalistas 7 cada.
+- Cada jogo de torneio conta para o rating Elo (como nos competitivos), mas não tem prémio próprio.
+- **Empate:** o jogo repete-se com as cores trocadas; se voltar a empatar, passa quem jogou com as pretas.
+- Falta de comparência: o administrador pode dar a vitória a um dos jogadores de um encontro que ainda não começou.
+- Valores em `api/config/games.php`.
+
+**O que mudou.**
+- Base de dados: tabelas `tournaments`, `tournament_players` (ronda de eliminação, classificação final e prémio) e `tournament_matches` (quadro: ronda, posição, jogadores, vencedor, jogo); `games.tournament_match_id` e `coin_transactions.tournament_id`.
+- `App\Services\TournamentService`: inscrição (com o limite de jogadores garantido por UPDATE condicional), saída, cancelamento, sorteio do quadro, avanço do vencedor para a ronda seguinte, repetição em caso de empate e pagamento dos prémios. O `GameService` passa a tratar jogos `Tournament`: só começam se o encontro estiver pronto e com as cores do quadro; no fim aplicam o Elo e avançam o quadro; se forem interrompidos, o encontro volta a poder ser jogado.
+- Middleware `EnsureUserIsAdmin` (403 para quem não é administrador) e conta `admin@example.com` no seeder.
+- Endpoints:
+  - públicos: `GET /api/tournaments`, `GET /api/tournaments/{id}` (jogadores, classificação, quadro e prémios);
+  - jogadores: `POST` e `DELETE /api/tournaments/{id}/registration`;
+  - administradores: `POST /api/tournaments`, `POST /api/tournaments/{id}/start`, `POST /api/tournaments/{id}/cancel`, `POST /api/tournament-matches/{id}/walkover`;
+  - servidor WS: `GET /api/ws/tournament-matches/{id}`.
+- `GET /api/leaderboards`: `top_ratings` passa a incluir quem só jogou torneios.
+- Servidor WS: novo evento `game:tournament { matchId }`. Abre o jogo do encontro com os lugares reservados aos dois jogadores (cores e ritmo do torneio); o jogo começa quando os dois estão na página do jogo. Ninguém mais pode entrar como jogador, mas todos podem assistir. Se os dois abrirem o encontro ao mesmo tempo, é criado um só jogo.
+- Frontend: página **Torneios** (lista e, para o administrador, formulário de criação) e página de cada torneio (informação, prémios, inscrição/saída, botão "Jogar" para o encontro do jogador, quadro com "Assistir" nos jogos a decorrer, classificação e ações do administrador). A página atualiza-se a cada 5 s. No jogo aparece o nome do torneio e a ronda, e o botão de voltar leva ao torneio.
+
+**Ficheiros.** `api/database/migrations/2026_12_06_100000_create_tournaments_table.php`, `api/config/games.php`, `api/app/Models/Tournament.php`, `api/app/Models/TournamentPlayer.php`, `api/app/Models/TournamentMatch.php`, `api/app/Models/Game.php`, `api/app/Models/CoinTransaction.php`, `api/app/Services/TournamentService.php`, `api/app/Services/GameService.php`, `api/app/Http/Middleware/EnsureUserIsAdmin.php`, `api/app/Http/Controllers/TournamentController.php`, `api/app/Http/Controllers/WsGameController.php`, `api/app/Http/Controllers/StatisticsController.php`, `api/routes/api.php`, `api/database/seeders/DatabaseSeeder.php`, `api/tests/Feature/TournamentTest.php`, `websockets/events/game.js`, `websockets/game/persist.js`, `websockets/GAME_EVENTS.md`, `frontend/src/lib/tournaments.js`, `frontend/src/lib/gameClient.js`, `frontend/src/stores/game.js`, `frontend/src/pages/tournaments/TournamentsPage.vue`, `frontend/src/pages/tournaments/TournamentPage.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/router/index.js`, `frontend/src/components/layout/NavBar.vue`.
+
+**Como testar.**
+- Automático: `cd api && php artisan migrate:fresh --seed && php artisan test` → `TournamentTest` cobre criação só por administradores, repartição do pote, inscrição paga e arranque com o quadro completo, falta de saldo, saída e cancelamento com reembolso, isenções com 3 jogadores, torneio completo com prémios e rating, empate com repetição e segundo empate, cores erradas e encontro indisponível, interrupção e vitória por falta de comparência.
+- Manual (API, WS e frontend a correr):
+  1. `admin@example.com` → Torneios → criar "Taça de teste" com inscrição 10 e 4 jogadores.
+  2. `test@example.com` e `second@example.com` (com pelo menos 10 Peões) abrem o torneio e carregam em "Inscrever-me" → o saldo desce 10 e aparecem na lista de jogadores.
+  3. Admin → "Começar agora" → o quadro é sorteado (uma final com os dois).
+  4. Os dois jogadores carregam em "Jogar" → o jogo começa quando ambos estão na página. Numa terceira janela, o jogo aparece em "Ao vivo" no lobby e no quadro com "Assistir".
+  5. Um dos jogadores desiste → o torneio fica "Terminado"; o campeão recebe 13 Peões e o finalista 5 (2 × 10 = 20, taxa 2, pote 18), e os ratings mudam.
+  6. Repetir com um empate por acordo (é preciso chegar a 8 peças ou menos, com uma dama de cada lado) → o encontro volta a "Jogar" com as cores trocadas.
