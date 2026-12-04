@@ -76,7 +76,16 @@ class StatisticsController extends Controller
                 'wins' => (int) $row->wins,
             ]);
 
+        $rankedGames = fn ($q) => $q->where('mode', 'Ranked')->where('status', 'Ended');
+
+        $topRatings = User::where('type', 'P')
+            ->where(fn ($q) => $q->whereHas('gamesAsPlayer1', $rankedGames)->orWhereHas('gamesAsPlayer2', $rankedGames))
+            ->orderByDesc('rating')
+            ->limit(10)
+            ->get(['id', 'name', 'nickname', 'photo_avatar_filename', 'rating']);
+
         return response()->json([
+            'top_ratings' => $topRatings,
             'top_game_winners' => $topGameWinners,
             'top_match_winners' => $topMatchWinners,
         ]);
@@ -109,6 +118,7 @@ class StatisticsController extends Controller
             ->pluck('total', 'type');
 
         return response()->json([
+            'rating' => $request->user()->rating,
             'games_played' => $played,
             'wins' => $wins,
             'losses' => $losses,

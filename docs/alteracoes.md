@@ -139,3 +139,47 @@ just laravel-seed
   5. Levantar 2 € para IBAN `PT50123456781234567812349` → custa 22 Peões, transação "Levantamento · Concluída".
   6. Levantar para IBAN `XX50123456781234567812349` → erro do gateway, transação "Falhada" e saldo reposto.
   7. Tentar levantar mais do que o saldo permite → "Saldo insuficiente".
+
+---
+
+## 6. Jogos competitivos: inscrição, prémio e rating Elo
+
+**Enunciado.** Secção 3: os ranks dos jogadores são influenciados apenas por jogos competitivos a dois e por torneios; os jogos competitivos têm uma inscrição paga na moeda virtual; os vencedores recebem prémios; os jogos competitivos são sempre públicos. Secção 4: resiliência e consistência dos dados.
+
+**Regras definidas pelo grupo.**
+- Inscrição de **10 Peões** por jogador, cobrada aos dois quando o jogo começa.
+- O vencedor recebe o pote menos 10% para a plataforma: **18 Peões**.
+- Empate: a inscrição é devolvida aos dois.
+- Rating **Elo**: todos começam com **1200**, K = 32, mínimo 100. Com ratings iguais, quem ganha sobe 16 e quem perde desce 16. Ganhar a alguém 400 pontos acima dá +29; ganhar a alguém 400 pontos abaixo dá só +3. O valor inicial é uma convenção (só a diferença entre ratings conta) e deixa margem para não chegar a valores negativos.
+- Só os jogos competitivos (e, mais tarde, os de torneio) alteram o rating. Os jogos casuais ficam gravados mas não contam.
+- Jogos competitivos têm sempre relógio (sem relógio, um jogador podia prender o adversário indefinidamente) e são sempre públicos.
+- Valores em `api/config/games.php`.
+
+**O que mudou.**
+- Base de dados: `users.rating` (1200) e, em `games`, `mode` (`Casual`, `Ranked`, `Tournament`), `entry_fee` e a variação de rating de cada jogador.
+- O jogo passa a ser registado na API quando **começa** e fechado quando **termina** (antes era gravado só no fim). É no início que a inscrição é cobrada; se um dos jogadores não tiver saldo, nada é cobrado a ninguém e o jogo não começa.
+- `App\Services\GameService`: início (cobra as inscrições numa única transação da BD), fim (prémio ou reembolso + Elo) e interrupção (reembolso). O fim é idempotente: se o servidor WS repetir o pedido, o prémio não é pago duas vezes.
+- Endpoints internos do servidor WS (token `WS_API_TOKEN`): `GET /api/ws/users/{id}`, `POST /api/ws/games`, `POST /api/ws/games/{id}/end`, `POST /api/ws/games/interrupt`.
+- Novo endpoint público `GET /api/settings` (moeda, taxas, inscrição e prémio). `GET /api/leaderboards` passa a ter `top_ratings` (só jogadores com jogos competitivos). `GET /api/users/me/statistics` inclui o `rating`.
+- Servidor WS:
+  - antes de criar ou entrar num jogo competitivo, confirma na API que o jogador tem saldo; o rating de cada jogador aparece no jogo;
+  - enquanto a API regista o jogo, ninguém mais pode entrar; se o criador já não tiver saldo nesse momento, o jogo é cancelado;
+  - no fim, envia o resultado à API (com novas tentativas se a API estiver em baixo) e mostra a variação de rating aos jogadores e espectadores;
+  - **resiliência:** os jogos vivem na memória do servidor WS. Se este reiniciar, ao arrancar pede à API para marcar como `Interrupted` os jogos que começaram antes do arranque e devolver as inscrições, para nenhum jogador perder Peões por uma falha do servidor.
+  - chamadas à API concentradas em `websockets/api.js`.
+- Frontend:
+  - Lobby: rating e saldo do jogador, explicação da inscrição e do prémio ao escolher "Competitivo", aviso com ligação para a Carteira quando não há saldo, opção "Sem relógio" desativada nos competitivos, inscrição visível nos jogos abertos.
+  - Jogo: rating de cada jogador, inscrição, variação de rating no fim e mensagem com o que se ganhou/perdeu em Peões.
+  - Corrigido: quando não era possível entrar num jogo à espera (ex.: sem saldo), a página passava a modo espectador sem mostrar o motivo.
+
+**Ficheiros.** `api/database/migrations/2026_12_05_100000_add_ranked_games.php`, `api/config/games.php`, `api/app/Services/GameService.php`, `api/app/Exceptions/InsufficientCoinsException.php`, `api/app/Http/Controllers/WsGameController.php`, `api/app/Http/Controllers/SettingsController.php`, `api/app/Http/Controllers/StatisticsController.php`, `api/app/Models/Game.php`, `api/app/Models/User.php`, `api/routes/api.php`, `api/tests/Feature/ApiTest.php`, `api/tests/Feature/RankedGameTest.php`, `websockets/api.js`, `websockets/index.js`, `websockets/events/connection.js`, `websockets/events/game.js`, `websockets/game/persist.js`, `websockets/GAME_EVENTS.md`, `frontend/src/stores/settings.js`, `frontend/src/stores/game.js`, `frontend/src/pages/game/LobbyPage.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/components/game/PlayerBar.vue`.
+
+**Como testar.**
+- Automático: `cd api && php artisan migrate && php artisan test` → `RankedGameTest` cobre cálculo do prémio e do Elo, cobrança das inscrições, falta de saldo (ninguém paga), prémio pago uma só vez, empate, vencedor inválido, jogos casuais sem efeito no saldo/rating, interrupção com reembolso e leaderboard de rating.
+- Manual (API, WS e frontend a correr, com o mesmo `WS_API_TOKEN` em `api/.env` e `websockets/.env`):
+  1. Janela A com `test@example.com`, janela anónima B com `second@example.com`. Comprar pelo menos 10 Peões em ambas (Carteira).
+  2. A: Jogar → Competitivo → Criar. O lobby mostra rating 1200, saldo e as condições; o jogo aparece em B com "inscrição 10 Peões".
+  3. B: Entrar → o jogo começa; os dois perderam 10 Peões (Carteira → "Inscrição").
+  4. A desiste → A vê "Perdeste a inscrição de 10 Peões" e −16; B vê "Recebeste 18 Peões" e +16. Na Carteira de B aparece "Prémio +18".
+  5. Repetir com um jogador sem saldo → "Precisas de 10 Peões para jogar um jogo competitivo" e o botão Criar fica desativado.
+  6. Resiliência: começar um jogo competitivo, parar e voltar a arrancar o servidor WS (`npm run dev`) → o jogo fica `Interrupted` (`GET /api/games/{id}`) e os dois recebem "Reembolso +10".

@@ -3,24 +3,53 @@
 namespace App\Http\Controllers;
 
 use App\Models\Game;
+use App\Models\User;
+use App\Services\GameService;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
+// Endpoints usados apenas pelo servidor WebSocket (token de serviço WS_API_TOKEN)
 class WsGameController extends Controller
 {
+    public function __construct(private GameService $games) {}
+
+    // Rating e saldo de um jogador, antes de entrar num jogo competitivo
+    public function user(User $user)
+    {
+        return response()->json([
+            'id' => $user->id,
+            'rating' => $user->rating,
+            'coins_balance' => $user->coins_balance,
+            'blocked' => $user->blocked,
+        ]);
+    }
+
+    // Um jogo entre dois utilizadores registados começou
     public function store(Request $request)
     {
         $data = $request->validate([
+            'mode' => 'required|in:Casual,Ranked',
             'type' => 'required|in:Classic,Rapid,Blitz',
             'opening_type' => 'sometimes|in:Free,2-move,3-move',
             'player1_user_id' => 'required|exists:users,id',
             'player2_user_id' => 'required|exists:users,id|different:player1_user_id',
-            'match_id' => 'nullable|exists:matches,id',
-            'is_draw' => 'required|boolean',
-            'winner_user_id' => 'nullable|exists:users,id',
-            'loser_user_id' => 'nullable|exists:users,id',
-            'status' => 'sometimes|in:Pending,Playing,Ended,Interrupted',
-            'end_reason' => 'nullable|string|max:30',
             'began_at' => 'nullable|date',
+            'custom' => 'nullable|array',
+        ]);
+
+        return response()->json($this->games->start($data), 201);
+    }
+
+    // O jogo terminou no servidor WS
+    public function end(Request $request, Game $game)
+    {
+        $players = [$game->player1_user_id, $game->player2_user_id];
+
+        $data = $request->validate([
+            'is_draw' => 'required|boolean',
+            'winner_user_id' => ['nullable', 'required_if:is_draw,false', Rule::in($players)],
+            'loser_user_id' => ['nullable', 'required_if:is_draw,false', Rule::in($players), 'different:winner_user_id'],
+            'end_reason' => 'nullable|string|max:30',
             'ended_at' => 'nullable|date',
             'total_time' => 'nullable|numeric|min:0',
             'player1_captures' => 'sometimes|integer|min:0|max:12',
@@ -30,12 +59,28 @@ class WsGameController extends Controller
             'custom' => 'nullable|array',
         ]);
 
-        $game = Game::create([
-            ...$data,
-            'opening_type' => $data['opening_type'] ?? 'Free',
-            'status' => $data['status'] ?? 'Ended',
-        ]);
+        if ($data['is_draw']) {
+            $data['winner_user_id'] = null;
+            $data['loser_user_id'] = null;
+        }
 
-        return response()->json($game, 201);
+        return response()->json($this->games->finish($game, $data));
+    }
+
+    // O servidor WS arrancou: os jogos que estavam a decorrer antes do arranque perderam-se
+    public function interrupt(Request $request)
+    {
+        $request->validate(['started_before' => 'nullable|date']);
+
+        $games = Game::where('status', 'Playing')
+            ->when($request->filled('started_before'), fn ($q) => $q->where('began_at', '<', $request->date('started_before')))
+            ->get();
+
+        $count = 0;
+        foreach ($games as $game) {
+            $count += $this->games->interrupt($game) ? 1 : 0;
+        }
+
+        return response()->json(['interrupted' => $count]);
     }
 }

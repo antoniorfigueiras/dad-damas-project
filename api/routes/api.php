@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\WalletController;
@@ -15,9 +16,15 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::get('/statistics', [StatisticsController::class, 'summary']);
 Route::get('/leaderboards', [StatisticsController::class, 'leaderboards']);
+Route::get('/settings', [SettingsController::class, 'show']);
 
 // Integração interna servidor WebSocket -> API
-Route::post('/ws/games', [WsGameController::class, 'store'])->middleware(VerifyWsToken::class);
+Route::middleware(VerifyWsToken::class)->prefix('ws')->group(function () {
+    Route::get('/users/{user}', [WsGameController::class, 'user']);
+    Route::post('/games', [WsGameController::class, 'store']);
+    Route::post('/games/interrupt', [WsGameController::class, 'interrupt']);
+    Route::post('/games/{game}/end', [WsGameController::class, 'end']);
+});
 
 // Rotas autenticadas (Sanctum)
 Route::middleware('auth:sanctum')->group(function () {

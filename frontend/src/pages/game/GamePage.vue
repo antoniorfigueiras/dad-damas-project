@@ -47,6 +47,16 @@ function clockOf(color) {
 
 const colorName = (c) => (c === 'w' ? 'Brancas' : 'Pretas')
 
+// Resultado em Peões de um jogo competitivo, do ponto de vista do jogador
+const stakesText = computed(() => {
+  const g = game.value
+  if (!g?.stakes || g.status !== 'ended' || !isPlayer.value) return ''
+  const { entryFee, prize, currency } = g.stakes
+  if (!g.result.winner) return `Empate: a inscrição de ${entryFee} ${currency} foi devolvida.`
+  if (g.result.winner === myColor.value) return `Recebeste ${prize} ${currency}.`
+  return `Perdeste a inscrição de ${entryFee} ${currency}.`
+})
+
 const statusText = computed(() => {
   const g = game.value
   if (!g) return ''
@@ -114,6 +124,9 @@ async function copyLink() {
         {{ MODE_LABELS[game.mode] }}
       </Badge>
       <Badge variant="outline">{{ timeLabel(game.timeControl) }}</Badge>
+      <Badge v-if="game.stakes" variant="outline">
+        Inscrição {{ game.stakes.entryFee }} {{ game.stakes.currency }}
+      </Badge>
       <Badge v-if="!isPlayer" variant="outline"><EyeIcon class="size-3" /> A assistir</Badge>
       <span class="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
         <EyeIcon class="size-3" /> {{ game.spectators }}
@@ -145,6 +158,7 @@ async function copyLink() {
         :player="game.players[topColor]"
         :clock-ms="clockOf(topColor)"
         :is-active-turn="game.status === 'playing' && game.turn === topColor"
+        :rating-change="game.ratingChange?.[topColor] ?? null"
       />
 
       <DamasBoard
@@ -162,6 +176,7 @@ async function copyLink() {
         :clock-ms="clockOf(bottomColor)"
         :is-active-turn="game.status === 'playing' && game.turn === bottomColor"
         :is-me="isPlayer && bottomColor === myColor"
+        :rating-change="game.ratingChange?.[bottomColor] ?? null"
       />
     </div>
 
@@ -221,6 +236,8 @@ async function copyLink() {
               <FlagIcon /> Desistir
             </Button>
           </div>
+
+          <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>
 
           <div v-if="game.status === 'ended'" class="flex gap-2">
             <Button size="sm" as-child>

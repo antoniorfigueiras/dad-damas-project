@@ -25,6 +25,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'total_moves',
     'moves_notation',
     'custom',
+    'mode',
+    'entry_fee',
+    'player1_rating_change',
+    'player2_rating_change',
 ])]
 class Game extends Model
 {
@@ -40,6 +44,9 @@ class Game extends Model
             'player1_captures' => 'integer',
             'player2_captures' => 'integer',
             'total_moves' => 'integer',
+            'entry_fee' => 'integer',
+            'player1_rating_change' => 'integer',
+            'player2_rating_change' => 'integer',
             'moves_notation' => 'array',
             'custom' => 'array',
         ];

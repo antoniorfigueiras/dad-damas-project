@@ -84,26 +84,17 @@ test('jogadores não podem criar nem alterar jogos e partidas', function () {
         ->assertJsonCount(1, 'data');
 });
 
-test('endpoint interno POST /api/ws/games exige token WS válido e guarda jogo', function () {
+test('endpoints internos /api/ws exigem token WS válido e gravam o jogo', function () {
     config()->set('services.ws.token', 'segredo-teste-ws');
 
     $p1 = User::factory()->create();
     $p2 = User::factory()->create();
 
     $payload = [
+        'mode' => 'Casual',
         'type' => 'Blitz',
-        'opening_type' => 'Free',
         'player1_user_id' => $p1->id,
         'player2_user_id' => $p2->id,
-        'is_draw' => false,
-        'winner_user_id' => $p1->id,
-        'loser_user_id' => $p2->id,
-        'status' => 'Ended',
-        'end_reason' => 'Resignation',
-        'player1_captures' => 7,
-        'player2_captures' => 4,
-        'total_moves' => 24,
-        'moves_notation' => ['10-14', '23-19', '14x23'],
     ];
 
     $this->postJson('/api/ws/games', $payload)->assertUnauthorized();
@@ -112,13 +103,33 @@ test('endpoint interno POST /api/ws/games exige token WS válido e guarda jogo',
         ->postJson('/api/ws/games', $payload)
         ->assertUnauthorized();
 
-    $this->withToken('segredo-teste-ws')
+    $this->actingAs($p1)->postJson('/api/ws/games', $payload)->assertUnauthorized();
+
+    $gameId = $this->withToken('segredo-teste-ws')
         ->postJson('/api/ws/games', $payload)
         ->assertCreated()
         ->assertJsonPath('type', 'Blitz')
-        ->assertJsonPath('end_reason', 'Resignation');
+        ->assertJsonPath('status', 'Playing')
+        ->json('id');
 
-    expect(Game::count())->toBe(1);
+    $this->withToken('segredo-teste-ws')
+        ->postJson("/api/ws/games/{$gameId}/end", [
+            'is_draw' => false,
+            'winner_user_id' => $p1->id,
+            'loser_user_id' => $p2->id,
+            'end_reason' => 'Resignation',
+            'player1_captures' => 7,
+            'player2_captures' => 4,
+            'total_moves' => 24,
+            'moves_notation' => ['10-14', '23-19', '14x23'],
+        ])
+        ->assertOk()
+        ->assertJsonPath('status', 'Ended')
+        ->assertJsonPath('end_reason', 'Resignation')
+        ->assertJsonPath('player1_rating_change', null);
+
+    expect(Game::count())->toBe(1)
+        ->and($p1->fresh()->rating)->toBe(1200);
 });
 
 test('estatísticas públicas, pessoais e leaderboards devolvem cálculos corretos', function () {

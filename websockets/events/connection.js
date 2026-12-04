@@ -1,6 +1,5 @@
+import { apiRequest } from "../api.js";
 import { addUser, getUser, getUsers, removeUser } from "../state/connection.js";
-
-const API_URL = process.env.API_URL || "http://localhost:8000";
 
 // Only logged in sockets get the list of online users
 const LOGGED_IN_ROOM = "logged-in";
@@ -9,18 +8,9 @@ export const userRoom = (userId) => `user:${userId}`;
 
 // The user is whoever owns the Sanctum token, never what the client says
 async function fetchUser(token) {
-  try {
-    const res = await fetch(`${API_URL}/api/users/me`, {
-      headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
-    });
-    if (!res.ok) return null;
-    const user = await res.json();
-    if (user.blocked) return null;
-    return { id: user.id, name: user.nickname || user.name };
-  } catch (err) {
-    console.error("[auth] não foi possível validar o token:", err.message);
-    return null;
-  }
+  const { ok, data: user } = await apiRequest("/users/me", { token });
+  if (!ok || !user || user.blocked) return null;
+  return { id: user.id, name: user.nickname || user.name };
 }
 
 // Runs on every (re)connection, before any event is handled

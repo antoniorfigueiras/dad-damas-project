@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Services;
+
+use App\Exceptions\InsufficientCoinsException;
+use App\Models\Game;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
+
+// Registo dos jogos jogados no servidor WS: início (inscrições), fim (prémio e rating) e interrupção (reembolso)
+class GameService
+{
+    public function __construct(private Wallet $wallet) {}
+
+    // O vencedor leva o pote (2 inscrições) menos a taxa da plataforma: 10 + 10 -> 18
+    public static function prize(int $entryFee): int
+    {
+        $pot = $entryFee * 2;
+
+        return $pot - intdiv($pot * config('games.ranked_platform_fee_percent'), 100);
+    }
+
+    // Variação Elo do jogador 1 (score: 1 vitória, 0.5 empate, 0 derrota); o jogador 2 varia o simétrico
+    public static function ratingChange(int $rating1, int $rating2, float $score1): int
+    {
+        $expected1 = 1 / (1 + 10 ** (($rating2 - $rating1) / 400));
+
+        return (int) round(config('games.elo_k') * ($score1 - $expected1));
+    }
+
+    public function start(array $data): Game
+    {
+        return DB::transaction(function () use ($data) {
+            $ranked = $data['mode'] === 'Ranked';
+
+            $game = Game::create([
+                ...$data,
+                'status' => 'Playing',
+                'began_at' => $data['began_at'] ?? now(),
+                'entry_fee' => $ranked ? config('games.ranked_entry_fee') : 0,
+            ]);
+
+            // Se um dos jogadores não tiver saldo, a exceção desfaz o jogo e o débito do outro
+            if ($ranked) {
+                foreach ([$game->player1, $game->player2] as $player) {
+                    $paid = $this->wallet->debit($player, $game->entry_fee, [
+                        'type' => 'EntryFee',
+                        'game_id' => $game->id,
+                        'description' => "Inscrição no jogo competitivo #{$game->id}",
+                    ]);
+
+                    if (! $paid) {
+                        throw new InsufficientCoinsException($player, $game->entry_fee);
+                    }
+                }
+            }
+
+            return $game;
+        });
+    }
+
+    // Idempotente: se o jogo já tinha terminado, não paga prémios nem mexe no rating outra vez
+    public function finish(Game $game, array $result): Game
+    {
+        return DB::transaction(function () use ($game, $result) {
+            $claimed = Game::whereKey($game->id)->where('status', 'Playing')->update(['status' => 'Ended']);
+            $game->refresh();
+
+            if (! $claimed) {
+                return $game;
+            }
+
+            $game->update($result);
+
+            if ($game->mode === 'Ranked') {
+                $this->settleRanked($game);
+            }
+
+            return $game->fresh();
+        });
+    }
+
+    // Jogo que deixou de existir no servidor WS (ex.: o servidor reiniciou): devolve as inscrições
+    public function interrupt(Game $game): bool
+    {
+        return DB::transaction(function () use ($game) {
+            $claimed = Game::whereKey($game->id)
+                ->where('status', 'Playing')
+                ->update(['status' => 'Interrupted', 'ended_at' => now()]);
+
+            if (! $claimed) {
+                return false;
+            }
+
+            if ($game->entry_fee > 0) {
+                foreach ([$game->player1, $game->player2] as $player) {
+                    $this->wallet->credit($player, $game->entry_fee, [
+                        'type' => 'Refund',
+                        'game_id' => $game->id,
+                        'description' => "Jogo #{$game->id} interrompido: inscrição devolvida",
+                    ]);
+                }
+            }
+
+            return true;
+        });
+    }
+
+    private function settleRanked(Game $game): void
+    {
+        $player1 = User::findOrFail($game->player1_user_id);
+        $player2 = User::findOrFail($game->player2_user_id);
+
+        if ($game->is_draw) {
+            $score1 = 0.5;
+            foreach ([$player1, $player2] as $player) {
+                $this->wallet->credit($player, $game->entry_fee, [
+                    'type' => 'Refund',
+                    'game_id' => $game->id,
+                    'description' => "Empate no jogo #{$game->id}: inscrição devolvida",
+                ]);
+            }
+        } else {
+            $winner = (int) $game->winner_user_id === $player1->id ? $player1 : $player2;
+            $score1 = $winner->is($player1) ? 1.0 : 0.0;
+            $this->wallet->credit($winner, self::prize($game->entry_fee), [
+                'type' => 'Prize',
+                'game_id' => $game->id,
+                'description' => "Vitória no jogo competitivo #{$game->id}",
+            ]);
+        }
+
+        $change = self::ratingChange($player1->rating, $player2->rating, $score1);
+        $min = config('games.min_rating');
+        $new1 = max($min, $player1->rating + $change);
+        $new2 = max($min, $player2->rating - $change);
+
+        User::whereKey($player1->id)->update(['rating' => $new1]);
+        User::whereKey($player2->id)->update(['rating' => $new2]);
+
+        $game->update([
+            'player1_rating_change' => $new1 - $player1->rating,
+            'player2_rating_change' => $new2 - $player2->rating,
+        ]);
+    }
+}

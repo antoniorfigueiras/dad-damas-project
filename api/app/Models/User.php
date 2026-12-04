@@ -36,6 +36,7 @@ class User extends Authenticatable
             'blocked' => 'boolean',
             'custom' => 'array',
             'coins_balance' => 'integer',
+            'rating' => 'integer',
         ];
     }
 

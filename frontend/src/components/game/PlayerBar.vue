@@ -8,6 +8,7 @@ defineProps({
   clockMs: { type: Number, default: null },
   isActiveTurn: { type: Boolean, default: false },
   isMe: { type: Boolean, default: false },
+  ratingChange: { type: Number, default: null },
 })
 </script>
 
@@ -19,6 +20,14 @@ defineProps({
         :class="color === 'w' ? 'bg-stone-50' : 'bg-stone-900'"
       />
       <span class="font-medium">{{ player?.name ?? 'À espera…' }}</span>
+      <span v-if="player?.rating" class="text-sm text-muted-foreground">({{ player.rating }})</span>
+      <span
+        v-if="ratingChange !== null"
+        class="text-sm font-medium"
+        :class="ratingChange >= 0 ? 'text-emerald-600' : 'text-destructive'"
+      >
+        {{ ratingChange >= 0 ? '+' : '' }}{{ ratingChange }}
+      </span>
       <Badge v-if="isMe" variant="secondary">tu</Badge>
       <Badge v-if="player && !player.connected" variant="destructive">ausente</Badge>
     </div>

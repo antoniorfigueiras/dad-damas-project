@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { BotIcon, EyeIcon, PlayIcon, PlusIcon, SwordsIcon, TrophyIcon, UserIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
@@ -7,13 +7,17 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 import { useGameStore } from '@/stores/game'
+import { useSettingsStore } from '@/stores/settings'
 import { TIME_CONTROLS, timeLabel, MODE_LABELS } from '@/lib/gameClient'
 
 const router = useRouter()
+const authStore = useAuthStore()
 const socketStore = useSocketStore()
 const gameStore = useGameStore()
+const settingsStore = useSettingsStore()
 
 const busy = ref(false)
 const loggedUser = computed(() => socketStore.currentUser)
@@ -29,8 +33,26 @@ const botLevel = ref(2)
 const selectClass =
   'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
 
+const settings = computed(() => settingsStore.settings)
+const profile = computed(() => (authStore.isLoggedIn ? authStore.user : null))
+const cannotPayRanked = computed(
+  () =>
+    mode.value === 'ranked' &&
+    settings.value &&
+    profile.value &&
+    profile.value.coins_balance < settings.value.ranked_entry_fee,
+)
+
+// Jogos competitivos têm sempre relógio
+watch(mode, (m) => {
+  if (m === 'ranked' && !TIME_CONTROLS[timeIndex.value].value) timeIndex.value = 1
+})
+
 onMounted(() => {
   gameStore.joinLobby()
+  settingsStore.load().catch(() => {})
+  // Saldo e rating atualizados (podem ter mudado no último jogo)
+  if (authStore.isLoggedIn) authStore.fetchUser().catch(() => {})
 })
 
 onUnmounted(() => {
@@ -105,7 +127,11 @@ const playerName = (p) => (p ? p.name : '…')
             <UserIcon class="size-4" /> {{ myName }}
             <Badge v-if="!loggedUser" variant="secondary">Convidado</Badge>
           </CardTitle>
-          <CardDescription>Novo jogo</CardDescription>
+          <CardDescription v-if="profile">
+            Rating {{ profile.rating }} · {{ profile.coins_balance }}
+            {{ settings?.currency ?? 'Peões' }}
+          </CardDescription>
+          <CardDescription v-else>Novo jogo</CardDescription>
         </CardHeader>
         <CardContent>
           <form class="space-y-4" @submit.prevent="createGame">
@@ -118,6 +144,17 @@ const playerName = (p) => (p ? p.name : '…')
                 </option>
                 <option value="bot">Treinar contra Bot</option>
               </select>
+              <p v-if="mode === 'ranked' && settings" class="text-xs text-muted-foreground">
+                Inscrição de {{ settings.ranked_entry_fee }} {{ settings.currency }} por jogador. O
+                vencedor recebe {{ settings.ranked_prize }} {{ settings.currency }}; em caso de
+                empate a inscrição é devolvida. Conta para o rating.
+              </p>
+              <p v-if="cannotPayRanked" class="text-xs text-destructive">
+                Saldo insuficiente.
+                <RouterLink to="/wallet" class="underline"
+                  >Comprar {{ settings.currency }}</RouterLink
+                >
+              </p>
             </div>
 
             <div class="space-y-2">
@@ -143,7 +180,12 @@ const playerName = (p) => (p ? p.name : '…')
               <div class="space-y-2">
                 <Label for="time">Tempo (minutos + segundos por lance)</Label>
                 <select id="time" v-model="timeIndex" :class="selectClass">
-                  <option v-for="(tc, i) in TIME_CONTROLS" :key="tc.label" :value="i">
+                  <option
+                    v-for="(tc, i) in TIME_CONTROLS"
+                    :key="tc.label"
+                    :value="i"
+                    :disabled="mode === 'ranked' && !tc.value"
+                  >
                     {{ tc.label }}
                   </option>
                 </select>
@@ -155,7 +197,11 @@ const playerName = (p) => (p ? p.name : '…')
               </label>
             </template>
 
-            <Button type="submit" class="w-full" :disabled="busy || !socketStore.isConnected">
+            <Button
+              type="submit"
+              class="w-full"
+              :disabled="busy || !socketStore.isConnected || cannotPayRanked"
+            >
               <PlusIcon /> Criar jogo
             </Button>
           </form>
@@ -186,6 +232,9 @@ const playerName = (p) => (p ? p.name : '…')
                 <p class="text-xs text-muted-foreground">
                   {{ timeLabel(g.timeControl) }}
                   · jogas de {{ g.players.w ? 'Pretas' : 'Brancas' }}
+                  <template v-if="g.stakes">
+                    · inscrição {{ g.stakes.entryFee }} {{ g.stakes.currency }}
+                  </template>
                 </p>
               </div>
               <Badge :variant="g.mode === 'ranked' ? 'default' : 'secondary'">

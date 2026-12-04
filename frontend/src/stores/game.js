@@ -102,6 +102,8 @@ export const useGameStore = defineStore('game', () => {
     const res = await emitAck('game:get', { gameId })
     if (res.ok) {
       applyState(res.game)
+      // Não conseguiu entrar num jogo à espera (ex.: sem Peões para a inscrição): mostra porquê
+      if (!joined.ok && res.game.status === 'waiting') error.value = joined.error
     } else {
       error.value = res.error
     }

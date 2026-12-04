@@ -33,7 +33,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | Evento | Payload |
 |---|---|
 | `game:lobby` | lista de jogos abertos e em curso (públicos) |
-| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, ... }` |
+| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, ... }` (nos competitivos cada jogador tem `rating`) |
 | `game:ended` | `{ gameId, result: { winner: 'w'\|'b'\|null, reason } }` |
 | `game:player-away` | `{ gameId, color, graceMs }` |
 | `game:player-back` | `{ gameId, color }` |
@@ -42,5 +42,5 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 
 ## Persistência na API Laravel (`game/persist.js`)
 Configurar `API_URL` e `WS_API_TOKEN` no ambiente do servidor WebSocket (e `WS_API_TOKEN` no `.env` do Laravel).
-Quando um jogo entre dois utilizadores registados termina, o servidor WS envia:
-- `POST /api/ws/games` (autenticado com `Authorization: Bearer <WS_API_TOKEN>`), mapeado diretamente para a tabela `games`.
+Só são gravados jogos entre dois utilizadores registados:
+- `POST /api/ws/games` quando o jogo começa (nos competitivos a API cobra as inscrições), `POST /api/ws/games/{id}/end` quando termina (prémio e rating) e `POST /api/ws/games/interrupt` no arranque do servidor (devolve as inscrições dos jogos perdidos). Todos com `Authorization: Bearer <WS_API_TOKEN>`.
