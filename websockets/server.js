@@ -1,6 +1,6 @@
 import { Server } from "socket.io";
 import { handleChatEvents } from "./events/chat.js";
-import { handleConnectionEvents } from "./events/connection.js";
+import { authenticate, handleConnectionEvents } from "./events/connection.js";
 import { handleGameEvents } from "./events/game.js";
 
 export const server = {
@@ -13,6 +13,7 @@ export const serverStart = (port) => {
       origin: "*",
     },
   });
+  server.io.use(authenticate);
   server.io.on("connection", (socket) => {
     console.log("New connection:", socket.id);
 

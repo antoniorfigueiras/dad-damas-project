@@ -223,6 +223,9 @@ function parseTimeControl(tc) {
 export const handleGameEvents = (ioServer, socket) => {
   io = ioServer;
 
+  // A logged in user that reconnects goes back to the games in progress
+  rejoinGames(socket);
+
   socket.on('game:guest', (guest, ack) => {
     const id = typeof guest?.guestId === 'string' ? guest.guestId.slice(0, 40) : null;
     if (!id) return fail(ack, 'O identificador de convidado é obrigatório.');
@@ -233,8 +236,6 @@ export const handleGameEvents = (ioServer, socket) => {
     rejoinGames(socket);
     reply(ack, { ok: true, name });
   });
-
-  socket.on('login', () => rejoinGames(socket));
 
   socket.on('game:lobby', (_, ack) => {
     socket.join(LOBBY_ROOM);
@@ -412,6 +413,5 @@ export const handleGameEvents = (ioServer, socket) => {
       }
     }
   };
-  socket.on('logout', leaveEverything);
   socket.on('disconnect', leaveEverything);
 };

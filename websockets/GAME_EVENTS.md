@@ -11,7 +11,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 ## Identidade
 | Evento | Payload | Notas |
 |---|---|---|
-| `login` | `{ id, name }` | evento existente; reconecta o jogador aos seus jogos em curso |
+| handshake | `io(url, { auth: { token } })` | token Sanctum validado no servidor com `GET /api/users/me`; o servidor responde com `session` `{ user }` e reconecta o jogador aos seus jogos em curso. Login/logout no cliente = voltar a ligar o socket com/sem token |
 | `game:guest` | `{ guestId, name? }` | jogadores convidados (anónimos); `guestId` guardado em `localStorage` |
 
 ## Cliente → Servidor

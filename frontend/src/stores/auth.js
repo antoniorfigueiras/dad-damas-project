@@ -26,7 +26,7 @@ export const useAuthStore = defineStore('auth', () => {
     token.value = response.data.token
     user.value = response.data.user
     api.defaults.headers.common.Authorization = `Bearer ${token.value}`
-    socketStore.login(user.value)
+    socketStore.login(token.value)
     return response
   }
 

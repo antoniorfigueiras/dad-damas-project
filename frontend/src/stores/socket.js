@@ -2,7 +2,12 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { io } from 'socket.io-client'
 
-export const socket = io(import.meta.env.VITE_WS_URL)
+// Sent on every (re)connection; the server finds out who we are from it
+let authToken = null
+
+export const socket = io(import.meta.env.VITE_WS_URL, {
+  auth: (cb) => cb(authToken ? { token: authToken } : {}),
+})
 
 export const useSocketStore = defineStore('socket', () => {
   const isConnected = ref(socket.connected)
@@ -28,15 +33,15 @@ export const useSocketStore = defineStore('socket', () => {
 
   socket.on('connect', () => {
     isConnected.value = true
-    // The server forgets us when the connection drops, so we log in again
-    if (currentUser.value) {
-      socket.emit('login', currentUser.value)
-    }
   })
 
   socket.on('disconnect', () => {
     isConnected.value = false
     users.value = []
+  })
+
+  socket.on('session', ({ user }) => {
+    currentUser.value = user
   })
 
   socket.on('users', (onlineUsers) => {
@@ -58,17 +63,22 @@ export const useSocketStore = defineStore('socket', () => {
     selectedUserId.value = null
   }
 
-  function login(user) {
+  function reconnect() {
+    socket.disconnect().connect()
+  }
+
+  function login(token) {
     clearChat()
-    currentUser.value = user
-    socket.emit('login', user)
+    authToken = token
+    reconnect()
   }
 
   function logout() {
-    socket.emit('logout')
     clearChat()
+    authToken = null
     currentUser.value = null
     users.value = []
+    reconnect()
   }
 
   function selectUser(userId) {
