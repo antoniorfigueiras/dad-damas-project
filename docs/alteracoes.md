@@ -83,3 +83,24 @@ just laravel-seed
 2. Login no frontend com `test@example.com`, depois `kubectl -n dad-group-37 rollout restart deployment/laravel-app`. Quando o pod voltar, o login continua a funcionar (os dados não se perderam).
 3. Jogar um jogo casual entre `test@example.com` e `second@example.com` até ao fim (por exemplo, um desiste). `GET /api/games?mine=1` com o token de um deles mostra o jogo gravado.
 4. Logs do WS sem erros de gravação: `kubectl -n dad-group-37 logs deploy/websocket-server`.
+
+---
+
+## 4. Sessão mantida depois de refresh
+
+**Problema.** O token ficava só em memória: um refresh da página (ou abrir o link noutro separador) fazia logout, e quem estava a meio de um jogo perdia a ligação como jogador registado.
+
+**O que mudou.**
+- O token é guardado em `localStorage` (`damas-token`) no login e apagado no logout.
+- Ao arrancar, a aplicação repõe a sessão antes de mostrar a primeira página: valida o token com `GET /api/users/me` e volta a ligar o socket com ele. Token inválido → é apagado e a aplicação abre sem sessão.
+- Se a API responder `401` a qualquer pedido (token revogado, conta apagada), a sessão é terminada também no frontend e no socket.
+- O logout limpa a sessão local mesmo que o pedido à API falhe.
+- O cliente axios passou para `frontend/src/lib/api.js`, para ser usado pelas próximas stores.
+
+**Ficheiros.** `frontend/src/lib/api.js`, `frontend/src/stores/auth.js`, `frontend/src/main.js`.
+
+**Como testar.**
+1. Login com `test@example.com` → fazer refresh (F5) → o nome continua na barra de navegação e "WebSockets Test" mostra o chat.
+2. A meio de um jogo contra outro utilizador, fazer refresh → volta ao jogo com a mesma cor.
+3. Em DevTools → Application → Local Storage, alterar `damas-token` para um valor qualquer e fazer refresh → a aplicação abre sem sessão e a chave é apagada.
+4. Logout → a chave `damas-token` desaparece e um refresh mantém a sessão terminada.

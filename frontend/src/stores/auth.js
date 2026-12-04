@@ -1,11 +1,9 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import axios from 'axios'
+import { api, setApiToken } from '@/lib/api'
 import { useSocketStore } from './socket'
 
-const api = axios.create({
-  baseURL: `${import.meta.env.VITE_API_URL}/api`,
-})
+const TOKEN_KEY = 'damas-token'
 
 export const useAuthStore = defineStore('auth', () => {
   const socketStore = useSocketStore()
@@ -15,26 +13,40 @@ export const useAuthStore = defineStore('auth', () => {
 
   const isLoggedIn = computed(() => token.value !== null)
 
+  function startSession(newToken) {
+    token.value = newToken
+    setApiToken(newToken)
+    localStorage.setItem(TOKEN_KEY, newToken)
+    socketStore.login(newToken)
+  }
+
   function clearSession() {
+    if (token.value) socketStore.logout()
     token.value = null
     user.value = null
-    delete api.defaults.headers.common.Authorization
+    setApiToken(null)
+    localStorage.removeItem(TOKEN_KEY)
   }
+
+  // Token revoked or account deleted: the API answers 401 and we log out here too
+  api.interceptors.response.use(undefined, (error) => {
+    if (error.response?.status === 401 && token.value) clearSession()
+    return Promise.reject(error)
+  })
 
   async function login(credentials) {
     const response = await api.post('/login', credentials)
-    token.value = response.data.token
     user.value = response.data.user
-    api.defaults.headers.common.Authorization = `Bearer ${token.value}`
-    socketStore.login(token.value)
+    startSession(response.data.token)
     return response
   }
 
   async function logout() {
-    const response = await api.post('/logout')
-    clearSession()
-    socketStore.logout()
-    return response
+    try {
+      return await api.post('/logout')
+    } finally {
+      clearSession()
+    }
   }
 
   async function fetchUser() {
@@ -43,5 +55,19 @@ export const useAuthStore = defineStore('auth', () => {
     return response
   }
 
-  return { token, user, isLoggedIn, login, logout, fetchUser }
+  // Called once when the app starts, to keep the session after a page refresh
+  async function restoreSession() {
+    const saved = localStorage.getItem(TOKEN_KEY)
+    if (!saved) return
+    setApiToken(saved)
+    try {
+      await fetchUser()
+      startSession(saved)
+    } catch {
+      setApiToken(null)
+      localStorage.removeItem(TOKEN_KEY)
+    }
+  }
+
+  return { token, user, isLoggedIn, login, logout, fetchUser, restoreSession }
 })
