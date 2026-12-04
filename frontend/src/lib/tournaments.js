@@ -23,8 +23,7 @@ export function playerResult(player, tournament) {
   if (player.final_position === 1) return 'Campeão'
   if (player.final_position === 2) return 'Finalista'
   if (player.final_position === 3) return 'Meias-finais'
-  if (player.eliminated_round) {
-    return `Eliminado (${roundName(player.eliminated_round, tournament.rounds).toLowerCase()})`
-  }
+  if (player.eliminated_round === tournament.rounds - 2) return 'Eliminado nos quartos'
+  if (player.eliminated_round) return `Eliminado na ronda ${player.eliminated_round}`
   return tournament.status === 'Running' ? 'Em prova' : 'Inscrito'
 }

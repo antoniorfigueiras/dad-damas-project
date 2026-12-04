@@ -167,7 +167,7 @@ onUnmounted(() => clearInterval(timer))
       </Badge>
     </div>
 
-    <div class="grid items-start gap-6 md:grid-cols-[20rem_1fr]">
+    <div class="grid items-start gap-6 md:grid-cols-[24rem_1fr]">
       <div class="space-y-6">
         <Card>
           <CardHeader>
@@ -268,7 +268,9 @@ onUnmounted(() => clearInterval(timer))
                     {{ p.name }}
                     <span class="text-xs text-muted-foreground">({{ p.rating }})</span>
                   </TableCell>
-                  <TableCell class="text-xs">{{ playerResult(p, tournament) }}</TableCell>
+                  <TableCell class="text-xs whitespace-normal">
+                    {{ playerResult(p, tournament) }}
+                  </TableCell>
                   <TableCell class="text-right">{{ p.prize_coins || '' }}</TableCell>
                 </TableRow>
               </TableBody>

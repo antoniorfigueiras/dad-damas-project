@@ -221,3 +221,20 @@ just laravel-seed
   4. Os dois jogadores carregam em "Jogar" → o jogo começa quando ambos estão na página. Numa terceira janela, o jogo aparece em "Ao vivo" no lobby e no quadro com "Assistir".
   5. Um dos jogadores desiste → o torneio fica "Terminado"; o campeão recebe 13 Peões e o finalista 5 (2 × 10 = 20, taxa 2, pote 18), e os ratings mudam.
   6. Repetir com um empate por acordo (é preciso chegar a 8 peças ou menos, com uma dama de cada lado) → o encontro volta a "Jogar" com as cores trocadas.
+
+## 8. Identidade visual
+
+**Enunciado.** Interface final da aplicação (a entrega intermédia ainda tinha o aspeto de teste: "DAD Intermediate Submission" e menu "Testing").
+
+**O que mudou.**
+- Nome e logótipo: **Dama Lusa** (duas peças sobrepostas, SVG em `AppLogo.vue`).
+- Cores (variáveis do tema em `index.css`): papel creme, tinta escura, azul de azulejo, madeira no tabuleiro e dourado para os Peões. Títulos em Fraunces e texto em Instrument Sans.
+- Cartões e botões com contorno escuro e sombra deslocada; os botões "afundam" ao clicar.
+- Barra de navegação nova (Jogar, Torneios, Chat, Carteira, saldo em Peões e nome do utilizador) com uma faixa de azulejo; o menu "Testing" saiu e `/` abre o lobby.
+- Tabuleiro em madeira e peças com relevo; a peça selecionada levanta-se.
+- Cada página entra com uma pequena animação de deslize.
+- Conteúdo um pouco mais largo (`max-w-6xl`), para a tabela da carteira e o quadro dos torneios caberem sem cortes.
+
+**Ficheiros.** `frontend/index.html`, `frontend/src/index.css`, `frontend/src/App.vue`, `frontend/src/router/index.js`, `frontend/src/components/layout/AppLogo.vue`, `frontend/src/components/layout/NavBar.vue`, `frontend/src/components/ui/button/index.js`, `frontend/src/components/ui/card/Card.vue`, `frontend/src/components/game/DamasBoard.vue`, `frontend/src/components/game/PlayerBar.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/pages/tournaments/TournamentsPage.vue`, `frontend/src/pages/tournaments/TournamentPage.vue`, `frontend/src/pages/wallet/WalletPage.vue`, `frontend/src/lib/tournaments.js`.
+
+**Como testar.** `cd frontend && npm run dev` e percorrer Jogar, um jogo, Torneios e Carteira. Não há alterações na API nem no servidor WS.

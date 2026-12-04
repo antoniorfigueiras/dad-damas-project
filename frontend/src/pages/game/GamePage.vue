@@ -201,7 +201,7 @@ async function copyLink() {
     <div class="space-y-4">
       <Card>
         <CardHeader>
-          <CardTitle class="text-lg" :class="myTurn ? 'text-sky-700' : ''">
+          <CardTitle class="text-lg" :class="myTurn ? 'text-primary' : ''">
             {{ statusText }}
           </CardTitle>
         </CardHeader>

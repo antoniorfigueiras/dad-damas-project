@@ -89,13 +89,13 @@ function clickSquare(sq) {
 function pieceClass(p) {
   const white = p === 'w' || p === 'W'
   return white
-    ? 'bg-stone-50 border-stone-300 text-amber-600'
-    : 'bg-stone-900 border-stone-700 text-amber-400'
+    ? 'bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#e6d8b8)] border-black/10 text-amber-600 shadow-[0_3px_0_#b39d73]'
+    : 'bg-[radial-gradient(circle_at_35%_30%,#4b4642,#161412)] border-white/10 text-amber-400 shadow-[0_3px_0_#0b0a09]'
 }
 
 function squareClass(cell) {
-  if (!cell.sq) return 'bg-amber-100'
-  const classes = ['bg-amber-800']
+  if (!cell.sq) return 'bg-wood-light'
+  const classes = ['bg-wood-dark']
   if (lastMoveSquares.value.has(cell.sq)) classes.push('ring-4 ring-inset ring-yellow-300/50')
   if (selected.value === cell.sq) classes.push('ring-4 ring-inset ring-sky-400')
   if (props.interactive && movablePieces.value.has(cell.sq) && !selected.value)
@@ -107,7 +107,7 @@ function squareClass(cell) {
 
 <template>
   <div
-    class="relative aspect-square w-full overflow-hidden rounded-lg border-4 border-amber-950 shadow-lg select-none"
+    class="relative aspect-square w-full overflow-hidden rounded-xl border-[10px] border-[#4a2a16] shadow-[4px_4px_0_var(--foreground)] outline-2 outline-foreground select-none"
   >
     <div class="grid h-full w-full grid-cols-8 grid-rows-8">
       <template v-for="(row, i) in rows" :key="i">
@@ -127,10 +127,10 @@ function squareClass(cell) {
 
           <div
             v-if="cell.sq && board[cell.sq]"
-            class="flex size-[78%] items-center justify-center rounded-full border-2 shadow-[0_3px_0_rgba(0,0,0,0.35)] transition-transform"
+            class="flex size-[78%] items-center justify-center rounded-full border-2 transition-transform duration-200"
             :class="[
               pieceClass(board[cell.sq]),
-              selected === cell.sq ? 'scale-110' : '',
+              selected === cell.sq ? '-translate-y-1 scale-110' : '',
               pendingCaptures.has(cell.sq) ? 'opacity-40' : '',
               interactive && movablePieces.has(cell.sq) && !selected ? 'ring-2 ring-sky-300' : '',
             ]"

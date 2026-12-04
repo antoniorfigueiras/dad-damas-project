@@ -13,7 +13,9 @@ defineProps({
 </script>
 
 <template>
-  <div class="flex items-center justify-between rounded-lg border bg-background px-3 py-2">
+  <div
+    class="flex items-center justify-between rounded-xl border-2 border-foreground bg-card px-3 py-2"
+  >
     <div class="flex items-center gap-2">
       <span
         class="size-4 rounded-full border"

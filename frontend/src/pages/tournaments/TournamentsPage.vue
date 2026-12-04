@@ -156,7 +156,7 @@ onMounted(() => {
         :to="{ name: 'tournament', params: { id: t.id } }"
         class="block"
       >
-        <Card class="transition-colors hover:bg-muted/50">
+        <Card class="py-0 transition-colors hover:bg-muted/50">
           <CardContent class="flex flex-wrap items-center gap-4 py-4">
             <TrophyIcon class="size-5 text-amber-500" />
             <div class="min-w-0 flex-1">

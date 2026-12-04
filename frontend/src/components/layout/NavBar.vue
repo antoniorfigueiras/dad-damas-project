@@ -1,57 +1,61 @@
 <script setup>
-import { Badge } from '@/components/ui/badge'
-import {
-  NavigationMenu,
-  NavigationMenuContent,
-  NavigationMenuItem,
-  NavigationMenuLink,
-  NavigationMenuList,
-  NavigationMenuTrigger,
-} from '@/components/ui/navigation-menu'
+import { computed } from 'vue'
+import { useRoute } from 'vue-router'
+import AppLogo from '@/components/layout/AppLogo.vue'
 import { useAuthStore } from '@/stores/auth'
 
+const route = useRoute()
 const authStore = useAuthStore()
+
+const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
+
+const links = computed(() => [
+  { to: '/lobby', label: 'Jogar' },
+  { to: '/tournaments', label: 'Torneios' },
+  { to: '/websockets', label: 'Chat' },
+  ...(user.value?.type === 'P' ? [{ to: '/wallet', label: 'Carteira' }] : []),
+])
+
+const isActive = (link) => route.path.startsWith(link.to)
 </script>
 
 <template>
-  <header class="border-b bg-background">
-    <nav class="mx-auto flex max-w-5xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-      <RouterLink to="/" class="text-lg font-semibold">DAD Intermediate Submission</RouterLink>
-      <RouterLink to="/lobby" class="text-sm font-medium hover:underline">Jogar</RouterLink>
-      <RouterLink to="/tournaments" class="text-sm font-medium hover:underline">
-        Torneios
+  <header class="border-b-2 border-foreground bg-card">
+    <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
+      <RouterLink to="/" class="flex items-center gap-2 font-heading text-xl font-bold">
+        <AppLogo class="size-8" />
+        <span>Dama <em class="font-medium text-primary">Lusa</em></span>
       </RouterLink>
-      <RouterLink
-        v-if="authStore.isLoggedIn && authStore.user?.type === 'P'"
-        to="/wallet"
-        class="text-sm font-medium hover:underline"
-      >
-        Carteira
-      </RouterLink>
-      <NavigationMenu>
-        <NavigationMenuList>
-          <NavigationMenuItem>
-            <NavigationMenuTrigger>Testing</NavigationMenuTrigger>
-            <NavigationMenuContent>
-              <ul class="w-44">
-                <li>
-                  <NavigationMenuLink as-child>
-                    <RouterLink to="/laravel">Laravel Test</RouterLink>
-                  </NavigationMenuLink>
-                </li>
-                <li>
-                  <NavigationMenuLink as-child>
-                    <RouterLink to="/websockets">WebSockets Test</RouterLink>
-                  </NavigationMenuLink>
-                </li>
-              </ul>
-            </NavigationMenuContent>
-          </NavigationMenuItem>
-        </NavigationMenuList>
-      </NavigationMenu>
-      <Badge class="ml-auto" :variant="authStore.isLoggedIn ? 'default' : 'secondary'">
-        {{ authStore.isLoggedIn ? authStore.user.name : 'Logged out' }}
-      </Badge>
+
+      <div class="flex gap-1">
+        <RouterLink
+          v-for="link in links"
+          :key="link.to"
+          :to="link.to"
+          class="rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
+          :class="
+            isActive(link)
+              ? 'bg-foreground text-background'
+              : 'text-muted-foreground hover:text-foreground'
+          "
+        >
+          {{ link.label }}
+        </RouterLink>
+      </div>
+
+      <div class="ml-auto flex items-center gap-3 text-sm font-semibold">
+        <RouterLink
+          v-if="user?.type === 'P'"
+          to="/wallet"
+          class="rounded-full border-2 border-foreground bg-gold/40 px-3 py-0.5"
+        >
+          {{ user.coins_balance }} Peões
+        </RouterLink>
+        <RouterLink to="/laravel" class="hover:underline">
+          {{ user ? (user.nickname ?? user.name) : 'Entrar' }}
+        </RouterLink>
+      </div>
     </nav>
+    <div class="azulejo h-2.5 border-t-2 border-foreground" />
   </header>
 </template>

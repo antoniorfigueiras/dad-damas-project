@@ -115,7 +115,7 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
     </p>
   </div>
 
-  <div class="grid items-start gap-6 lg:grid-cols-[22rem_1fr]">
+  <div class="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
     <div class="space-y-6">
       <Card>
         <CardHeader>
@@ -241,7 +241,7 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
             <TableRow v-for="t in walletStore.transactions" :key="t.id">
               <TableCell class="whitespace-nowrap">{{ formatDate(t.created_at) }}</TableCell>
               <TableCell>{{ TRANSACTION_LABELS[t.type] ?? t.type }}</TableCell>
-              <TableCell class="text-muted-foreground">
+              <TableCell class="whitespace-normal text-muted-foreground">
                 <template v-if="t.euros">
                   {{ t.euros }} € · {{ PAYMENT_TYPES[t.payment_type]?.label }}
                   {{ t.payment_reference }}

@@ -13,7 +13,7 @@ const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/laravel',
+      redirect: '/lobby',
     },
     {
       path: '/laravel',
