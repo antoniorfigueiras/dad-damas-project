@@ -9,9 +9,18 @@ kubectl-pods:
 kubectl-apply:
     kubectl apply -f deployment
 
+# Não usar "kubectl delete -f deployment": apagava também o volume da base de dados
 kubectl-update:
-    kubectl delete -f deployment
     kubectl apply -f deployment
+    kubectl -n {{GROUP}} rollout restart deployment/laravel-app deployment/websocket-server deployment/vue-app
+
+# Segredo partilhado entre o Laravel e o servidor WS (criar uma vez)
+kubectl-secret token:
+    kubectl -n {{GROUP}} create secret generic app-secrets --from-literal=WS_API_TOKEN={{token}}
+
+# Popular a base de dados (só numa base de dados vazia)
+laravel-seed:
+    kubectl -n {{GROUP}} exec deploy/laravel-app -- php artisan db:seed --force
 
 
 laravel-build group=GROUP version=VERSION:

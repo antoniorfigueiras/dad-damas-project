@@ -12,6 +12,7 @@ Para a entrega intermédia estamos a usar o código base dos tutoriais (`ricardo
 - `deployment/` - Dockerfiles e ficheiros Kubernetes
 - `justfile` - Comandos de build/push/deploy (opcional)
 - `setupEntregaIntermedia.md` - Passos para o deploy da entrega intermédia
+- `docs/alteracoes.md` - Alterações feitas depois da entrega intermédia e como testar cada uma
 
 ## URLs em produção (VPN/Intranet ESTG)
 
@@ -46,5 +47,7 @@ cd websockets
 npm install
 npm run dev
 ```
+
+O servidor WS valida os logins na API (`API_URL`, por omissão `http://localhost:8000`), por isso a API tem de estar a correr. Para gravar os jogos terminados, definir o mesmo `WS_API_TOKEN` no `api/.env` e no ambiente do WS.
 
 Contas de teste (password: `password`): `test@example.com` e `second@example.com`.

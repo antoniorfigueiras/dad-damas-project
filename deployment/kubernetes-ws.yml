@@ -24,9 +24,11 @@ spec:
           env:
             - name: API_URL
               value: "http://laravel-app"
-            # Definir WS_API_TOKEN igual ao do api/.env.production para gravar jogos na BD
-            # - name: WS_API_TOKEN
-            #   value: "segredo-partilhado"
+            - name: WS_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: app-secrets
+                  key: WS_API_TOKEN
           readinessProbe:
             httpGet:
               path: /socket.io/?EIO=4&transport=polling
