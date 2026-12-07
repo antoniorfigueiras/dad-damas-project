@@ -1,10 +1,11 @@
 <script setup>
 import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
+const router = useRouter()
 const authStore = useAuthStore()
 
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
@@ -17,6 +18,11 @@ const links = computed(() => [
 ])
 
 const isActive = (link) => route.path.startsWith(link.to)
+
+async function logout() {
+  await authStore.logout().catch(() => {})
+  if (route.meta.requiresAuth) router.push({ name: 'lobby' })
+}
 </script>
 
 <template>
@@ -51,9 +57,11 @@ const isActive = (link) => route.path.startsWith(link.to)
         >
           {{ user.coins_balance }} Peões
         </RouterLink>
-        <RouterLink to="/laravel" class="hover:underline">
-          {{ user ? (user.nickname ?? user.name) : 'Entrar' }}
-        </RouterLink>
+        <template v-if="user">
+          <span>{{ user.nickname ?? user.name }}</span>
+          <button class="text-muted-foreground hover:text-foreground" @click="logout">Sair</button>
+        </template>
+        <RouterLink v-else :to="{ name: 'login' }" class="hover:underline">Entrar</RouterLink>
       </div>
     </nav>
     <div class="azulejo h-2.5 border-t-2 border-foreground" />

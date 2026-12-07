@@ -210,8 +210,13 @@ onUnmounted(() => clearInterval(timer))
 
             <template v-if="tournament.status === 'Open'">
               <p v-if="!me" class="text-muted-foreground">
-                <RouterLink to="/laravel" class="underline">Inicia sessão</RouterLink> para te
-                inscreveres.
+                <RouterLink
+                  :to="{ name: 'login', query: { redirect: route.fullPath } }"
+                  class="underline"
+                >
+                  Inicia sessão
+                </RouterLink>
+                para te inscreveres.
               </p>
               <template v-else-if="isPlayer">
                 <Button

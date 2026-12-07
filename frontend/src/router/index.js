@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
-import LaravelPage from '@/pages/laravel/LaravelPage.vue'
+import LoginPage from '@/pages/auth/LoginPage.vue'
+import RegisterPage from '@/pages/auth/RegisterPage.vue'
 import WebsocketsPage from '@/pages/websockets/WebsocketsPage.vue'
 import LobbyPage from '@/pages/game/LobbyPage.vue'
 import GamePage from '@/pages/game/GamePage.vue'
@@ -16,9 +17,16 @@ const router = createRouter({
       redirect: '/lobby',
     },
     {
-      path: '/laravel',
-      name: 'laravel',
-      component: LaravelPage,
+      path: '/login',
+      name: 'login',
+      component: LoginPage,
+      meta: { guestOnly: true },
+    },
+    {
+      path: '/register',
+      name: 'register',
+      component: RegisterPage,
+      meta: { guestOnly: true },
     },
     {
       path: '/websockets',
@@ -57,7 +65,10 @@ const router = createRouter({
 router.beforeEach((to) => {
   const authStore = useAuthStore()
   if (to.meta.requiresAuth && !authStore.isLoggedIn) {
-    return { name: 'laravel' }
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.guestOnly && authStore.isLoggedIn) {
+    return { name: 'lobby' }
   }
 })
 

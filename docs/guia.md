@@ -91,6 +91,7 @@ Os testes da API usam uma base de dados em memória, não mexem na nossa. O gate
 ### Testes à mão
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
+| Registo | Entrar, "Regista-te", preencher o formulário | Fica logo com sessão iniciada |
 | Login | Entrar com `test@example.com` e carregar em F5 | Continua com sessão iniciada |
 | Chat | Duas janelas, duas contas, página Chat | As mensagens aparecem na outra janela |
 | Jogo casual | A: Jogar, Casual, Criar. B: Entrar no jogo | O jogo começa e só aceita lances válidos |

@@ -41,14 +41,12 @@ const wsUrl = import.meta.env.VITE_WS_URL ?? 'not defined'
 
   <Card v-else>
     <CardHeader>
-      <CardTitle>Login required</CardTitle>
-      <CardDescription>
-        Logging in also tells the web socket server who you are, so you can join the chat.
-      </CardDescription>
+      <CardTitle>Sessão necessária</CardTitle>
+      <CardDescription>Para usar o chat tens de entrar com a tua conta.</CardDescription>
     </CardHeader>
     <CardContent>
       <Button as-child>
-        <RouterLink to="/laravel">Go to Laravel Test</RouterLink>
+        <RouterLink :to="{ name: 'login', query: { redirect: '/websockets' } }">Entrar</RouterLink>
       </Button>
     </CardContent>
   </Card>

@@ -41,6 +41,13 @@ export const useAuthStore = defineStore('auth', () => {
     return response
   }
 
+  async function register(data) {
+    const response = await api.post('/register', data)
+    user.value = response.data.user
+    startSession(response.data.token)
+    return response
+  }
+
   async function logout() {
     try {
       return await api.post('/logout')
@@ -69,5 +76,5 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { token, user, isLoggedIn, login, logout, fetchUser, restoreSession }
+  return { token, user, isLoggedIn, login, register, logout, fetchUser, restoreSession }
 })

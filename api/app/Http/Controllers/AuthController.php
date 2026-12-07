@@ -16,6 +16,13 @@ class AuthController extends Controller
             'email' => 'required|email|unique:users,email',
             'nickname' => 'required|string|max:20|unique:users,nickname',
             'password' => 'required|string|min:6|confirmed',
+        ], [
+            'email.unique' => 'Já existe uma conta com este email.',
+            'email.email' => 'O email não é válido.',
+            'nickname.unique' => 'Este nickname já está a ser usado.',
+            'nickname.max' => 'O nickname tem no máximo 20 caracteres.',
+            'password.min' => 'A password tem de ter pelo menos 6 caracteres.',
+            'password.confirmed' => 'As passwords não coincidem.',
         ]);
 
         $user = User::create([

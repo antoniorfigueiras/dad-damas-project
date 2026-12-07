@@ -198,3 +198,25 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Ficheiros principais.** `frontend/src/index.css`, `frontend/src/components/layout/NavBar.vue`, `frontend/src/components/game/DamasBoard.vue`.
 
 **Como testar.** `cd frontend && npm run dev` e passar pelas páginas Jogar, Torneios, Carteira e por um jogo.
+
+---
+
+## 9. Páginas de login e registo
+
+**Porquê.** O login ainda era feito na página de teste da entrega intermédia ("Laravel Test"), e não havia forma de criar conta no site. O enunciado pede que qualquer pessoa se possa registar para jogar com conta.
+
+**O que mudou.**
+- Página **Entrar** (`/login`), com email e password. Depois de entrar, volta à página onde a pessoa estava (por exemplo, o torneio) ou vai para o lobby.
+- Página **Criar conta** (`/register`), com nome, nickname, email e password. Os erros aparecem por baixo de cada campo, em português (email ou nickname já usados, password curta, passwords diferentes).
+- Quem já tem sessão e abre estas páginas vai direto para o lobby. Quem abre uma página que precisa de sessão, como a Carteira, vai para o login e volta para lá depois.
+- A barra de cima mostra "Entrar" ou, com sessão, o nome e um botão "Sair".
+- A página de teste "Laravel Test" saiu.
+
+**Ficheiros principais.** `frontend/src/pages/auth/LoginPage.vue`, `frontend/src/pages/auth/RegisterPage.vue`, `frontend/src/router/index.js`, `frontend/src/components/layout/NavBar.vue`, `api/app/Http/Controllers/AuthController.php`.
+
+**Como testar.**
+1. Carregar em "Entrar" e depois em "Regista-te". Criar uma conta nova. Fica logo com sessão iniciada e vai para o lobby.
+2. Tentar criar outra conta com o mesmo email ou nickname. Aparece o erro por baixo do campo.
+3. Carregar em "Sair" e entrar outra vez com a mesma conta.
+4. Sem sessão, abrir `/wallet`. Vai para o login e, depois de entrar, volta à Carteira.
+5. Com sessão, abrir `/login`. Vai para o lobby.

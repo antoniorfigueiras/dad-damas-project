@@ -109,7 +109,7 @@ const playerName = (p) => (p ? p.name : '…')
         <CardHeader>
           <CardTitle>Quem és?</CardTitle>
           <CardDescription>
-            <RouterLink to="/laravel" class="underline">Inicia sessão</RouterLink> para jogos
+            <RouterLink to="/login" class="underline">Inicia sessão</RouterLink> para jogos
             competitivos, ou joga em modo casual como convidado.
           </CardDescription>
         </CardHeader>
