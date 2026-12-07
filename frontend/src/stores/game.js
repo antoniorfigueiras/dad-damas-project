@@ -1,6 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { emitAck, socket } from '@/lib/gameClient'
+import { useAuthStore } from '@/stores/auth'
 
 const GUEST_STORAGE_KEY = 'damas-guest'
 
@@ -134,8 +135,17 @@ export const useGameStore = defineStore('game', () => {
 
   function applyState(state) {
     if (state.id !== activeGameId.value) return
+    const before = game.value
     game.value = state
     receivedAt.value = Date.now()
+
+    // Peões mudaram (inscrição paga ao começar, prémio quando o resultado fica gravado): atualiza o saldo da barra
+    const started = state.status === 'playing' && before?.status !== 'playing'
+    const saved = state.ratingChange && !before?.ratingChange
+    const authStore = useAuthStore()
+    if ((state.stakes || state.tournament) && authStore.isLoggedIn && (started || saved)) {
+      authStore.fetchUser().catch(() => {})
+    }
   }
 
   async function sendMove(from, path) {

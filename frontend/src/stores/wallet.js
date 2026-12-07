@@ -1,6 +1,7 @@
 import { ref } from 'vue'
 import { defineStore } from 'pinia'
 import { api } from '@/lib/api'
+import { useAuthStore } from '@/stores/auth'
 
 export const useWalletStore = defineStore('wallet', () => {
   const info = ref(null)
@@ -26,6 +27,9 @@ export const useWalletStore = defineStore('wallet', () => {
   async function send(path, payment) {
     const response = await api.post(path, payment)
     info.value = { ...info.value, balance: response.data.balance }
+    // Saldo da barra de cima
+    const authStore = useAuthStore()
+    if (authStore.user) authStore.user.coins_balance = response.data.balance
     await fetchTransactions(1)
     return response.data
   }
