@@ -101,6 +101,7 @@ Os testes da API usam uma base de dados em memória, não mexem na nossa. O gate
 | Captura obrigatória | Com uma captura possível, tentar um lance normal | O lance é recusado |
 | Assistir | Terceira janela (pode ser convidado): Ao vivo, Assistir | Vê os lances em tempo real |
 | Bot | Jogar, Treinar contra Bot, nível 1 a 4 | O bot joga sozinho |
+| Sair a meio do jogo | Durante um jogo, carregar em "Torneios" | Aparece uma pergunta a confirmar a saída |
 | Abandono | Fechar a janela de um jogador a meio do jogo | Passado 60 s o outro ganha |
 | Comprar Peões | Carteira, comprar 5 € por MB WAY `915785345` | Recebe 45 Peões e a compra aparece no histórico |
 | Compra recusada | Comprar por MB WAY `901645932` | Aparece um erro e o saldo fica igual |

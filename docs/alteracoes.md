@@ -350,3 +350,50 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Ficheiros principais.** `frontend/src/pages/chat/ChatPage.vue`, `frontend/src/components/chat/`, `frontend/src/stores/socket.js`, `frontend/src/components/layout/NavBar.vue`.
 
 **Como testar.** Duas janelas com contas diferentes. Na janela A ficar na página Jogar; na janela B abrir o Chat e mandar uma mensagem para A. Na janela A aparece o número 1 ao lado de "Chat". Ao abrir a conversa, o número desaparece.
+
+---
+
+## 16. Saldo de Peões sempre certo na barra de cima
+
+**Porquê.** O saldo que aparece na barra de cima só era atualizado quando se abria a página Jogar. Depois de comprar Peões na Carteira, ou depois de um jogo competitivo ou de torneio, a barra continuava a mostrar o saldo antigo.
+
+**O que mudou.**
+- Depois de uma compra ou de um levantamento, a barra mostra logo o saldo novo.
+- Nos jogos competitivos e de torneio, o saldo é atualizado quando o jogo começa (a inscrição já foi paga) e quando o resultado fica gravado na API (prémio ou reembolso).
+
+**Ficheiros principais.** `frontend/src/stores/wallet.js`, `frontend/src/stores/game.js`.
+
+**Como testar.** Comprar 5 € de Peões na Carteira: o número na barra de cima muda logo. Jogar um jogo competitivo entre duas contas: a barra desce quando o jogo começa e, no fim, sobe para quem ganhou.
+
+---
+
+## 17. Melhorias na página do jogo
+
+**Porquê.** Um jogador que saísse da página a meio do jogo (por exemplo, ao carregar em "Torneios") continuava no jogo com o relógio a contar. Num jogo privado não havia forma fácil de voltar, e acabava por perder sem dar por isso. Também não havia forma de passar do fim do jogo para o replay.
+
+**O que mudou.**
+- **Sair a meio do jogo pede confirmação.** Vale tanto para os links do site como para fechar ou recarregar o separador.
+- **"A tua vez" no título do separador**, para se ver quando estamos noutra aba.
+- **Relógio a vermelho** nos últimos 10 segundos de quem está a jogar.
+- **Botão "Rever jogo"** no fim do jogo, que abre o replay no Histórico. Só aparece depois de o resultado ficar gravado na API, para o replay não abrir sem lances. Para isso, o servidor WS passou a enviar no estado do jogo o campo `replayId` (o id do jogo na API, preenchido depois de o resultado ficar gravado).
+
+**Ficheiros principais.** `frontend/src/pages/game/GamePage.vue`, `frontend/src/components/game/PlayerBar.vue`, `websockets/events/game.js`, `websockets/GAME_EVENTS.md`.
+
+**Como testar.**
+- Jogo casual entre duas contas. A meio do jogo, carregar em "Torneios": aparece a pergunta e, ao cancelar, continuamos no jogo.
+- Mudar para outro separador: quando for a nossa vez, o título passa a "A tua vez · Dama Lusa".
+- Num jogo de 1 minuto, deixar o relógio chegar aos 10 segundos: fica vermelho.
+- No fim do jogo aparece "Rever jogo", que abre o replay desse jogo.
+- `cd websockets && npm test`.
+
+---
+
+## 18. Página "não encontrada"
+
+**Porquê.** Um endereço que não existia (por exemplo `/abc`) mostrava uma página em branco, só com a barra de cima.
+
+**O que mudou.** Esses endereços mostram agora a mensagem "Página não encontrada" e um botão para o lobby.
+
+**Ficheiros principais.** `frontend/src/pages/NotFoundPage.vue`, `frontend/src/router/index.js`.
+
+**Como testar.** Abrir http://localhost:5173/abc.

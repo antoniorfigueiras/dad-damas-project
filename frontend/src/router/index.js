@@ -10,6 +10,7 @@ import HistoryPage from '@/pages/history/HistoryPage.vue'
 import ReplayPage from '@/pages/history/ReplayPage.vue'
 import TournamentsPage from '@/pages/tournaments/TournamentsPage.vue'
 import TournamentPage from '@/pages/tournaments/TournamentPage.vue'
+import NotFoundPage from '@/pages/NotFoundPage.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const router = createRouter({
@@ -83,6 +84,11 @@ const router = createRouter({
       name: 'wallet',
       component: WalletPage,
       meta: { requiresAuth: true },
+    },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: NotFoundPage,
     },
   ],
 })
