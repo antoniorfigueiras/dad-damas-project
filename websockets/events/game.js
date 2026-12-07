@@ -80,6 +80,7 @@ function view(game) {
     drawOffer: game.drawOffer,
     canOfferDraw: game.status === 'playing' && canOfferDraw(s),
     ratingChange: game.ratingChange ?? null,
+    replayId: game.saved ? game.apiGameId : null,
   };
 }
 
@@ -155,11 +156,14 @@ function finish(game, endedState) {
   scheduleCleanup(game.id);
   gameEnded(game).then((r) => {
     if (!r.ok) return console.error(`[jogo ${game.id}] não foi possível guardar o resultado`, r.status);
-    if (game.mode !== 'casual' && r.data) {
+    if (!r.data) return;
+    // Já gravado com os lances: o jogo pode ser revisto no histórico
+    game.saved = true;
+    if (game.mode !== 'casual') {
       // player1 = brancas, player2 = pretas
       game.ratingChange = { w: r.data.player1_rating_change, b: r.data.player2_rating_change };
-      broadcastState(game);
     }
+    broadcastState(game);
   });
 }
 

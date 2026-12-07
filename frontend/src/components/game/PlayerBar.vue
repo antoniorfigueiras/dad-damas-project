@@ -36,7 +36,13 @@ defineProps({
     <span
       v-if="clockMs !== null"
       class="rounded px-2 py-0.5 font-mono text-lg tabular-nums"
-      :class="isActiveTurn ? 'bg-primary text-primary-foreground' : 'bg-muted'"
+      :class="
+        isActiveTurn
+          ? clockMs < 10000
+            ? 'bg-destructive text-white'
+            : 'bg-primary text-primary-foreground'
+          : 'bg-muted'
+      "
     >
       {{ formatClock(clockMs) }}
     </span>

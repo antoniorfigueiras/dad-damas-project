@@ -1,7 +1,15 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeftIcon, CopyIcon, EyeIcon, FlagIcon, HandshakeIcon, XIcon } from '@lucide/vue'
+import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
+import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
+import {
+  ArrowLeftIcon,
+  CopyIcon,
+  EyeIcon,
+  FlagIcon,
+  HandshakeIcon,
+  HistoryIcon,
+  XIcon,
+} from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -9,12 +17,14 @@ import DamasBoard from '@/components/game/DamasBoard.vue'
 import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
 import { useGameStore } from '@/stores/game'
+import { useAuthStore } from '@/stores/auth'
 import { timeLabel, MODE_LABELS, REASONS } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
 
 const route = useRoute()
 const router = useRouter()
 const gameStore = useGameStore()
+const authStore = useAuthStore()
 
 const now = ref(Date.now())
 const copied = ref(false)
@@ -81,16 +91,37 @@ const statusText = computed(() => {
     if (isPlayer.value) return `${r.winner === myColor.value ? 'Ganhaste' : 'Perdeste'} – ${why}`
     return `${g.players[r.winner]?.name ?? colorName(r.winner)} venceu – ${why}`
   }
-  if (myTurn.value) return capturableMandatory.value ? 'A tua vez – captura obrigatória' : 'A tua vez'
+  if (myTurn.value)
+    return capturableMandatory.value ? 'A tua vez – captura obrigatória' : 'A tua vez'
   return `Vez de ${g.players[g.turn]?.name ?? colorName(g.turn)}`
 })
 
+// Separador do browser avisa quando é a nossa vez
+const APP_TITLE = document.title
+watchEffect(() => {
+  document.title = myTurn.value ? `A tua vez · ${APP_TITLE}` : APP_TITLE
+})
+
+const playing = computed(() => game.value?.status === 'playing' && isPlayer.value)
+const LEAVE_WARNING =
+  'O jogo ainda está a decorrer. Se saíres, o jogo continua sem ti e podes perder por tempo ou por abandono. Queres sair?'
+
+// Sair da página a meio do jogo pede confirmação
+onBeforeRouteLeave(() => !playing.value || confirm(LEAVE_WARNING))
+
+function warnBeforeUnload(event) {
+  if (playing.value) event.preventDefault()
+}
+
 onMounted(() => {
+  window.addEventListener('beforeunload', warnBeforeUnload)
   ticker = setInterval(() => (now.value = Date.now()), 250)
   gameStore.enterGame(gameId.value)
 })
 
 onUnmounted(() => {
+  window.removeEventListener('beforeunload', warnBeforeUnload)
+  document.title = APP_TITLE
   clearInterval(ticker)
   gameStore.leaveGame()
 })
@@ -235,7 +266,9 @@ async function copyLink() {
           >
             <span class="text-sm">O adversário propôs empate.</span>
             <Button size="sm" @click="gameStore.answerDraw(true)">Aceitar</Button>
-            <Button size="sm" variant="outline" @click="gameStore.answerDraw(false)">Recusar</Button>
+            <Button size="sm" variant="outline" @click="gameStore.answerDraw(false)"
+              >Recusar</Button
+            >
           </div>
 
           <p
@@ -267,10 +300,20 @@ async function copyLink() {
           <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>
           <p v-if="tournamentText" class="text-sm">{{ tournamentText }}</p>
 
-          <div v-if="game.status === 'ended'" class="flex gap-2">
+          <div v-if="game.status === 'ended'" class="flex flex-wrap gap-2">
             <Button size="sm" as-child>
               <RouterLink :to="backLink">
                 {{ game.tournament ? 'Voltar ao torneio' : 'Voltar ao lobby' }}
+              </RouterLink>
+            </Button>
+            <Button
+              v-if="game.replayId && isPlayer && authStore.isLoggedIn"
+              size="sm"
+              variant="outline"
+              as-child
+            >
+              <RouterLink :to="{ name: 'replay', params: { id: game.replayId } }">
+                <HistoryIcon /> Rever jogo
               </RouterLink>
             </Button>
           </div>
