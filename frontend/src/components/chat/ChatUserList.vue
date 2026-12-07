@@ -15,8 +15,8 @@ const emit = defineEmits(['select'])
 <template>
   <Card>
     <CardHeader>
-      <CardTitle>Online users</CardTitle>
-      <CardDescription>Choose who to chat with.</CardDescription>
+      <CardTitle>Jogadores online</CardTitle>
+      <CardDescription>Escolhe com quem queres falar.</CardDescription>
     </CardHeader>
     <CardContent>
       <ul v-if="users.length" class="space-y-1">
@@ -31,7 +31,7 @@ const emit = defineEmits(['select'])
           </Button>
         </li>
       </ul>
-      <p v-else class="text-sm text-muted-foreground">Nobody else is online.</p>
+      <p v-else class="text-sm text-muted-foreground">Não há mais ninguém online.</p>
     </CardContent>
   </Card>
 </template>

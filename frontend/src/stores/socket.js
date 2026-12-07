@@ -16,6 +16,9 @@ export const useSocketStore = defineStore('socket', () => {
   const messages = ref([])
   const unread = ref({})
   const selectedUserId = ref(null)
+  const chatOpen = ref(false)
+
+  const unreadTotal = computed(() => Object.values(unread.value).reduce((a, b) => a + b, 0))
 
   const otherUsers = computed(() => {
     return users.value.filter((user) => user.id !== currentUser.value?.id)
@@ -52,7 +55,9 @@ export const useSocketStore = defineStore('socket', () => {
     messages.value.push(message)
 
     const senderId = message.from.id
-    if (senderId !== currentUser.value?.id && senderId !== selectedUserId.value) {
+    // Conta como por ler se não estiver aberta a conversa com quem enviou
+    const reading = chatOpen.value && senderId === selectedUserId.value
+    if (senderId !== currentUser.value?.id && !reading) {
       unread.value[senderId] = (unread.value[senderId] ?? 0) + 1
     }
   })
@@ -90,6 +95,16 @@ export const useSocketStore = defineStore('socket', () => {
     socket.emit('chat-message', { to: selectedUserId.value, text })
   }
 
+  // Página do chat aberta ou fechada (para saber que mensagens ficam por ler)
+  function openChat() {
+    chatOpen.value = true
+    delete unread.value[selectedUserId.value]
+  }
+
+  function closeChat() {
+    chatOpen.value = false
+  }
+
   return {
     isConnected,
     currentUser,
@@ -97,6 +112,9 @@ export const useSocketStore = defineStore('socket', () => {
     selectedUser,
     conversation,
     unread,
+    unreadTotal,
+    openChat,
+    closeChat,
     login,
     logout,
     selectUser,

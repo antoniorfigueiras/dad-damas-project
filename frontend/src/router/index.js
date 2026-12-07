@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginPage from '@/pages/auth/LoginPage.vue'
 import RegisterPage from '@/pages/auth/RegisterPage.vue'
-import WebsocketsPage from '@/pages/websockets/WebsocketsPage.vue'
+import ChatPage from '@/pages/chat/ChatPage.vue'
 import LobbyPage from '@/pages/game/LobbyPage.vue'
 import GamePage from '@/pages/game/GamePage.vue'
 import WalletPage from '@/pages/wallet/WalletPage.vue'
@@ -32,9 +32,13 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      path: '/chat',
+      name: 'chat',
+      component: ChatPage,
+    },
+    {
       path: '/websockets',
-      name: 'websockets',
-      component: WebsocketsPage,
+      redirect: '/chat',
     },
     {
       path: '/lobby',

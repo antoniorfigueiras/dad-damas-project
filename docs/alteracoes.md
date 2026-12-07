@@ -335,3 +335,18 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Como testar.**
 - Automático: `cd api && php artisan test`. Os testes novos estão em `HistoryTest`.
 - À mão: jogar um jogo casual até ao fim entre duas contas (os jogos contra o bot e com convidados não ficam guardados) e abrir o Histórico. Para acabar mais depressa, um dos jogadores pode desistir. O jogo aparece com o resultado certo. Carregar em "Rever" e andar pelos lances com as setas: no fim, o tabuleiro tem de ficar igual ao do fim do jogo.
+
+---
+
+## 15. Chat em português
+
+**Porquê.** A página do chat ainda era a página de teste do início do projeto: chamava-se "WebSockets Test", mostrava o endereço do servidor e tinha os textos em inglês. E quem estava noutra página não sabia que tinha recebido mensagens.
+
+**O que mudou.**
+- A página passou a chamar-se Chat e está toda em português. O endereço é agora `/chat` (o antigo `/websockets` reencaminha para lá).
+- Na barra de cima, ao lado de "Chat", aparece o número de mensagens por ler.
+- Uma mensagem de alguém só deixa de contar como "por ler" se tiveres a conversa com essa pessoa aberta na página do Chat. Antes, se saísses do Chat com uma conversa aberta, as mensagens dessa pessoa não apareciam como novas.
+
+**Ficheiros principais.** `frontend/src/pages/chat/ChatPage.vue`, `frontend/src/components/chat/`, `frontend/src/stores/socket.js`, `frontend/src/components/layout/NavBar.vue`.
+
+**Como testar.** Duas janelas com contas diferentes. Na janela A ficar na página Jogar; na janela B abrir o Chat e mandar uma mensagem para A. Na janela A aparece o número 1 ao lado de "Chat". Ao abrir a conversa, o número desaparece.

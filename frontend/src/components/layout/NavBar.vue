@@ -4,17 +4,19 @@ import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useSocketStore } from '@/stores/socket'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const socketStore = useSocketStore()
 
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
 
 const links = computed(() => [
   { to: '/lobby', label: 'Jogar' },
   { to: '/tournaments', label: 'Torneios' },
-  { to: '/websockets', label: 'Chat' },
+  { to: '/chat', label: 'Chat', count: socketStore.unreadTotal },
   ...(user.value?.type === 'P'
     ? [
         { to: '/history', label: 'Histórico' },
@@ -52,6 +54,13 @@ async function logout() {
           "
         >
           {{ link.label }}
+          <span
+            v-if="link.count"
+            class="ml-1 rounded-full bg-primary px-1.5 text-xs text-primary-foreground"
+            :title="`${link.count} mensagens por ler`"
+          >
+            {{ link.count }}
+          </span>
         </RouterLink>
       </div>
 

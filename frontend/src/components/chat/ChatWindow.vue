@@ -17,7 +17,7 @@ const text = ref('')
 const messageList = ref(null)
 
 const formatTime = (date) => {
-  return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+  return new Date(date).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' })
 }
 
 const send = () => {
@@ -44,13 +44,15 @@ watch(
       <CardTitle>{{ user?.name ?? 'Chat' }}</CardTitle>
       <CardDescription>
         {{
-          user ? 'Messages are only kept until you log out.' : 'Select a user to start chatting.'
+          user
+            ? 'As mensagens não ficam guardadas: perdem-se ao sair ou ao recarregar a página.'
+            : 'Escolhe um jogador para começar a conversar.'
         }}
       </CardDescription>
     </CardHeader>
     <CardContent v-if="user" class="space-y-4">
       <div ref="messageList" class="h-80 space-y-2 overflow-y-auto rounded-md bg-muted p-4">
-        <p v-if="!messages.length" class="text-sm text-muted-foreground">No messages yet.</p>
+        <p v-if="!messages.length" class="text-sm text-muted-foreground">Ainda não há mensagens.</p>
         <div
           v-for="message in messages"
           :key="`${message.from.id}-${message.sentAt}`"
@@ -71,10 +73,10 @@ watch(
         </div>
       </div>
       <form class="flex gap-2" @submit.prevent="send">
-        <Input v-model="text" placeholder="Type a message…" aria-label="Message" />
+        <Input v-model="text" placeholder="Escreve uma mensagem…" aria-label="Mensagem" />
         <Button type="submit">
           <SendIcon />
-          Send
+          Enviar
         </Button>
       </form>
     </CardContent>

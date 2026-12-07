@@ -1,4 +1,5 @@
 <script setup>
+import { onMounted, onUnmounted } from 'vue'
 import ChatUserList from '@/components/chat/ChatUserList.vue'
 import ChatWindow from '@/components/chat/ChatWindow.vue'
 import { Badge } from '@/components/ui/badge'
@@ -8,19 +9,18 @@ import { useSocketStore } from '@/stores/socket'
 
 const socketStore = useSocketStore()
 
-const wsUrl = import.meta.env.VITE_WS_URL ?? 'not defined'
+onMounted(() => socketStore.openChat())
+onUnmounted(() => socketStore.closeChat())
 </script>
 
 <template>
   <div class="mb-6 flex items-start justify-between gap-4">
     <div>
-      <h2 class="text-2xl font-semibold">WebSockets Test</h2>
-      <p class="text-sm text-muted-foreground">
-        Server: <code class="font-mono">{{ wsUrl }}</code>
-      </p>
+      <h2 class="text-2xl font-semibold">Chat</h2>
+      <p class="text-sm text-muted-foreground">Conversa com os jogadores que estão online.</p>
     </div>
     <Badge :variant="socketStore.isConnected ? 'default' : 'destructive'">
-      {{ socketStore.isConnected ? 'Connected' : 'Disconnected' }}
+      {{ socketStore.isConnected ? 'Ligado' : 'Desligado' }}
     </Badge>
   </div>
 
@@ -46,7 +46,7 @@ const wsUrl = import.meta.env.VITE_WS_URL ?? 'not defined'
     </CardHeader>
     <CardContent>
       <Button as-child>
-        <RouterLink :to="{ name: 'login', query: { redirect: '/websockets' } }">Entrar</RouterLink>
+        <RouterLink :to="{ name: 'login', query: { redirect: '/chat' } }">Entrar</RouterLink>
       </Button>
     </CardContent>
   </Card>
