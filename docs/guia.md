@@ -95,6 +95,7 @@ Os testes da API usam uma base de dados em memória, não mexem na nossa. O gate
 | Registo | Entrar, "Regista-te", preencher o formulário | Fica logo com sessão iniciada |
 | Login | Entrar com `test@example.com` e carregar em F5 | Continua com sessão iniciada |
 | Foto de perfil | Carregar no nome, "Escolher foto", "Guardar foto" | A foto aparece no perfil e na barra de cima |
+| Histórico | Acabar um jogo entre duas contas (não contra o bot), abrir Histórico e carregar em "Rever" | O jogo aparece na lista e o replay acaba na mesma posição do jogo |
 | Chat | Duas janelas, duas contas, página Chat | As mensagens aparecem na outra janela |
 | Jogo casual | A: Jogar, Casual, Criar. B: Entrar no jogo | O jogo começa e só aceita lances válidos |
 | Captura obrigatória | Com uma captura possível, tentar um lance normal | O lance é recusado |

@@ -315,3 +315,23 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 - `cd websockets && npm test`.
 - Sessão: entrar, parar a API (`php artisan serve`) e fazer F5. O site continua com sessão. Voltar a arrancar a API: em menos de 10 segundos aparece outra vez o nome na barra de cima.
 - Carteira: entrar com `test@example.com`, abrir a Carteira, sair, entrar com `second@example.com` e abrir a Carteira. Só aparecem os dados da segunda conta.
+
+---
+
+## 14. Histórico de jogos com replay
+
+**Porquê.** O enunciado pede que cada jogador veja os jogos que já jogou e possa rever um jogo lance a lance. A API já guardava os lances de cada jogo (`moves_notation`), mas o site não os mostrava.
+
+**O que mudou.**
+- **Página Histórico** (`/history`, só para jogadores com sessão). Mostra os jogos do jogador, 15 por página, com a data, o adversário, a cor com que jogou, o modo e o tipo, o resultado, o número de lances e quanto o rating subiu ou desceu. Dá para filtrar por modo (casual, competitivo, torneio).
+- **Página de replay** (`/history/<id>`, botão "Rever"). Mostra o tabuleiro e deixa andar para a frente e para trás nos lances, saltar para o início ou para o fim, reproduzir sozinho e virar o tabuleiro. Também dá para usar as setas do teclado ou carregar num lance da lista. O último lance fica marcado no tabuleiro. Se o jogador jogou com as pretas, o tabuleiro aparece do lado dele.
+- O replay refaz o jogo a partir da posição inicial com os lances guardados (`frontend/src/lib/replay.js`). Comparámos com o motor do servidor WS em 300 jogos (mais de 22 000 lances) e as posições batem todas certo.
+- **API.**
+  - A lista de jogos (`GET /api/games`) aceita o filtro `mode` e deixou de enviar os lances de cada jogo, que só fazem falta no replay.
+  - O detalhe de um jogo (`GET /api/games/<id>`) passou a ser privado nos jogos casuais: só os dois jogadores e os administradores o veem. Os jogos competitivos e de torneio continuam públicos.
+
+**Ficheiros principais.** `api/app/Http/Controllers/GameController.php`, `frontend/src/pages/history/HistoryPage.vue`, `frontend/src/pages/history/ReplayPage.vue`, `frontend/src/lib/replay.js`, `frontend/src/lib/history.js`, `frontend/src/components/game/MoveHistory.vue`.
+
+**Como testar.**
+- Automático: `cd api && php artisan test`. Os testes novos estão em `HistoryTest`.
+- À mão: jogar um jogo casual até ao fim entre duas contas (os jogos contra o bot e com convidados não ficam guardados) e abrir o Histórico. Para acabar mais depressa, um dos jogadores pode desistir. O jogo aparece com o resultado certo. Carregar em "Rever" e andar pelos lances com as setas: no fim, o tabuleiro tem de ficar igual ao do fim do jogo.

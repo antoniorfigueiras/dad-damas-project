@@ -15,7 +15,12 @@ const links = computed(() => [
   { to: '/lobby', label: 'Jogar' },
   { to: '/tournaments', label: 'Torneios' },
   { to: '/websockets', label: 'Chat' },
-  ...(user.value?.type === 'P' ? [{ to: '/wallet', label: 'Carteira' }] : []),
+  ...(user.value?.type === 'P'
+    ? [
+        { to: '/history', label: 'Histórico' },
+        { to: '/wallet', label: 'Carteira' },
+      ]
+    : []),
 ])
 
 const isActive = (link) => route.path.startsWith(link.to)

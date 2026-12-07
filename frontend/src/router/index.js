@@ -6,6 +6,8 @@ import LobbyPage from '@/pages/game/LobbyPage.vue'
 import GamePage from '@/pages/game/GamePage.vue'
 import WalletPage from '@/pages/wallet/WalletPage.vue'
 import ProfilePage from '@/pages/profile/ProfilePage.vue'
+import HistoryPage from '@/pages/history/HistoryPage.vue'
+import ReplayPage from '@/pages/history/ReplayPage.vue'
 import TournamentsPage from '@/pages/tournaments/TournamentsPage.vue'
 import TournamentPage from '@/pages/tournaments/TournamentPage.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -58,6 +60,18 @@ const router = createRouter({
       path: '/profile',
       name: 'profile',
       component: ProfilePage,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/history',
+      name: 'history',
+      component: HistoryPage,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/history/:id',
+      name: 'replay',
+      component: ReplayPage,
       meta: { requiresAuth: true },
     },
     {
