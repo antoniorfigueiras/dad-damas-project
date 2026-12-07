@@ -25,11 +25,12 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | `game:leave` | `{ gameId }` – o jogador saiu da página de um encontro de torneio que ainda não começou: larga o lugar até voltar a carregar em "Jogar" |
 | `game:cancel` | `{ gameId }` (criador, antes de alguém entrar) |
 | `game:spectate` / `game:spectate-leave` | `{ gameId }` (jogos públicos) |
-| `game:get` | `{ gameId }` → ack `{ game }` |
+| `game:get` | `{ gameId }` → ack `{ game, chat }` (`chat` = últimas 50 mensagens do chat do jogo) |
 | `game:move` | `{ gameId, from, path }` – `path` = casas de destino, ex.: `[14]` ou `[18, 9]` |
 | `game:resign` | `{ gameId }` |
 | `game:draw-offer` | `{ gameId }` (com ≤ 8 peças e pelo menos uma dama em cada lado) |
 | `game:draw-answer` | `{ gameId, accept: true\|false }` |
+| `game:chat` | `{ gameId, text }` – jogadores e espectadores com nome (conta ou convidado); até 200 caracteres, no máximo uma mensagem a cada 0,7 s; não existe nos jogos contra o bot |
 
 ## Servidor → Cliente
 | Evento | Payload |
@@ -41,6 +42,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | `game:player-back` | `{ gameId, color }` |
 | `game:cancelled` | `{ gameId }` |
 | `game:error` | `{ gameId, error }` |
+| `game:chat` | `{ gameId, message: { id, name, role: 'w'\|'b'\|'spectator', text, sentAt } }` |
 
 ## Persistência na API Laravel (`game/persist.js`)
 Configurar `API_URL` e `WS_API_TOKEN` no ambiente do servidor WebSocket (e `WS_API_TOKEN` no `.env` do Laravel).

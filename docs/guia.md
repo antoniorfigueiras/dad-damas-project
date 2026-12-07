@@ -102,6 +102,7 @@ Os testes da API usam uma base de dados em memória, não mexem na nossa. O gate
 | Jogo casual | A: Jogar, Casual, Criar. B: Entrar no jogo | O jogo começa e só aceita lances válidos |
 | Captura obrigatória | Com uma captura possível, tentar um lance normal | O lance é recusado |
 | Assistir | Terceira janela (pode ser convidado): Ao vivo, Assistir | Vê os lances em tempo real |
+| Chat do jogo | Num jogo entre duas contas, escrever no chat do jogo (também como espectador convidado) | A mensagem aparece logo nas outras janelas, com Brancas, Pretas ou espectador |
 | Bot | Jogar, Treinar contra Bot, nível 1 a 4 | O bot joga sozinho |
 | Sair a meio do jogo | Durante um jogo, carregar em "Torneios" | Aparece uma pergunta a confirmar a saída |
 | Abandono | Fechar a janela de um jogador a meio do jogo | Passado 60 s o outro ganha |

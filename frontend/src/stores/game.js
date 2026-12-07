@@ -33,6 +33,7 @@ export const useGameStore = defineStore('game', () => {
   const error = ref('')
   const notice = ref('')
   const cancelledGameId = ref(null)
+  const chat = ref([])
 
   const waitingGames = computed(() => lobbyGames.value.filter((g) => g.status === 'waiting'))
   const liveGames = computed(() =>
@@ -110,6 +111,7 @@ export const useGameStore = defineStore('game', () => {
 
     const res = await emitAck('game:get', { gameId })
     if (res.ok) {
+      chat.value = res.chat ?? []
       applyState(res.game)
       // Não conseguiu entrar num jogo à espera (ex.: sem Peões para a inscrição): mostra porquê
       if (!joined.ok && res.game.status === 'waiting') error.value = joined.error
@@ -131,6 +133,7 @@ export const useGameStore = defineStore('game', () => {
     myColor.value = null
     notice.value = ''
     error.value = ''
+    chat.value = []
   }
 
   function applyState(state) {
@@ -175,6 +178,10 @@ export const useGameStore = defineStore('game', () => {
     const res = await emitAck('game:draw-answer', { gameId: activeGameId.value, accept })
     if (!res.ok) error.value = res.error
     return res
+  }
+
+  function sendChat(text) {
+    return emitAck('game:chat', { gameId: activeGameId.value, text })
   }
 
   async function cancelGame() {
@@ -222,6 +229,10 @@ export const useGameStore = defineStore('game', () => {
     }
   })
 
+  socket.on('game:chat', ({ gameId, message }) => {
+    if (gameId === activeGameId.value) chat.value.push(message)
+  })
+
   socket.on('game:error', ({ gameId, error: msg }) => {
     if (gameId === activeGameId.value) error.value = msg
   })
@@ -238,6 +249,7 @@ export const useGameStore = defineStore('game', () => {
     error,
     notice,
     cancelledGameId,
+    chat,
     becomeGuest,
     restoreGuest,
     joinLobby,
@@ -251,5 +263,6 @@ export const useGameStore = defineStore('game', () => {
     offerDraw,
     answerDraw,
     cancelGame,
+    sendChat,
   }
 })

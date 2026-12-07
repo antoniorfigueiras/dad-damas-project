@@ -16,6 +16,9 @@ const DISCONNECT_GRACE_MS = 60 * 1000;
 const BOT_DELAY_MS = 600;
 const DEFAULT_TIME = { base: 5 * 60 * 1000, increment: 3 * 1000 };
 const MODES = ['casual', 'ranked', 'bot'];
+const CHAT_MAX_LENGTH = 200;
+const CHAT_INTERVAL_MS = 700; // no máximo uma mensagem a cada 0,7 s por ligação
+const CHAT_KEEP = 50;
 
 const ENGINE_ERRORS_PT = {
   'Game is already over': 'O jogo já terminou.',
@@ -511,7 +514,40 @@ export const handleGameEvents = (ioServer, socket) => {
     if (!game) return fail(ack, 'Jogo não encontrado.');
     const me = identity(socket);
     if (!game.isPublic && !(me && colorOf(game, me.key))) return fail(ack, 'Este jogo é privado.');
-    reply(ack, { ok: true, game: view(game) });
+    // O chat vai à parte (não é reenviado a cada lance): quem entra a meio vê as mensagens anteriores
+    reply(ack, { ok: true, game: view(game), chat: game.chat ?? [] });
+  });
+
+  // Chat do jogo: jogadores e espectadores com nome (conta ou convidado)
+  socket.on('game:chat', ({ gameId, text } = {}, ack) => {
+    const me = identity(socket);
+    const game = getGame(gameId);
+    if (!game) return fail(ack, 'Jogo não encontrado.');
+    if (game.mode === 'bot') return fail(ack, 'Os jogos contra o bot não têm chat.');
+    if (!me) return fail(ack, 'Inicia sessão ou escolhe um nome de convidado para escrever no chat.');
+    const color = colorOf(game, me.key);
+    if (!color && !game.spectators.has(socket.id)) return fail(ack, 'Não estás neste jogo.');
+
+    const message = typeof text === 'string' ? text.trim() : '';
+    if (!message) return fail(ack, 'A mensagem está vazia.');
+    if (message.length > CHAT_MAX_LENGTH) return fail(ack, `A mensagem tem no máximo ${CHAT_MAX_LENGTH} caracteres.`);
+    const now = Date.now();
+    if (now - (socket.data.lastChatAt ?? 0) < CHAT_INTERVAL_MS) return fail(ack, 'Estás a escrever depressa demais.');
+    socket.data.lastChatAt = now;
+
+    game.chat ??= [];
+    const entry = {
+      id: (game.chatCount = (game.chatCount ?? 0) + 1),
+      name: me.name,
+      role: color ?? 'spectator',
+      text: message,
+      sentAt: new Date(now).toISOString(),
+    };
+    game.chat.push(entry);
+    if (game.chat.length > CHAT_KEEP) game.chat.shift();
+
+    io.to(gameRoom(game.id)).emit('game:chat', { gameId: game.id, message: entry });
+    reply(ack, { ok: true });
   });
 
   socket.on('game:move', ({ gameId, from, path } = {}, ack) => {

@@ -16,8 +16,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import DamasBoard from '@/components/game/DamasBoard.vue'
 import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
+import GameChat from '@/components/game/GameChat.vue'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
+import { useSocketStore } from '@/stores/socket'
 import { timeLabel, MODE_LABELS, REASONS } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
 
@@ -25,6 +27,7 @@ const route = useRoute()
 const router = useRouter()
 const gameStore = useGameStore()
 const authStore = useAuthStore()
+const socketStore = useSocketStore()
 
 const now = ref(Date.now())
 const copied = ref(false)
@@ -36,6 +39,8 @@ const isPlayer = computed(() => gameStore.isPlayer)
 const myColor = computed(() => gameStore.myColor)
 const opp = computed(() => (myColor.value === 'w' ? 'b' : 'w'))
 const flipped = computed(() => myColor.value === 'b')
+// Escreve no chat quem tem nome: jogadores, contas com sessão e convidados
+const canChat = computed(() => isPlayer.value || !!socketStore.currentUser || !!gameStore.guestName)
 const myTurn = computed(
   () => game.value?.status === 'playing' && isPlayer.value && game.value.turn === myColor.value,
 )
@@ -319,6 +324,8 @@ async function copyLink() {
           </div>
         </CardContent>
       </Card>
+
+      <GameChat v-if="game.mode !== 'bot'" :can-write="canChat" :is-player="isPlayer" />
 
       <MoveHistory :history="game.history" />
     </div>

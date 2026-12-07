@@ -423,3 +423,23 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 - Entrar com `test@example.com` e abrir o Histórico (jogos com resultado, rating e replay), a Carteira (compras, inscrições e prémios) e os Torneios.
 - Correr outra vez `php artisan db:seed`: aparece o aviso de que a base de dados já tem jogos e não se cria nada repetido.
 - `php artisan test` continua a passar (os testes não usam o seeder).
+
+---
+
+## 20. Chat nos jogos
+
+**Porquê.** Durante um jogo não havia forma de falar com o adversário: o chat geral é só entre duas pessoas e fica noutra página. É um extra que dá uso ao tempo real e faz a plataforma parecer mais viva.
+
+**O que mudou.**
+- A página do jogo tem um chat, ao lado do tabuleiro, para os dois jogadores e para quem está a assistir.
+- Cada mensagem mostra o nome e se é das Brancas, das Pretas ou de um espectador.
+- Os jogadores têm botões de mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!").
+- Quem entra a meio do jogo vê as últimas mensagens (o servidor guarda as últimas 50 de cada jogo).
+- Para escrever é preciso ter nome: conta com sessão ou nome de convidado. Um espectador anónimo só lê.
+- Para evitar spam: mensagens até 200 caracteres e no máximo uma a cada 0,7 segundos.
+- Os jogos contra o bot não têm chat.
+- As mensagens não passam pela API nem ficam na base de dados. O chat vive no servidor WS, como o próprio jogo, e desaparece quando o jogo é apagado da memória (5 minutos depois de acabar).
+
+**Ficheiros principais.** `websockets/events/game.js`, `frontend/src/components/game/GameChat.vue`, `frontend/src/stores/game.js`, `frontend/src/pages/game/GamePage.vue`, `websockets/GAME_EVENTS.md`.
+
+**Como testar.** Duas contas jogam um jogo casual e uma terceira janela assiste como convidado. Escrever nas três: as mensagens aparecem logo em todas, com a etiqueta certa. Recarregar a página do espectador: as mensagens anteriores continuam lá.
