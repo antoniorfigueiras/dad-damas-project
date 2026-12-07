@@ -5,11 +5,12 @@
 // O servidor é autoritativo: os clientes apenas enviam intenções, cada lance é
 // validado pelo motor de regras FPD e o relógio corre aqui.
 // =============================================================================
-import { getUser } from '../state/connection.js';
+import { getUser, getUsers, isOnline } from '../state/connection.js';
+import { userRoom } from './connection.js';
 import { createGame, getGame, allGames, gamesOfPlayer, scheduleCleanup, removeGame } from '../state/games.js';
 import { initialState, play, applyMove, legalMoves, resign, timeout, forfeit, agreeDraw, canOfferDraw, opponent } from '../game/engine.js';
 import { chooseMove } from '../game/bot.js';
-import { randomOpening, applyOpening } from '../game/openings.js';
+import { pickOpening, applyOpening } from '../game/openings.js';
 import { gameEnded, gameStarted, rankedCheck, tournamentMatch } from '../game/persist.js';
 
 const LOBBY_ROOM = 'lobby';
@@ -63,6 +64,7 @@ function summary(game) {
     stakes: game.stakes ?? null,
     tournament: game.tournament ?? null,
     opening: game.opening ?? null,
+    invited: game.invited ? { name: game.invited.name } : null,
     createdAt: game.createdAt,
   };
 }
@@ -96,6 +98,8 @@ function broadcastLobby() {
     .filter((g) => g.status !== 'ended' && g.mode !== 'bot' && (g.isPublic || g.status === 'waiting'))
     // Um jogo de torneio à espera está reservado aos dois jogadores do encontro
     .filter((g) => !(g.tournament && g.status === 'waiting'))
+    // Um convite (revanche ou desafio) só é para o convidado
+    .filter((g) => !(g.invited && g.status === 'waiting'))
     .map(summary);
   io.to(LOBBY_ROOM).emit('game:lobby', list);
 }
@@ -172,11 +176,30 @@ function finish(game, endedState) {
   });
 }
 
-function cancelWaitingGame(game) {
-  io.to(gameRoom(game.id)).emit('game:cancelled', { gameId: game.id });
+function cancelWaitingGame(game, reason = null) {
+  io.to(gameRoom(game.id)).emit('game:cancelled', { gameId: game.id, reason });
   io.in(gameRoom(game.id)).socketsLeave(gameRoom(game.id));
+  closeInvite(game);
   removeGame(game.id);
   broadcastLobby();
+}
+
+// Convites: o convidado é avisado em todos os separadores (conta: a sala do utilizador;
+// convidado sem conta: as ligações que tinha no jogo anterior)
+function sendInvite(game, from, kind) {
+  io.to(game.invited.notify).emit('game:invite', {
+    gameId: game.id,
+    kind, // 'rematch' | 'challenge'
+    from: from.name,
+    mode: game.mode,
+    timeControl: game.timeControl,
+    opening: game.opening ?? null,
+  });
+}
+
+// O convite deixou de estar pendente (aceite, recusado ou cancelado): fecha o aviso
+function closeInvite(game) {
+  if (game.invited) io.to(game.invited.notify).emit('game:invite-closed', { gameId: game.id });
 }
 
 function afterMove(game, mover, newState) {
@@ -221,6 +244,7 @@ function detachSocket(game, color, socketId) {
   if (game.status === 'waiting') {
     // No torneio o lugar fica reservado enquanto o adversário estiver à espera
     if (game.tournament && game.players[opponent(color)].sockets.size > 0) return;
+    closeInvite(game);
     removeGame(game.id);
     broadcastLobby();
     return;
@@ -329,6 +353,58 @@ function parseTimeControl(tc) {
   return { base, increment };
 }
 
+// Cria um jogo (criar no lobby, revanche ou desafio). Contra o bot começa logo; os outros ficam à espera
+// do adversário (num convite, só o convidado pode entrar).
+async function setupGame(socket, me, opts) {
+  const mode = MODES.includes(opts.mode) ? opts.mode : 'casual';
+  if (mode === 'ranked' && me.guest) return { ok: false, error: 'Jogos competitivos são apenas para utilizadores registados.' };
+  if (busyGames(me.key).length > 0) return { ok: false, error: 'Já estás num jogo em curso.' };
+
+  let ranked = null;
+  if (mode === 'ranked') {
+    ranked = await rankedCheck(me.id);
+    if (!socket.connected) return { ok: false, error: 'Ligação perdida.' }; // fechou o separador enquanto esperava pela API
+    if (!ranked.ok) return { ok: false, error: ranked.error };
+    if (busyGames(me.key).length > 0) return { ok: false, error: 'Já estás num jogo em curso.' };
+  }
+
+  const color = opts.color === 'w' || opts.color === 'b' ? opts.color : Math.random() < 0.5 ? 'w' : 'b';
+  // Jogos competitivos têm sempre relógio, para um jogador não poder prender o adversário
+  let timeControl = mode === 'bot' ? null : parseTimeControl(opts.timeControl);
+  if (mode === 'ranked' && !timeControl) timeControl = DEFAULT_TIME;
+  const players = { w: null, b: null };
+  players[color] = newPlayer(me, ranked?.rating);
+  // Abertura sorteada (FPD, Apêndice A): só nos jogos casuais e contra o bot
+  const opening = mode !== 'ranked' ? pickOpening(opts.opening, opts.openingNumber) : null;
+
+  const game = createGame({
+    mode,
+    isPublic: mode === 'ranked' ? true : opts.isPublic !== false,
+    timeControl,
+    clocks: timeControl ? { w: timeControl.base, b: timeControl.base } : null,
+    players,
+    spectators: new Set(),
+    state: opening ? applyOpening(initialState(), opening.moves) : initialState(),
+    opening: opening ? { type: opening.type, number: opening.number } : null,
+    invited: opts.invited,
+    status: 'waiting',
+    drawOffer: null,
+    stakes: ranked?.stakes ?? null,
+    apiGameId: null,
+    botLevel: mode === 'bot' ? Math.min(4, Math.max(1, parseInt(opts.botLevel, 10) || 2)) : null,
+  });
+  attachSocket(game, color, socket);
+
+  if (mode === 'bot') {
+    game.players[opponent(color)] = { key: 'bot', id: null, name: `Bot (nível ${game.botLevel})`, bot: true, sockets: new Set() };
+    startGame(game);
+  } else {
+    broadcastLobby();
+    socket.emit('game:state', view(game));
+  }
+  return { ok: true, game, color };
+}
+
 export const handleGameEvents = (ioServer, socket) => {
   io = ioServer;
 
@@ -357,52 +433,79 @@ export const handleGameEvents = (ioServer, socket) => {
   socket.on('game:create', async (opts = {}, ack) => {
     const me = identity(socket);
     if (!me) return fail(ack, 'Inicia sessão ou escolhe um nome de convidado primeiro.');
-    const mode = MODES.includes(opts.mode) ? opts.mode : 'casual';
-    if (mode === 'ranked' && me.guest) return fail(ack, 'Jogos competitivos são apenas para utilizadores registados.');
-    if (busyGames(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
+    const res = await setupGame(socket, me, { ...opts, openingNumber: null, invited: null });
+    if (!res.ok) return fail(ack, res.error);
+    reply(ack, { ok: true, gameId: res.game.id, color: res.color });
+  });
 
-    let ranked = null;
-    if (mode === 'ranked') {
-      ranked = await rankedCheck(me.id);
-      if (!socket.connected) return; // fechou o separador enquanto esperava pela API
-      if (!ranked.ok) return fail(ack, ranked.error);
-      if (busyGames(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
-    }
+  // Revanche: jogo novo com o mesmo adversário, as cores trocadas e a mesma abertura
+  socket.on('game:rematch', async ({ gameId } = {}, ack) => {
+    const me = identity(socket);
+    const old = getGame(gameId);
+    const color = old && me && colorOf(old, me.key);
+    if (!color) return fail(ack, 'Não jogaste esta partida.');
+    if (old.status !== 'ended') return fail(ack, 'O jogo ainda não terminou.');
+    if (old.tournament) return fail(ack, 'Nos torneios não há revanche.');
 
-    const color = opts.color === 'w' || opts.color === 'b' ? opts.color : Math.random() < 0.5 ? 'w' : 'b';
-    // Jogos competitivos têm sempre relógio, para um jogador não poder prender o adversário
-    let timeControl = mode === 'bot' ? null : parseTimeControl(opts.timeControl);
-    if (mode === 'ranked' && !timeControl) timeControl = DEFAULT_TIME;
-    const players = { w: null, b: null };
-    players[color] = newPlayer(me, ranked?.rating);
-    // Abertura sorteada (FPD, Apêndice A): só nos jogos casuais e contra o bot
-    const opening = mode !== 'ranked' ? randomOpening(opts.opening) : null;
+    // Os dois carregaram em "Revanche": o segundo entra no jogo que o primeiro criou
+    const pending = old.rematchId && getGame(old.rematchId);
+    if (pending && pending.status !== 'ended') return reply(ack, { ok: true, gameId: pending.id });
 
-    const game = createGame({
-      mode,
-      isPublic: mode === 'ranked' ? true : opts.isPublic !== false,
-      timeControl,
-      clocks: timeControl ? { w: timeControl.base, b: timeControl.base } : null,
-      players,
-      spectators: new Set(),
-      state: opening ? applyOpening(initialState(), opening.moves) : initialState(),
-      opening: opening ? { type: opening.type, number: opening.number } : null,
-      status: 'waiting',
-      drawOffer: null,
-      stakes: ranked?.stakes ?? null,
-      apiGameId: null,
-      botLevel: mode === 'bot' ? Math.min(4, Math.max(1, parseInt(opts.botLevel, 10) || 2)) : null,
+    const rival = old.players[opponent(color)];
+    if (!rival.bot && busyGames(rival.key).length > 0) return fail(ack, `${rival.name} já está num jogo.`);
+    const invited = rival.bot
+      ? null
+      : { key: rival.key, id: rival.id, name: rival.name, notify: rival.id ? [userRoom(rival.id)] : [...rival.sockets] };
+
+    const res = await setupGame(socket, me, {
+      mode: old.mode,
+      color: opponent(color),
+      timeControl: old.timeControl,
+      isPublic: old.isPublic,
+      botLevel: old.botLevel,
+      opening: old.opening?.type,
+      openingNumber: old.opening?.number,
+      invited,
     });
-    attachSocket(game, color, socket);
+    if (!res.ok) return fail(ack, res.error);
+    old.rematchId = res.game.id;
+    if (invited) sendInvite(res.game, me, 'rematch');
+    reply(ack, { ok: true, gameId: res.game.id, color: res.color });
+  });
 
-    if (mode === 'bot') {
-      game.players[opponent(color)] = { key: 'bot', id: null, name: `Bot (nível ${game.botLevel})`, bot: true, sockets: new Set() };
-      startGame(game);
-    } else {
-      broadcastLobby();
-      socket.emit('game:state', view(game));
+  // Desafio a um jogador online (a partir do chat)
+  socket.on('game:challenge', async ({ userId, mode, timeControl, color, opening } = {}, ack) => {
+    const me = identity(socket);
+    if (!me || me.guest) return fail(ack, 'Inicia sessão para desafiar outro jogador.');
+    const id = Number(userId);
+    if (!Number.isInteger(id) || id === me.id) return fail(ack, 'Jogador inválido.');
+    const rival = getUsers().find((u) => u.id === id);
+    if (!rival || !isOnline(id)) return fail(ack, 'Esse jogador já não está online.');
+    if (busyGames(`u:${id}`).length > 0) return fail(ack, `${rival.name} já está num jogo.`);
+
+    const res = await setupGame(socket, me, {
+      mode: mode === 'ranked' ? 'ranked' : 'casual',
+      color,
+      timeControl,
+      isPublic: true,
+      opening,
+      openingNumber: null,
+      invited: { key: `u:${id}`, id, name: rival.name, notify: [userRoom(id)] },
+    });
+    if (!res.ok) return fail(ack, res.error);
+    sendInvite(res.game, me, 'challenge');
+    reply(ack, { ok: true, gameId: res.game.id, color: res.color });
+  });
+
+  // O convidado recusa a revanche ou o desafio
+  socket.on('game:decline', ({ gameId } = {}, ack) => {
+    const me = identity(socket);
+    const game = getGame(gameId);
+    if (!game || !me || game.status !== 'waiting' || game.invited?.key !== me.key) {
+      return fail(ack, 'O convite já não está disponível.');
     }
-    reply(ack, { ok: true, gameId: game.id, color });
+    cancelWaitingGame(game, 'declined');
+    reply(ack, { ok: true });
   });
 
   socket.on('game:join', async ({ gameId } = {}, ack) => {
@@ -421,6 +524,7 @@ export const handleGameEvents = (ioServer, socket) => {
     }
     if (game.tournament) return fail(ack, 'Só os jogadores deste encontro do torneio podem jogar.');
     if (game.status !== 'waiting') return fail(ack, 'Este jogo já começou.');
+    if (game.invited && game.invited.key !== me.key) return fail(ack, 'Este jogo é um convite para outro jogador.');
     if (game.mode === 'ranked' && me.guest) return fail(ack, 'Jogos competitivos são apenas para utilizadores registados.');
     if (busyGames(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
 
@@ -455,6 +559,7 @@ export const handleGameEvents = (ioServer, socket) => {
     game.apiGameId = started.apiGameId;
     if (socket.connected) attachSocket(game, color, socket);
     reply(ack, { ok: true, gameId, color });
+    closeInvite(game);
     startGame(game);
   });
 

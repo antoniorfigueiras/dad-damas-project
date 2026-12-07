@@ -80,12 +80,17 @@ export function openingMoves(type, number) {
   return OPENINGS[type]?.[number - 1] ?? null;
 }
 
-export function randomOpening(type) {
+// Abertura com um número já escolhido (ex.: a revanche repete a abertura) ou sorteada
+export function pickOpening(type, number = null) {
   const list = OPENINGS[type];
   if (!list) return null;
-  const number = 1 + Math.floor(Math.random() * list.length);
-  return { type, number, moves: list[number - 1] };
+  const n = Number.isInteger(number) && number >= 1 && number <= list.length
+    ? number
+    : 1 + Math.floor(Math.random() * list.length);
+  return { type, number: n, moves: list[n - 1] };
 }
+
+export const randomOpening = (type) => pickOpening(type);
 
 // Joga os lances da abertura com o motor de regras (a notação final é a do motor).
 // Cada lance é encontrado pela casa de partida e de chegada; se a tabela tiver a casa de chegada

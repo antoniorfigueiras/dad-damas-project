@@ -460,3 +460,22 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Ficheiros principais.** `websockets/game/openings.js` (as listas e o código que as joga), `websockets/game/openings.test.js`, `websockets/events/game.js`, `websockets/game/persist.js`, `frontend/src/pages/game/LobbyPage.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/pages/history/ReplayPage.vue`, `frontend/src/lib/gameClient.js`.
 
 **Como testar.** `cd websockets && npm test` aplica as 344 aberturas ao motor e confirma que todas são jogáveis. À mão: criar um jogo contra o bot com "Sorteada a 3 lances". O tabuleiro já aparece com 3 lances jogados e a vez é das Pretas. Num jogo casual entre duas contas, depois de acabar, o replay no Histórico mostra a abertura.
+
+## 22. Revanche e desafios
+
+**Porquê.** Depois de um jogo não havia forma de jogar outra vez com a mesma pessoa: era preciso criar um jogo novo, mandar a ligação e esperar que ela entrasse antes de outro. Também não dava para convidar diretamente um jogador que estivesse online.
+
+**O que mudou.**
+- No fim de um jogo (casual, competitivo ou contra o bot) há um botão "Revanche". O jogo novo tem o mesmo modo, ritmo e abertura, e as cores trocadas, como nos encontros da FPD.
+- Contra o bot a revanche começa logo. Contra uma pessoa, ela recebe um aviso no canto do ecrã com "Aceitar" e "Recusar", esteja em que página estiver.
+- Se os dois carregarem em "Revanche", vão parar ao mesmo jogo.
+- No Chat há um botão "Desafiar" ao lado do nome do jogador. Abre um pequeno formulário com modo (casual ou competitivo), tempo, cor e abertura (só no casual).
+- Quem convida fica na página do jogo com "À espera que X aceite o convite." e pode cancelar. Se o convidado recusar, volta ao lobby com o aviso "X recusou o convite."
+- Os convites não aparecem na lista de jogos abertos e só o convidado pode entrar. Se quem convidou sair da página, o convite desaparece e o aviso do convidado fecha sozinho.
+- Não se pode convidar quem já está noutro jogo. Nos torneios não há revanche (os encontros são do quadro do torneio).
+- Num competitivo, a inscrição continua a ser cobrada aos dois quando o jogo começa, como antes.
+- Para os avisos usámos o `vue-sonner`, que já estava instalado. Montámos o `Toaster` no `App.vue`.
+
+**Ficheiros principais.** `websockets/events/game.js` (a criação de jogos passou para uma função `setupGame`, usada no lobby, na revanche e no desafio), `frontend/src/stores/game.js`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/components/chat/ChallengeForm.vue`, `frontend/src/components/chat/ChatWindow.vue`, `frontend/src/App.vue`, `websockets/GAME_EVENTS.md`.
+
+**Como testar.** Duas janelas, uma normal e outra anónima, com duas contas. Acabar um jogo casual (por exemplo, um desiste) e carregar em "Revanche" numa janela. Na outra aparece o aviso; ao aceitar, o jogo começa com as cores trocadas. Depois, no Chat, escolher o outro jogador, "Desafiar", "Enviar desafio". Na outra janela carregar em "Recusar": a primeira volta ao lobby com o aviso.

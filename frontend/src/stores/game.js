@@ -1,6 +1,8 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
-import { emitAck, socket } from '@/lib/gameClient'
+import { toast } from 'vue-sonner'
+import router from '@/router'
+import { emitAck, socket, MODE_LABELS, timeLabel, openingLabel } from '@/lib/gameClient'
 import { useAuthStore } from '@/stores/auth'
 
 const GUEST_STORAGE_KEY = 'damas-guest'
@@ -184,6 +186,19 @@ export const useGameStore = defineStore('game', () => {
     return emitAck('game:chat', { gameId: activeGameId.value, text })
   }
 
+  // Revanche no fim do jogo: devolve o id do jogo novo (ou do que o adversário já criou)
+  async function rematch() {
+    error.value = ''
+    const res = await emitAck('game:rematch', { gameId: activeGameId.value })
+    if (!res.ok) error.value = res.error
+    return res
+  }
+
+  // Desafio a um jogador online (formulário no chat)
+  function challenge(userId, options) {
+    return emitAck('game:challenge', { userId, ...options })
+  }
+
   async function cancelGame() {
     error.value = ''
     const res = await emitAck('game:cancel', { gameId: activeGameId.value })
@@ -223,11 +238,32 @@ export const useGameStore = defineStore('game', () => {
     if (gameId === activeGameId.value) notice.value = ''
   })
 
-  socket.on('game:cancelled', ({ gameId }) => {
-    if (gameId === activeGameId.value) {
-      cancelledGameId.value = gameId
-    }
+  socket.on('game:cancelled', ({ gameId, reason }) => {
+    if (gameId !== activeGameId.value) return
+    if (reason === 'declined') toast(`${game.value?.invited?.name ?? 'O adversário'} recusou o convite.`)
+    cancelledGameId.value = gameId
   })
+
+  // Convite para uma revanche ou um desafio: fica no ecrã até se responder
+  socket.on('game:invite', (invite) => {
+    const details = [MODE_LABELS[invite.mode], timeLabel(invite.timeControl)]
+    if (invite.opening) details.push(openingLabel(invite.opening.type, invite.opening.number))
+    toast(`${invite.from} ${invite.kind === 'rematch' ? 'pede uma revanche' : 'desafia-te para um jogo'}`, {
+      id: invite.gameId,
+      description: details.join(' · '),
+      duration: Infinity,
+      action: {
+        label: 'Aceitar',
+        onClick: () => router.push({ name: 'game', params: { id: invite.gameId } }),
+      },
+      cancel: {
+        label: 'Recusar',
+        onClick: () => emitAck('game:decline', { gameId: invite.gameId }),
+      },
+    })
+  })
+
+  socket.on('game:invite-closed', ({ gameId }) => toast.dismiss(gameId))
 
   socket.on('game:chat', ({ gameId, message }) => {
     if (gameId === activeGameId.value) chat.value.push(message)
@@ -264,5 +300,7 @@ export const useGameStore = defineStore('game', () => {
     answerDraw,
     cancelGame,
     sendChat,
+    rematch,
+    challenge,
   }
 })

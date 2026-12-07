@@ -1,5 +1,7 @@
 <script setup>
+import 'vue-sonner/style.css'
 import NavBar from '@/components/layout/NavBar.vue'
+import { Toaster } from '@/components/ui/sonner'
 </script>
 
 <template>
@@ -13,5 +15,7 @@ import NavBar from '@/components/layout/NavBar.vue'
         </div>
       </RouterView>
     </main>
+    <!-- Avisos: convites para revanches e desafios -->
+    <Toaster position="bottom-right" :toast-options="{ style: { fontFamily: 'var(--font-sans)' } }" />
   </div>
 </template>

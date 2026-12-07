@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { initialState, legalMoves } from './engine.js';
-import { OPENINGS, openingMoves, randomOpening, applyOpening } from './openings.js';
+import { OPENINGS, openingMoves, randomOpening, pickOpening, applyOpening } from './openings.js';
 
 test('numero de aberturas igual ao da FPD', () => {
   assert.equal(OPENINGS['2-move'].length, 43);
@@ -42,4 +42,11 @@ test('sorteio devolve uma abertura valida', () => {
     assert.deepEqual(op.moves, openingMoves('2-move', op.number));
   }
   assert.equal(randomOpening('free'), null);
+});
+
+test('abertura com numero escolhido', () => {
+  assert.equal(pickOpening('3-move', 247).number, 247);
+  assert.deepEqual(pickOpening('3-move', 247).moves, openingMoves('3-move', 247));
+  const outOfRange = pickOpening('2-move', 99);
+  assert.ok(outOfRange.number >= 1 && outOfRange.number <= 43);
 });

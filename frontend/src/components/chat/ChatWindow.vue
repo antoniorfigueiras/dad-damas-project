@@ -1,9 +1,10 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue'
-import { SendIcon } from '@lucide/vue'
+import { SendIcon, SwordsIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import ChallengeForm from '@/components/chat/ChallengeForm.vue'
 
 const props = defineProps({
   user: { type: Object, default: undefined },
@@ -14,6 +15,7 @@ const props = defineProps({
 const emit = defineEmits(['send'])
 
 const text = ref('')
+const challenging = ref(false)
 const messageList = ref(null)
 
 const formatTime = (date) => {
@@ -26,6 +28,12 @@ const send = () => {
   emit('send', text.value.trim())
   text.value = ''
 }
+
+// Outro jogador escolhido: fecha o formulário do desafio
+watch(
+  () => props.user?.id,
+  () => (challenging.value = false),
+)
 
 watch(
   () => [props.messages.length, props.user?.id],
@@ -41,7 +49,12 @@ watch(
 <template>
   <Card class="min-w-0">
     <CardHeader>
-      <CardTitle>{{ user?.name ?? 'Chat' }}</CardTitle>
+      <div class="flex items-center justify-between gap-2">
+        <CardTitle>{{ user?.name ?? 'Chat' }}</CardTitle>
+        <Button v-if="user && !challenging" size="sm" variant="outline" @click="challenging = true">
+          <SwordsIcon /> Desafiar
+        </Button>
+      </div>
       <CardDescription>
         {{
           user
@@ -51,6 +64,7 @@ watch(
       </CardDescription>
     </CardHeader>
     <CardContent v-if="user" class="space-y-4">
+      <ChallengeForm v-if="challenging" :user="user" @close="challenging = false" />
       <div ref="messageList" class="h-80 space-y-2 overflow-y-auto rounded-md bg-muted p-4">
         <p v-if="!messages.length" class="text-sm text-muted-foreground">Ainda não há mensagens.</p>
         <div

@@ -8,6 +8,7 @@ import {
   FlagIcon,
   HandshakeIcon,
   HistoryIcon,
+  RotateCcwIcon,
   XIcon,
 } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
@@ -131,9 +132,20 @@ onUnmounted(() => {
   gameStore.leaveGame()
 })
 
+// Revanche ou convite aceite: muda de jogo sem sair da página
 watch(gameId, (id) => {
-  if (id) gameStore.enterGame(id)
+  if (!id) return
+  gameStore.leaveGame()
+  gameStore.enterGame(id)
 })
+
+const rematchBusy = ref(false)
+async function handleRematch() {
+  rematchBusy.value = true
+  const res = await gameStore.rematch()
+  rematchBusy.value = false
+  if (res.ok) router.push({ name: 'game', params: { id: res.gameId } })
+}
 
 watch(
   () => gameStore.cancelledGameId,
@@ -254,6 +266,15 @@ async function copyLink() {
             </Button>
           </div>
 
+          <div v-else-if="game.status === 'waiting' && isPlayer && game.invited" class="space-y-2">
+            <p class="text-sm text-muted-foreground">
+              À espera que {{ game.invited.name }} aceite o convite.
+            </p>
+            <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
+              <XIcon /> Cancelar convite
+            </Button>
+          </div>
+
           <div v-else-if="game.status === 'waiting' && isPlayer" class="space-y-2">
             <p class="text-sm text-muted-foreground">
               Partilha esta ligação com um amigo ou aguarda alguém no lobby.
@@ -313,6 +334,15 @@ async function copyLink() {
               <RouterLink :to="backLink">
                 {{ game.tournament ? 'Voltar ao torneio' : 'Voltar ao lobby' }}
               </RouterLink>
+            </Button>
+            <Button
+              v-if="isPlayer && !game.tournament"
+              size="sm"
+              variant="outline"
+              :disabled="rematchBusy"
+              @click="handleRematch"
+            >
+              <RotateCcwIcon /> Revanche
             </Button>
             <Button
               v-if="game.replayId && isPlayer && authStore.isLoggedIn"
