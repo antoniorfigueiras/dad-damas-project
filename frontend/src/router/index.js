@@ -5,6 +5,7 @@ import WebsocketsPage from '@/pages/websockets/WebsocketsPage.vue'
 import LobbyPage from '@/pages/game/LobbyPage.vue'
 import GamePage from '@/pages/game/GamePage.vue'
 import WalletPage from '@/pages/wallet/WalletPage.vue'
+import ProfilePage from '@/pages/profile/ProfilePage.vue'
 import TournamentsPage from '@/pages/tournaments/TournamentsPage.vue'
 import TournamentPage from '@/pages/tournaments/TournamentPage.vue'
 import { useAuthStore } from '@/stores/auth'
@@ -52,6 +53,12 @@ const router = createRouter({
       path: '/tournaments/:id',
       name: 'tournament',
       component: TournamentPage,
+    },
+    {
+      path: '/profile',
+      name: 'profile',
+      component: ProfilePage,
+      meta: { requiresAuth: true },
     },
     {
       path: '/wallet',

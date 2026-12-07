@@ -220,3 +220,39 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 3. Carregar em "Sair" e entrar outra vez com a mesma conta.
 4. Sem sessão, abrir `/wallet`. Vai para o login e, depois de entrar, volta à Carteira.
 5. Com sessão, abrir `/login`. Vai para o lobby.
+
+---
+
+## 10. Perfil com foto
+
+**Porquê.** O enunciado pede que cada jogador possa ver e mudar o seu perfil (nome, nickname, email, password e foto) e apagar a conta. A tabela `users` já tinha a coluna `photo_avatar_filename`, mas não havia forma de carregar uma foto.
+
+**Como funciona a foto.** Seguimos o Lab06 da cadeira: a foto é guardada no disco `public` do Laravel, na pasta `storage/app/public/photos`, e fica acessível em `/storage/photos/<ficheiro>` através do `storage:link`. No lab o upload era feito em dois pedidos (enviar o ficheiro e depois associá-lo ao utilizador); aqui é feito num só, como o lab sugere nos desafios opcionais. Assim ninguém consegue mudar a foto de outra pessoa.
+
+**O que mudou.**
+- `POST /api/users/me/photo` recebe a foto (JPG, PNG ou GIF, até 2 MB), guarda-a e apaga a anterior. `DELETE /api/users/me/photo` remove-a.
+- Para mudar a password passa a ser preciso indicar a atual.
+- Um administrador não pode apagar a própria conta. Quando um jogador apaga a conta, a foto também é apagada.
+- As mensagens de erro do perfil estão em português.
+- Nova página **Perfil** (`/profile`), aberta ao carregar no nome na barra de cima:
+  - foto, com pré-visualização antes de guardar e botão para a remover;
+  - nome, nickname e email;
+  - mudança de password;
+  - resumo com rating, Peões, jogos e vitórias;
+  - apagar a conta (só para jogadores, pede a password).
+- A foto aparece também na barra de cima. Sem foto, aparece a inicial do nome.
+- Depois de mudar o nome ou o nickname, o socket volta a ligar, para o chat e os jogos usarem logo o nome novo.
+- No cluster, as fotos ficam no mesmo volume da base de dados, por isso não se perdem quando o pod reinicia. A imagem da API cria o `storage:link` no build.
+
+**Ficheiros principais.** `api/app/Http/Controllers/UserController.php`, `api/routes/api.php`, `deployment/DockerfileLaravel`, `deployment/kubernetes-laravel.yml`, `frontend/src/pages/profile/ProfilePage.vue`, `frontend/src/components/layout/UserAvatar.vue`, `frontend/src/stores/auth.js`.
+
+**Como testar.**
+- Automático: `cd api && php artisan test` (o `ProfileTest`).
+- À mão (correr antes `php artisan storage:link` na pasta `api`):
+  1. Entrar com `test@example.com` e carregar no nome, na barra de cima.
+  2. "Escolher foto", escolher uma imagem, ver a pré-visualização e carregar em "Guardar foto". A foto aparece no perfil e na barra.
+  3. Escolher um ficheiro com mais de 2 MB. Aparece "A foto tem no máximo 2 MB."
+  4. Mudar o nickname e guardar. No Chat, o nome novo aparece na lista.
+  5. Tentar mudar a password com a password atual errada. Aparece "A password atual está errada."
+  6. Com `admin@example.com`, o cartão "Apagar conta" não aparece.
+  7. Com uma conta nova, apagar a conta. Volta ao lobby sem sessão e já não é possível entrar com ela.

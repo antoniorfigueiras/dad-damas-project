@@ -40,6 +40,8 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/users/me/statistics', [StatisticsController::class, 'myStatistics']);
     Route::put('/users/me', [UserController::class, 'update']);
     Route::delete('/users/me', [UserController::class, 'destroy']);
+    Route::post('/users/me/photo', [UserController::class, 'updatePhoto']);
+    Route::delete('/users/me/photo', [UserController::class, 'deletePhoto']);
 
     // Carteira (Peões)
     Route::get('/wallet', [WalletController::class, 'show']);

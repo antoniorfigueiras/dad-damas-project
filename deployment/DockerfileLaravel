@@ -21,5 +21,8 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 RUN composer install --no-interaction
 
+# O mesmo que "php artisan storage:link": as fotos ficam em /storage/photos/...
+RUN rm -rf public/storage && ln -s ../storage/app/public public/storage
+
 RUN chown -R www-data:www-data /app \
     && chmod -R 755 /app/storage

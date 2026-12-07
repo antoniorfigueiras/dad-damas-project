@@ -76,5 +76,50 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  return { token, user, isLoggedIn, login, register, logout, fetchUser, restoreSession }
+  // ---------- Perfil ----------
+  async function updateProfile(data) {
+    const before = user.value
+    const response = await api.put('/users/me', data)
+    user.value = response.data
+    // O servidor WS lê o nome ao ligar: volta a ligar para o chat e os jogos usarem o novo
+    if (before?.name !== user.value.name || before?.nickname !== user.value.nickname) {
+      socketStore.login(token.value)
+    }
+    return response
+  }
+
+  async function uploadPhoto(file) {
+    const form = new FormData()
+    form.append('photo', file)
+    const response = await api.post('/users/me/photo', form)
+    user.value = response.data
+    return response
+  }
+
+  async function removePhoto() {
+    const response = await api.delete('/users/me/photo')
+    user.value = response.data
+    return response
+  }
+
+  async function deleteAccount(password) {
+    const response = await api.delete('/users/me', { data: { password } })
+    clearSession()
+    return response
+  }
+
+  return {
+    token,
+    user,
+    isLoggedIn,
+    login,
+    register,
+    logout,
+    fetchUser,
+    restoreSession,
+    updateProfile,
+    uploadPhoto,
+    removePhoto,
+    deleteAccount,
+  }
 })

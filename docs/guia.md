@@ -34,6 +34,7 @@ cd api
 composer install
 cp .env.example .env        # só da primeira vez, senão apaga o .env que já existe
 php artisan key:generate
+php artisan storage:link    # para as fotos de perfil ficarem acessíveis em /storage/photos
 ```
 No `api/.env`, escrever uma senha qualquer para o servidor WS:
 ```ini
@@ -93,6 +94,7 @@ Os testes da API usam uma base de dados em memória, não mexem na nossa. O gate
 |---|---|---|
 | Registo | Entrar, "Regista-te", preencher o formulário | Fica logo com sessão iniciada |
 | Login | Entrar com `test@example.com` e carregar em F5 | Continua com sessão iniciada |
+| Foto de perfil | Carregar no nome, "Escolher foto", "Guardar foto" | A foto aparece no perfil e na barra de cima |
 | Chat | Duas janelas, duas contas, página Chat | As mensagens aparecem na outra janela |
 | Jogo casual | A: Jogar, Casual, Criar. B: Entrar no jogo | O jogo começa e só aceita lances válidos |
 | Captura obrigatória | Com uma captura possível, tentar um lance normal | O lance é recusado |
@@ -179,7 +181,7 @@ Nunca correr `kubectl delete -f deployment/`: apaga também o volume, e com ele 
 1. Com a VPN ligada, abrir http://web-dad-group-37-172.22.21.253.sslip.io.
 2. Entrar com `test@example.com`.
 3. Numa janela anónima entrar com `second@example.com` e jogar um jogo casual até ao fim (basta um desistir).
-4. Reiniciar a API com `kubectl -n dad-group-37 rollout restart deployment/laravel-app`. Quando voltar, o login tem de continuar a funcionar, o que mostra que a base de dados não se perdeu.
+4. Reiniciar a API com `kubectl -n dad-group-37 rollout restart deployment/laravel-app`. Quando voltar, o login tem de continuar a funcionar, o que mostra que a base de dados não se perdeu. Se antes tiveres posto uma foto no perfil, ela também tem de continuar lá.
 
 ### Quando alguma coisa corre mal
 | O que se vê | O que fazer |

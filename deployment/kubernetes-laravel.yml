@@ -61,6 +61,10 @@ spec:
           volumeMounts:
             - name: laravel-db
               mountPath: /data
+            # Fotos de perfil no mesmo volume, para não se perderem quando o pod reinicia
+            - name: laravel-db
+              mountPath: /app/storage/app/public/photos
+              subPath: photos
           readinessProbe:
             httpGet:
               path: /up

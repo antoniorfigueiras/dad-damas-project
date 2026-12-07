@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '@/components/layout/AppLogo.vue'
+import UserAvatar from '@/components/layout/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
@@ -58,7 +59,10 @@ async function logout() {
           {{ user.coins_balance }} Peões
         </RouterLink>
         <template v-if="user">
-          <span>{{ user.nickname ?? user.name }}</span>
+          <RouterLink to="/profile" class="flex items-center gap-2 hover:underline">
+            <UserAvatar :user="user" class="size-7" />
+            {{ user.nickname ?? user.name }}
+          </RouterLink>
           <button class="text-muted-foreground hover:text-foreground" @click="logout">Sair</button>
         </template>
         <RouterLink v-else :to="{ name: 'login' }" class="hover:underline">Entrar</RouterLink>
