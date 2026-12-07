@@ -24,7 +24,7 @@ onUnmounted(() => socketStore.closeChat())
     </Badge>
   </div>
 
-  <div v-if="socketStore.currentUser" class="grid items-start gap-6 md:grid-cols-[16rem_1fr]">
+  <div v-if="socketStore.currentUser" class="grid grid-cols-1 items-start gap-6 md:grid-cols-[16rem_minmax(0,1fr)]">
     <ChatUserList
       :users="socketStore.otherUsers"
       :unread="socketStore.unread"

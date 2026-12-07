@@ -167,7 +167,7 @@ onUnmounted(() => clearInterval(timer))
       </Badge>
     </div>
 
-    <div class="grid items-start gap-6 md:grid-cols-[24rem_1fr]">
+    <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-[24rem_minmax(0,1fr)]">
       <div class="space-y-6">
         <Card>
           <CardHeader>

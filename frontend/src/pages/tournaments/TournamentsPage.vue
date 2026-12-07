@@ -87,7 +87,7 @@ onMounted(() => {
     {{ error }}
   </p>
 
-  <div class="grid items-start gap-6" :class="isAdmin ? 'md:grid-cols-[20rem_1fr]' : ''">
+  <div class="grid grid-cols-1 items-start gap-6" :class="isAdmin ? 'md:grid-cols-[20rem_minmax(0,1fr)]' : ''">
     <Card v-if="isAdmin">
       <CardHeader>
         <CardTitle>Novo torneio</CardTitle>

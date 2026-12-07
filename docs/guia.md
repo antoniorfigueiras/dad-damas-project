@@ -104,6 +104,9 @@ Os testes da API usam uma base de dados em memória, não mexem na nossa. O gate
 | Assistir | Terceira janela (pode ser convidado): Ao vivo, Assistir | Vê os lances em tempo real |
 | Chat do jogo | Num jogo entre duas contas, escrever no chat do jogo (também como espectador convidado) | A mensagem aparece logo nas outras janelas, com Brancas, Pretas ou espectador |
 | Bot | Jogar, Treinar contra Bot, nível 1 a 4 | O bot joga sozinho |
+| Lances animados | Contra o bot, fazer uma captura dupla | A peça desliza casa a casa e as capturadas desaparecem |
+| Fim do jogo | Desistir de um jogo | Aparece por cima do tabuleiro o cartão com o resultado e os botões Revanche e Voltar ao lobby |
+| Telemóvel | Ferramentas de programador, modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai para fora do ecrã |
 | Revanche | No fim de um jogo entre duas contas, A carrega em "Revanche" | B recebe um aviso com Aceitar/Recusar; ao aceitar, o jogo novo começa com as cores trocadas |
 | Desafio | A: Chat, escolher B, "Desafiar", "Enviar desafio" | B recebe o aviso; Recusar leva A de volta ao lobby com "B recusou o convite." |
 | Abertura sorteada | Criar um jogo casual ou contra o bot com Abertura "Sorteada a 3 lances" | O jogo começa já com os lances da abertura e aparece "Abertura n.º …" em cima |

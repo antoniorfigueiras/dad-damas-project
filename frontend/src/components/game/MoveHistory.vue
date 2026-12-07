@@ -73,7 +73,14 @@ watch(
             >
               {{ cell.text }}
             </button>
-            <span v-else>{{ cell.text }}</span>
+            <!-- No jogo ao vivo o último lance fica destacado -->
+            <span
+              v-else-if="cell.text && cell.ply === history.length"
+              :key="`last-${cell.ply}`"
+              class="w-fit rounded bg-gold/50 px-1 animate-in fade-in slide-in-from-left-1 duration-300"
+              >{{ cell.text }}</span
+            >
+            <span v-else class="px-1">{{ cell.text }}</span>
           </template>
         </li>
       </ol>

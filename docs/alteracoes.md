@@ -479,3 +479,18 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Ficheiros principais.** `websockets/events/game.js` (a criação de jogos passou para uma função `setupGame`, usada no lobby, na revanche e no desafio), `frontend/src/stores/game.js`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/components/chat/ChallengeForm.vue`, `frontend/src/components/chat/ChatWindow.vue`, `frontend/src/App.vue`, `websockets/GAME_EVENTS.md`.
 
 **Como testar.** Duas janelas, uma normal e outra anónima, com duas contas. Acabar um jogo casual (por exemplo, um desiste) e carregar em "Revanche" numa janela. Na outra aparece o aviso; ao aceitar, o jogo começa com as cores trocadas. Depois, no Chat, escolher o outro jogador, "Desafiar", "Enviar desafio". Na outra janela carregar em "Recusar": a primeira volta ao lobby com o aviso.
+
+## 23. Lances animados, resultado no fim e ecrãs pequenos
+
+**Porquê.** Num jogo as peças mudavam de casa de uma vez: num lance do adversário, e sobretudo numa captura em cadeia, era difícil perceber o que tinha acontecido. No fim do jogo o resultado só aparecia no cartão ao lado, fácil de não ver, e no telemóvel ficava por baixo do tabuleiro. Ao ver as páginas com 390 px de largura (telemóvel), a carteira, o torneio e a barra de cima saíam do ecrã.
+
+**O que mudou.**
+- A peça do último lance desliza casa a casa. Numa captura em cadeia vê-se cada salto, e as peças capturadas desaparecem à medida que são saltadas. Também funciona no replay, ao avançar.
+- Se o sistema pedir menos animações (`prefers-reduced-motion`), as peças mudam logo de casa.
+- Quando o jogo acaba, aparece por cima do tabuleiro um cartão com "Ganhaste!", "Perdeste", "Empate" ou quem venceu (para quem assiste), o motivo, o rating e os Peões ganhos ou perdidos. Tem os botões "Revanche", "Voltar ao lobby" e "Ver o tabuleiro", que o fecha. O cartão só aparece depois de acabar a animação do último lance.
+- As grelhas das páginas já não deixam um cartão ficar mais largo do que o ecrã. As tabelas largas (transações, jogadores) e o quadro do torneio passam a deslizar para o lado dentro do próprio cartão.
+- Na barra de cima, os links ficam mais juntos no telemóvel e cabem todos.
+
+**Ficheiros principais.** `frontend/src/components/game/DamasBoard.vue`, `frontend/src/components/game/GameResult.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/components/layout/NavBar.vue` e as páginas com grelha (lobby, chat, perfil, torneios, carteira, replay).
+
+**Como testar.** Jogar contra o bot e fazer uma captura dupla: a peça salta casa a casa. Desistir: aparece o cartão com o resultado por cima do tabuleiro. No browser, abrir as ferramentas de programador em modo telemóvel (390 px) e passar pelo Jogar, pelo jogo, pela Carteira e por um torneio: nada sai para fora do ecrã.

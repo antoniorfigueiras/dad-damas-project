@@ -115,7 +115,7 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
     </p>
   </div>
 
-  <div class="grid items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
+  <div class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
     <div class="space-y-6">
       <Card>
         <CardHeader>

@@ -41,12 +41,12 @@ async function logout() {
         <span>Dama <em class="font-medium text-primary">Lusa</em></span>
       </RouterLink>
 
-      <div class="flex gap-1">
+      <div class="flex max-w-full gap-1 overflow-x-auto">
         <RouterLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="rounded-full px-3 py-1.5 text-sm font-semibold transition-colors"
+          class="rounded-full px-2 py-1.5 text-sm font-semibold transition-colors sm:px-3"
           :class="
             isActive(link)
               ? 'bg-foreground text-background'

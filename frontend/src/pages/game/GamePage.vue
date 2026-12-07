@@ -9,6 +9,8 @@ import {
   HandshakeIcon,
   HistoryIcon,
   RotateCcwIcon,
+  Volume2Icon,
+  VolumeXIcon,
   XIcon,
 } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
@@ -18,11 +20,13 @@ import DamasBoard from '@/components/game/DamasBoard.vue'
 import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
 import GameChat from '@/components/game/GameChat.vue'
+import GameResult from '@/components/game/GameResult.vue'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 import { timeLabel, MODE_LABELS, REASONS, openingLabel } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
+import { playSound, soundOn, toggleSound } from '@/lib/sounds'
 
 const route = useRoute()
 const router = useRouter()
@@ -139,6 +143,33 @@ watch(gameId, (id) => {
   gameStore.enterGame(id)
 })
 
+// Quando o jogo acaba aqui à frente, o resultado aparece por cima do tabuleiro
+// (depois de a animação do último lance acabar)
+const showResult = ref(false)
+let resultTimer = null
+watch(
+  () => [game.value?.id, game.value?.status],
+  ([id, status], [oldId, oldStatus] = []) => {
+    if (id !== oldId) {
+      clearTimeout(resultTimer)
+      showResult.value = false
+      return
+    }
+    // O estado volta a chegar depois de o resultado ficar gravado: só conta a passagem para terminado
+    if (status === 'ended' && oldStatus === 'playing') {
+      const g = game.value
+      const hops = g.lastMove?.path?.length ?? 0
+      resultTimer = setTimeout(() => {
+        showResult.value = true
+        if (!g.result.winner) playSound('draw')
+        else if (isPlayer.value) playSound(g.result.winner === myColor.value ? 'win' : 'lose')
+        else playSound('win')
+      }, hops * 330 + 500)
+    }
+  },
+)
+onUnmounted(() => clearTimeout(resultTimer))
+
 const rematchBusy = ref(false)
 async function handleRematch() {
   rematchBusy.value = true
@@ -154,8 +185,11 @@ watch(
   },
 )
 
+const boardRef = ref(null)
 async function handleMove({ from, path }) {
-  await gameStore.sendMove(from, path)
+  const res = await gameStore.sendMove(from, path)
+  // Lance arrastado que o servidor recusou: a peça volta ao sítio
+  if (!res.ok) boardRef.value?.cancelPending()
 }
 
 async function handleResign() {
@@ -200,6 +234,15 @@ async function copyLink() {
       <span class="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
         <EyeIcon class="size-3" /> {{ game.spectators }}
       </span>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        :title="soundOn ? 'Desligar o som' : 'Ligar o som'"
+        @click="toggleSound"
+      >
+        <Volume2Icon v-if="soundOn" />
+        <VolumeXIcon v-else />
+      </Button>
     </template>
   </div>
 
@@ -220,7 +263,7 @@ async function copyLink() {
     A carregar jogo…
   </div>
 
-  <div v-if="game" class="grid items-start gap-6 lg:grid-cols-[minmax(0,34rem)_1fr]">
+  <div v-if="game" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
     <div class="space-y-3">
       <PlayerBar
         :color="topColor"
@@ -230,14 +273,28 @@ async function copyLink() {
         :rating-change="game.ratingChange?.[topColor] ?? null"
       />
 
-      <DamasBoard
-        :board="game.board"
-        :legal-moves="game.legalMoves"
-        :last-move="game.lastMove"
-        :flipped="flipped"
-        :interactive="myTurn"
-        @move="handleMove"
-      />
+      <div class="relative">
+        <DamasBoard
+          ref="boardRef"
+          :board="game.board"
+          :legal-moves="game.legalMoves"
+          :last-move="game.lastMove"
+          :flipped="flipped"
+          :interactive="myTurn"
+          @move="handleMove"
+        />
+        <GameResult
+          v-if="showResult && game.status === 'ended'"
+          :game="game"
+          :my-color="isPlayer ? myColor : null"
+          :stakes-text="stakesText"
+          :can-rematch="isPlayer && !game.tournament"
+          :rematch-busy="rematchBusy"
+          :back-link="backLink"
+          @close="showResult = false"
+          @rematch="handleRematch"
+        />
+      </div>
 
       <PlayerBar
         :color="bottomColor"

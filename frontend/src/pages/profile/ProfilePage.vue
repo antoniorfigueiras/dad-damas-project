@@ -117,7 +117,7 @@ onUnmounted(() => {
     </p>
   </div>
 
-  <div v-if="user" class="grid items-start gap-6 md:grid-cols-[20rem_1fr]">
+  <div v-if="user" class="grid grid-cols-1 items-start gap-6 md:grid-cols-[20rem_minmax(0,1fr)]">
     <div class="space-y-6">
       <Card>
         <CardContent class="flex flex-col items-center gap-4 text-center">

@@ -112,7 +112,7 @@ onUnmounted(() => {
     {{ error }}
   </p>
 
-  <div v-if="game" class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+  <div v-if="game" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
     <div class="mx-auto w-full max-w-xl space-y-3">
       <p class="text-sm font-medium">
         <span class="mr-1 inline-block size-3 rounded-full border bg-stone-900 align-middle" />
