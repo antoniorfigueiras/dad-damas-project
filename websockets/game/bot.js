@@ -54,7 +54,8 @@ export function chooseMove(state, level = 2) {
   let alpha = -Infinity;
   for (const move of moves) {
     const next = applyMove(state, move);
-    const score = -negamax(next, depth - 1, -Infinity, -alpha, next.turn, 1);
+    // Janela um ponto mais larga: um lance empatado com o melhor tem a nota exata (e não só um limite)
+    const score = -negamax(next, depth - 1, -Infinity, -alpha + 1, next.turn, 1);
     if (score > bestScore) {
       bestScore = score;
       best = [move];

@@ -122,11 +122,11 @@ export async function gameEnded(game) {
   };
 
   // O resultado decide prémios: tenta de novo se a API estiver momentaneamente em baixo
-  for (let attempt = 1; attempt <= 3; attempt++) {
+  for (let attempt = 1; attempt <= 10; attempt++) {
     const res = await apiRequest(`/ws/games/${game.apiGameId}/end`, { method: 'POST', body });
     if (res.ok) return { ok: true, data: res.data };
     if (res.status >= 400 && res.status < 500) return { ok: false, status: res.status, data: res.data };
-    await sleep(attempt * 2000);
+    await sleep(Math.min(attempt * 2000, 10000)); // pouco mais de um minuto no total (ex.: a API a reiniciar num deploy)
   }
   return { ok: false };
 }
@@ -134,7 +134,8 @@ export async function gameEnded(game) {
 // No arranque: os jogos em memória perderam-se, por isso os que ficaram "Playing" na BD são interrompidos
 export async function interruptOrphanGames(startedBefore) {
   if (!hasServiceToken()) return;
-  for (let attempt = 1; attempt <= 10; attempt++) {
+  // Num deploy a API pode demorar a voltar: tenta durante 10 minutos (os jogos novos não são afetados)
+  for (let attempt = 1; attempt <= 60; attempt++) {
     const res = await apiRequest('/ws/games/interrupt', {
       method: 'POST',
       body: { started_before: startedBefore.toISOString() },
@@ -143,7 +144,7 @@ export async function interruptOrphanGames(startedBefore) {
       if (res.data.interrupted) console.log(`${res.data.interrupted} jogo(s) interrompido(s) após reinício`);
       return;
     }
-    await sleep(5000);
+    await sleep(10000);
   }
   console.error('[arranque] não foi possível interromper os jogos anteriores');
 }

@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { api, setApiToken } from '@/lib/api'
 import { useSocketStore } from './socket'
+import { useWalletStore } from './wallet'
 
 const TOKEN_KEY = 'damas-token'
 
@@ -26,6 +27,7 @@ export const useAuthStore = defineStore('auth', () => {
     user.value = null
     setApiToken(null)
     localStorage.removeItem(TOKEN_KEY)
+    useWalletStore().reset()
   }
 
   // Token revoked or account deleted: the API answers 401 and we log out here too
@@ -69,11 +71,21 @@ export const useAuthStore = defineStore('auth', () => {
     setApiToken(saved)
     try {
       await fetchUser()
-      startSession(saved)
-    } catch {
-      setApiToken(null)
-      localStorage.removeItem(TOKEN_KEY)
+    } catch (e) {
+      // Token inválido: esquece-o. API em baixo (ex.: deploy): mantém a sessão e tenta mais tarde
+      if (e.response?.status === 401) {
+        setApiToken(null)
+        localStorage.removeItem(TOKEN_KEY)
+        return
+      }
+      // Se entretanto a API disser 401, o interceptor termina a sessão
+      const retry = () =>
+        fetchUser().catch((err) => {
+          if (token.value && err.response?.status !== 401) setTimeout(retry, 10000)
+        })
+      setTimeout(retry, 10000)
     }
+    startSession(saved)
   }
 
   // ---------- Perfil ----------

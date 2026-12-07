@@ -86,16 +86,23 @@ class TournamentService
     public function unregister(Tournament $tournament, User $user): Tournament
     {
         DB::transaction(function () use ($tournament, $user) {
-            if (Tournament::whereKey($tournament->id)->value('status') !== 'Open') {
-                abort(422, 'O torneio já começou, já não é possível sair.');
+            // UPDATE condicional: se o torneio começou entretanto, já não se pode sair
+            $claimed = Tournament::whereKey($tournament->id)
+                ->where('status', 'Open')
+                ->where('players_count', '>', 0)
+                ->decrement('players_count');
+            if (! $claimed) {
+                abort(422, Tournament::whereKey($tournament->id)->value('status') === 'Open'
+                    ? 'Não estás inscrito neste torneio.'
+                    : 'O torneio já começou, já não é possível sair.');
             }
 
+            // Se não estava inscrito, o abort desfaz o decremento
             $removed = TournamentPlayer::where('tournament_id', $tournament->id)->where('user_id', $user->id)->delete();
             if (! $removed) {
                 abort(422, 'Não estás inscrito neste torneio.');
             }
 
-            Tournament::whereKey($tournament->id)->decrement('players_count');
             $this->refund($tournament, $user, "Saída do torneio {$tournament->name}: inscrição devolvida");
         });
 
@@ -176,11 +183,16 @@ class TournamentService
         DB::transaction(function () use ($match, $winnerId) {
             $match->refresh();
 
-            if ($match->status !== 'Ready') {
-                abort(422, 'Só é possível atribuir a vitória num encontro que ainda não começou.');
-            }
             if (! in_array($winnerId, [(int) $match->player1_user_id, (int) $match->player2_user_id], true)) {
                 abort(422, 'O vencedor tem de ser um dos jogadores do encontro.');
+            }
+
+            // UPDATE condicional: se o jogo começou entretanto, a vitória já não pode ser atribuída
+            $claimed = TournamentMatch::whereKey($match->id)
+                ->where('status', 'Ready')
+                ->update(['status' => 'Finished']);
+            if (! $claimed) {
+                abort(422, 'Só é possível atribuir a vitória num encontro que ainda não começou.');
             }
 
             $this->decide($match, $winnerId);

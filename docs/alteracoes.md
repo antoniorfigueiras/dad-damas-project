@@ -294,3 +294,24 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Como testar.**
 - Automático: `cd api && php artisan test`. Testes novos: "não se apaga a conta durante um jogo nem com um torneio por acabar" (`ProfileTest`) e "jogador com a conta apagada continua a receber prémios e reembolsos" (`RankedGameTest`).
 - À mão: inscrever `test@example.com` num torneio e, no Perfil, tentar apagar a conta. Aparece a mensagem a pedir para sair do torneio primeiro.
+
+---
+
+## 13. Pequenas correções
+
+**Porquê.** Problemas menores encontrados nas revisões ao código.
+
+**O que mudou.**
+- **Sessão com a API em baixo.** Quem abria o site enquanto a API estava em baixo (por exemplo, durante um deploy) ficava sem sessão. Agora a sessão só termina se a API disser que o token já não é válido. Se a API não responder, o site tenta de novo de 10 em 10 segundos.
+- **Carteira depois de sair.** Depois de sair e entrar com outra conta no mesmo separador, aparecia por um momento a carteira da conta anterior. Agora os dados da carteira são apagados ao sair.
+- **Bot.** Quando havia vários lances com a mesma nota, o bot sorteava entre eles, mas por causa dos cortes na pesquisa alguns desses lances eram na verdade piores. Numa comparação com uma pesquisa completa, em 780 escolhas o bot antigo escolheu um lance pior 102 vezes; agora não escolhe nenhum.
+- **Jogos presos depois de um deploy.** Quando o servidor WS arranca, pede à API para interromper os jogos que ficaram a meio. Desistia ao fim de cerca de 50 segundos, e num deploy a API pode demorar mais a voltar. Agora tenta durante 10 minutos. O envio do resultado de um jogo também tenta durante mais tempo: passou de cerca de 12 segundos para pouco mais de um minuto.
+- **Sair de um torneio e vitória por falta de comparência.** Liam o estado antes de o alterar. Passam a usar um UPDATE condicional, como o resto do código, para não haver problemas se o torneio ou o jogo começarem ao mesmo tempo.
+
+**Ficheiros principais.** `frontend/src/stores/auth.js`, `frontend/src/stores/wallet.js`, `websockets/game/bot.js`, `websockets/game/persist.js`, `api/app/Services/TournamentService.php`.
+
+**Como testar.**
+- `cd api && php artisan test`: os testes dos torneios cobrem a saída e a vitória por falta de comparência.
+- `cd websockets && npm test`.
+- Sessão: entrar, parar a API (`php artisan serve`) e fazer F5. O site continua com sessão. Voltar a arrancar a API: em menos de 10 segundos aparece outra vez o nome na barra de cima.
+- Carteira: entrar com `test@example.com`, abrir a Carteira, sair, entrar com `second@example.com` e abrir a Carteira. Só aparecem os dados da segunda conta.

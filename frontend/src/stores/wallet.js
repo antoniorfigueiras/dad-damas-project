@@ -33,6 +33,15 @@ export const useWalletStore = defineStore('wallet', () => {
   const purchase = (payment) => send('/wallet/purchases', payment)
   const withdraw = (payment) => send('/wallet/withdrawals', payment)
 
+  // No logout: a próxima conta não vê os dados desta
+  function reset() {
+    info.value = null
+    transactions.value = []
+    page.value = 1
+    lastPage.value = 1
+    typeFilter.value = ''
+  }
+
   return {
     info,
     transactions,
@@ -43,5 +52,6 @@ export const useWalletStore = defineStore('wallet', () => {
     fetchTransactions,
     purchase,
     withdraw,
+    reset,
   }
 })
