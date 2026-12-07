@@ -256,3 +256,21 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
   5. Tentar mudar a password com a password atual errada. Aparece "A password atual está errada."
   6. Com `admin@example.com`, o cartão "Apagar conta" não aparece.
   7. Com uma conta nova, apagar a conta. Volta ao lobby sem sessão e já não é possível entrar com ela.
+
+---
+
+## 11. Correções no arranque dos jogos de torneio
+
+**Porquê.** Numa revisão ao servidor WS encontrámos três problemas no arranque dos jogos, que nos torneios aconteciam quase sempre.
+
+**O que mudou.**
+- **O segundo jogador ficava só a assistir.** Quando o segundo jogador carregava em "Jogar", a página do jogo pedia para entrar enquanto o servidor ainda estava a registar o jogo na API. O servidor recusava, a página passava a modo espectador e o relógio desse jogador corria sem ele poder jogar. Agora quem já tem lugar no jogo entra sempre.
+- **Sair da página não largava o lugar.** Se um jogador abria o encontro e voltava à página do torneio, o jogo começava quando o adversário chegasse, com o relógio dele a correr sem estar lá. Agora, ao sair da página de um encontro que ainda não começou, o lugar fica livre até voltar a carregar em "Jogar". Um lugar reservado em que o jogador não está na página também já não o impede de jogar outros jogos.
+- **Fechar o separador a meio de um pedido à API.** O servidor ligava ao jogo uma ligação que já tinha fechado, e o jogador ficava "ligado" para sempre: nunca perdia por abandono. Agora isso é verificado depois de cada pedido à API. Quem sair enquanto o jogo está a ser registado tem os 60 s normais para voltar, contados a partir do início do jogo.
+
+**Ficheiros principais.** `websockets/events/game.js`, `frontend/src/stores/game.js`, `websockets/GAME_EVENTS.md`.
+
+**Como testar.** Com a API, o WS e o frontend a correr e um torneio de 2 jogadores já começado (ver a secção 7):
+1. Os dois jogadores carregam em "Jogar" quase ao mesmo tempo. Os dois ficam a jogar, nenhum fica a assistir.
+2. Repetir, mas o primeiro jogador volta à página do torneio antes de o segundo carregar em "Jogar". O jogo não começa; começa quando o primeiro voltar a carregar em "Jogar".
+3. Com o primeiro jogador à espera na página do jogo, o segundo (que ainda não abriu o encontro) consegue criar um jogo casual no lobby.

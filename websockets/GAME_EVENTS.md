@@ -22,6 +22,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | `game:create` | `{ mode: 'casual'\|'ranked'\|'bot', color: 'w'\|'b'\|'random', isPublic, timeControl: { base, increment } \| null, botLevel: 1-4 }` → ack `{ gameId, color }` |
 | `game:join` | `{ gameId }` → ack `{ gameId, color }` |
 | `game:tournament` | `{ matchId }` → ack `{ gameId, color }` – abre (ou reutiliza) o jogo de um encontro de torneio; só para os dois jogadores do encontro. O jogo começa quando os dois estão na página do jogo |
+| `game:leave` | `{ gameId }` – o jogador saiu da página de um encontro de torneio que ainda não começou: larga o lugar até voltar a carregar em "Jogar" |
 | `game:cancel` | `{ gameId }` (criador, antes de alguém entrar) |
 | `game:spectate` / `game:spectate-leave` | `{ gameId }` (jogos públicos) |
 | `game:get` | `{ gameId }` → ack `{ game }` |

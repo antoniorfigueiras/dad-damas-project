@@ -130,6 +130,11 @@ function startGame(game) {
   game.startedAt = Date.now();
   game.turnStartedAt = Date.now();
   startTurnTimer(game);
+  // Quem saiu enquanto a API registava o jogo tem 60 s para voltar
+  for (const c of ['w', 'b']) {
+    const p = game.players[c];
+    if (p && !p.bot && p.sockets.size === 0) startLeaveTimer(game, c);
+  }
   broadcastState(game);
   broadcastLobby();
   maybeBotMove(game);
@@ -205,18 +210,31 @@ function detachSocket(game, color, socketId) {
   if (player.sockets.size > 0) return;
 
   if (game.status === 'waiting') {
+    // No torneio o lugar fica reservado enquanto o adversário estiver à espera
+    if (game.tournament && game.players[opponent(color)].sockets.size > 0) return;
     removeGame(game.id);
     broadcastLobby();
     return;
   }
-  if (game.status !== 'playing') return;
+  if (game.status === 'playing') startLeaveTimer(game, color);
+}
 
+function startLeaveTimer(game, color) {
+  const player = game.players[color];
+  clearTimeout(player.leaveTimer);
   io.to(gameRoom(game.id)).emit('game:player-away', { gameId: game.id, color, graceMs: DISCONNECT_GRACE_MS });
   player.leaveTimer = setTimeout(() => {
     if (game.status === 'playing' && player.sockets.size === 0) finish(game, forfeit(game.state, color));
   }, DISCONNECT_GRACE_MS);
   broadcastState(game);
 }
+
+// Jogos que impedem a pessoa de entrar noutro. Um encontro de torneio à espera
+// em que ela não está na página do jogo não conta (só tem o lugar reservado).
+const busyGames = (key) =>
+  gamesOfPlayer(key).filter(
+    (g) => !(g.tournament && g.status === 'waiting' && g.players[colorOf(g, key)].sockets.size === 0),
+  );
 
 function rejoinGames(socket) {
   const me = identity(socket);
@@ -332,13 +350,14 @@ export const handleGameEvents = (ioServer, socket) => {
     if (!me) return fail(ack, 'Inicia sessão ou escolhe um nome de convidado primeiro.');
     const mode = MODES.includes(opts.mode) ? opts.mode : 'casual';
     if (mode === 'ranked' && me.guest) return fail(ack, 'Jogos competitivos são apenas para utilizadores registados.');
-    if (gamesOfPlayer(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
+    if (busyGames(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
 
     let ranked = null;
     if (mode === 'ranked') {
       ranked = await rankedCheck(me.id);
+      if (!socket.connected) return; // fechou o separador enquanto esperava pela API
       if (!ranked.ok) return fail(ack, ranked.error);
-      if (gamesOfPlayer(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
+      if (busyGames(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
     }
 
     const color = opts.color === 'w' || opts.color === 'b' ? opts.color : Math.random() < 0.5 ? 'w' : 'b';
@@ -380,8 +399,8 @@ export const handleGameEvents = (ioServer, socket) => {
     const game = getGame(gameId);
     if (!game) return fail(ack, 'Jogo não encontrado.');
 
+    // Quem já tem lugar volta a entrar, mesmo que a API ainda esteja a registar o jogo
     const already = colorOf(game, me.key);
-    if (already && game.status === 'starting') return fail(ack, 'O jogo está a começar, aguarda um momento.');
     if (already) {
       attachSocket(game, already, socket);
       socket.emit('game:state', view(game));
@@ -391,15 +410,16 @@ export const handleGameEvents = (ioServer, socket) => {
     if (game.tournament) return fail(ack, 'Só os jogadores deste encontro do torneio podem jogar.');
     if (game.status !== 'waiting') return fail(ack, 'Este jogo já começou.');
     if (game.mode === 'ranked' && me.guest) return fail(ack, 'Jogos competitivos são apenas para utilizadores registados.');
-    if (gamesOfPlayer(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
+    if (busyGames(me.key).length > 0) return fail(ack, 'Já estás num jogo em curso.');
 
     let rating = null;
     if (game.mode === 'ranked') {
       const ranked = await rankedCheck(me.id);
+      if (!socket.connected) return;
       if (!ranked.ok) return fail(ack, ranked.error);
       rating = ranked.rating;
       // Outro jogador pode ter entrado enquanto esperávamos pela API
-      if (game.status !== 'waiting' || gamesOfPlayer(me.key).length > 0) return fail(ack, 'Este jogo já começou.');
+      if (game.status !== 'waiting' || busyGames(me.key).length > 0) return fail(ack, 'Este jogo já começou.');
     }
 
     const color = game.players.w ? 'b' : 'w';
@@ -413,13 +433,15 @@ export const handleGameEvents = (ioServer, socket) => {
       if (started.userId && started.userId !== me.id) cancelWaitingGame(game);
       else {
         game.status = 'waiting';
+        // O criador pode ter saído entretanto
+        if (game.players[opponent(color)].sockets.size === 0) removeGame(game.id);
         broadcastLobby();
       }
       return fail(ack, started.error);
     }
 
     game.apiGameId = started.apiGameId;
-    attachSocket(game, color, socket);
+    if (socket.connected) attachSocket(game, color, socket);
     reply(ack, { ok: true, gameId, color });
     startGame(game);
   });
@@ -430,9 +452,10 @@ export const handleGameEvents = (ioServer, socket) => {
     if (!me || me.guest) return fail(ack, 'Inicia sessão para jogar no torneio.');
     const id = Number(matchId);
     if (!Number.isInteger(id) || id <= 0) return fail(ack, 'Jogo do torneio não encontrado.');
-    if (gamesOfPlayer(me.key).some((g) => g.tournament?.matchId !== id)) return fail(ack, 'Já estás num jogo em curso.');
+    if (busyGames(me.key).some((g) => g.tournament?.matchId !== id)) return fail(ack, 'Já estás num jogo em curso.');
 
     const res = await openTournamentGame(id, me);
+    if (!socket.connected) return;
     if (!res.ok) return fail(ack, res.error);
     const color = colorOf(res.game, me.key);
     if (!color) return fail(ack, 'Não és jogador deste encontro.');
@@ -440,6 +463,16 @@ export const handleGameEvents = (ioServer, socket) => {
     attachSocket(res.game, color, socket);
     reply(ack, { ok: true, gameId: res.game.id, color });
     maybeStartTournament(res.game);
+  });
+
+  // O jogador saiu da página de um encontro de torneio que ainda não começou: larga o lugar
+  socket.on('game:leave', ({ gameId } = {}) => {
+    const me = identity(socket);
+    const game = getGame(gameId);
+    const color = game && me && colorOf(game, me.key);
+    if (!color || !game.tournament || game.status !== 'waiting') return;
+    socket.leave(gameRoom(game.id));
+    detachSocket(game, color, socket.id);
   });
 
   socket.on('game:cancel', ({ gameId } = {}, ack) => {

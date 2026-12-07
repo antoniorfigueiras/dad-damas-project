@@ -121,6 +121,9 @@ export const useGameStore = defineStore('game', () => {
   function leaveGame() {
     if (activeGameId.value && !isPlayer.value) {
       socket.emit('game:spectate-leave', { gameId: activeGameId.value })
+    } else if (game.value?.tournament && game.value.status === 'waiting') {
+      // Encontro de torneio que ainda não começou: larga o lugar até voltar a carregar em "Jogar"
+      socket.emit('game:leave', { gameId: activeGameId.value })
     }
     activeGameId.value = null
     game.value = null
