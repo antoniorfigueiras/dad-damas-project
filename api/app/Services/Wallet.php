@@ -13,7 +13,7 @@ class Wallet
     public function credit(User $user, int $coins, array $attributes = []): CoinTransaction
     {
         return DB::transaction(function () use ($user, $coins, $attributes) {
-            User::whereKey($user->id)->increment('coins_balance', $coins);
+            User::withTrashed()->whereKey($user->id)->increment('coins_balance', $coins);
 
             return CoinTransaction::create([...$attributes, 'user_id' => $user->id, 'coins' => $coins]);
         });
@@ -40,7 +40,7 @@ class Wallet
     {
         DB::transaction(function () use ($transaction) {
             $transaction->update(['status' => 'Failed']);
-            User::whereKey($transaction->user_id)->increment('coins_balance', -$transaction->coins);
+            User::withTrashed()->whereKey($transaction->user_id)->increment('coins_balance', -$transaction->coins);
         });
     }
 }

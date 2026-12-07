@@ -124,8 +124,8 @@ class GameService
 
     private function settleRanked(Game $game): void
     {
-        $player1 = User::findOrFail($game->player1_user_id);
-        $player2 = User::findOrFail($game->player2_user_id);
+        $player1 = User::withTrashed()->findOrFail($game->player1_user_id);
+        $player2 = User::withTrashed()->findOrFail($game->player2_user_id);
 
         if ($game->is_draw) {
             foreach ([$player1, $player2] as $player) {
@@ -150,8 +150,8 @@ class GameService
     // Elo dos dois jogadores, guardando a variação no jogo
     private function applyRating(Game $game): void
     {
-        $player1 = User::findOrFail($game->player1_user_id);
-        $player2 = User::findOrFail($game->player2_user_id);
+        $player1 = User::withTrashed()->findOrFail($game->player1_user_id);
+        $player2 = User::withTrashed()->findOrFail($game->player2_user_id);
 
         $score1 = match (true) {
             $game->is_draw => 0.5,
@@ -164,8 +164,8 @@ class GameService
         $new1 = max($min, $player1->rating + $change);
         $new2 = max($min, $player2->rating - $change);
 
-        User::whereKey($player1->id)->update(['rating' => $new1]);
-        User::whereKey($player2->id)->update(['rating' => $new2]);
+        User::withTrashed()->whereKey($player1->id)->update(['rating' => $new1]);
+        User::withTrashed()->whereKey($player2->id)->update(['rating' => $new2]);
 
         $game->update([
             'player1_rating_change' => $new1 - $player1->rating,

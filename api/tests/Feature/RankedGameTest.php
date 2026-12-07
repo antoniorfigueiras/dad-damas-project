@@ -154,6 +154,40 @@ test('reinício do servidor WS interrompe os jogos e devolve as inscrições', f
     expect($p1->fresh()->coins_balance)->toBe(10);
 });
 
+test('jogador com a conta apagada continua a receber prémios e reembolsos', function () {
+    // Prémio: o vencedor apagou a conta a meio do jogo
+    $p1 = User::factory()->create(['coins_balance' => 10]);
+    $p2 = User::factory()->create(['coins_balance' => 10]);
+    $gameId = startRanked($p1, $p2)->json('id');
+    $p2->delete();
+
+    endGame($gameId, ['is_draw' => false, 'winner_user_id' => $p2->id, 'loser_user_id' => $p1->id, 'end_reason' => 'Resignation'])
+        ->assertOk()
+        ->assertJsonPath('status', 'Ended');
+    expect($p2->fresh()->coins_balance)->toBe(18);
+
+    // Reembolso: um jogo com um jogador apagado não impede os outros de serem interrompidos
+    $p3 = User::factory()->create(['coins_balance' => 10]);
+    $p4 = User::factory()->create(['coins_balance' => 10]);
+    $p5 = User::factory()->create(['coins_balance' => 10]);
+    $p6 = User::factory()->create(['coins_balance' => 10]);
+    startRanked($p3, $p4)->assertCreated();
+    startRanked($p5, $p6)->assertCreated();
+    $p3->delete();
+
+    test()->withToken('segredo-teste-ws')
+        ->postJson('/api/ws/games/interrupt')
+        ->assertOk()
+        ->assertJsonPath('interrupted', 2);
+
+    expect($p3->fresh()->coins_balance)->toBe(10)
+        ->and($p4->fresh()->coins_balance)->toBe(10)
+        ->and($p6->fresh()->coins_balance)->toBe(10);
+
+    // Uma conta apagada não pode começar jogos
+    startRanked($p3, $p5)->assertUnprocessable();
+});
+
 test('leaderboard de rating só inclui jogadores com jogos competitivos', function () {
     $p1 = User::factory()->create(['coins_balance' => 10]);
     $p2 = User::factory()->create(['coins_balance' => 10]);

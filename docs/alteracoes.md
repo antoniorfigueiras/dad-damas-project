@@ -274,3 +274,23 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 1. Os dois jogadores carregam em "Jogar" quase ao mesmo tempo. Os dois ficam a jogar, nenhum fica a assistir.
 2. Repetir, mas o primeiro jogador volta à página do torneio antes de o segundo carregar em "Jogar". O jogo não começa; começa quando o primeiro voltar a carregar em "Jogar".
 3. Com o primeiro jogador à espera na página do jogo, o segundo (que ainda não abriu o encontro) consegue criar um jogo casual no lobby.
+
+---
+
+## 12. Correções na API: contas apagadas e arranque dos torneios
+
+**Porquê.** Numa revisão à API encontrámos problemas com contas apagadas a meio de um jogo e com o arranque automático dos torneios.
+
+**O que mudou.**
+- **Não se pode apagar a conta a meio de um jogo ou de um torneio.** Quem tiver um jogo a decorrer, estiver inscrito num torneio por começar ou ainda estiver em prova num torneio recebe uma mensagem a explicar porquê. Antes, o jogo ficava preso em "Playing" quando acabava, e num torneio o encontro ficava bloqueado e o torneio nunca terminava.
+- **Contas apagadas continuam a receber o que lhes é devido.** As contas apagadas ficam na base de dados (soft delete), mas a carteira e o fim dos jogos ignoravam-nas. Os prémios e reembolsos ficavam no histórico sem chegar ao saldo. Agora chegam.
+- **Uma conta apagada não pode começar jogos.**
+- **A interrupção dos jogos não para no primeiro erro.** Quando o servidor WS reinicia, pede à API para interromper os jogos em curso e devolver as inscrições. Se um desses jogos desse erro, os seguintes ficavam por interromper. Agora cada jogo é tratado à parte.
+- **Torneio completo por dois jogadores ao mesmo tempo.** Os dois pedidos tentavam começar o torneio e um deles recebia um erro, apesar de o jogador ter ficado inscrito e de ter pago. Agora recebe o torneio já a decorrer.
+- Corrigido o teste da mudança de password, que fazia login a meio do teste e dava erro.
+
+**Ficheiros principais.** `api/app/Http/Controllers/UserController.php`, `api/app/Services/Wallet.php`, `api/app/Services/GameService.php`, `api/app/Services/TournamentService.php`, `api/app/Http/Controllers/WsGameController.php`, `api/app/Models/Game.php`.
+
+**Como testar.**
+- Automático: `cd api && php artisan test`. Testes novos: "não se apaga a conta durante um jogo nem com um torneio por acabar" (`ProfileTest`) e "jogador com a conta apagada continua a receber prémios e reembolsos" (`RankedGameTest`).
+- À mão: inscrever `test@example.com` num torneio e, no Perfil, tentar apagar a conta. Aparece a mensagem a pedir para sair do torneio primeiro.

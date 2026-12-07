@@ -61,8 +61,8 @@ class WsGameController extends Controller
             'tournament_match_id' => 'nullable|required_if:mode,Tournament|integer|exists:tournament_matches,id',
             'type' => 'required|in:Classic,Rapid,Blitz',
             'opening_type' => 'sometimes|in:Free,2-move,3-move',
-            'player1_user_id' => 'required|exists:users,id',
-            'player2_user_id' => 'required|exists:users,id|different:player1_user_id',
+            'player1_user_id' => ['required', Rule::exists('users', 'id')->withoutTrashed()],
+            'player2_user_id' => ['required', Rule::exists('users', 'id')->withoutTrashed(), 'different:player1_user_id'],
             'began_at' => 'nullable|date',
             'custom' => 'nullable|array',
         ]);
@@ -111,8 +111,13 @@ class WsGameController extends Controller
             ->get();
 
         $count = 0;
+        // Um jogo com problemas não impede os outros de serem interrompidos (e reembolsados)
         foreach ($games as $game) {
-            $count += $this->games->interrupt($game) ? 1 : 0;
+            try {
+                $count += $this->games->interrupt($game) ? 1 : 0;
+            } catch (\Throwable $e) {
+                report($e);
+            }
         }
 
         return response()->json(['interrupted' => $count]);

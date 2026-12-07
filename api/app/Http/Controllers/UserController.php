@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Game;
+use App\Models\TournamentPlayer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
@@ -96,6 +98,22 @@ class UserController extends Controller
 
         if (! Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Palavra-passe inválida.'], 422);
+        }
+
+        $playing = Game::where('status', 'Playing')
+            ->where(fn ($q) => $q->where('player1_user_id', $user->id)->orWhere('player2_user_id', $user->id))
+            ->exists();
+        if ($playing) {
+            return response()->json(['message' => 'Não podes apagar a conta durante um jogo. Acaba-o primeiro.'], 422);
+        }
+
+        // Inscrito num torneio por começar, ou ainda em prova num torneio a decorrer
+        $inTournament = TournamentPlayer::where('user_id', $user->id)
+            ->whereNull('eliminated_round')
+            ->whereHas('tournament', fn ($q) => $q->whereIn('status', ['Open', 'Running']))
+            ->exists();
+        if ($inTournament) {
+            return response()->json(['message' => 'Não podes apagar a conta enquanto estás num torneio. Sai do torneio ou espera que acabe.'], 422);
         }
 
         $this->deletePhotoFile($user->photo_avatar_filename);

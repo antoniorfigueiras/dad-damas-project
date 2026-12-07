@@ -9,6 +9,7 @@ use App\Models\TournamentMatch;
 use App\Models\TournamentPlayer;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
 // Torneios de eliminação direta: inscrições (pagas), quadro, avanço dos vencedores e prémios
 class TournamentService
@@ -69,9 +70,14 @@ class TournamentService
 
         $tournament->refresh();
 
-        // Quadro completo: o torneio começa logo
+        // Quadro completo: o torneio começa logo. Se outro pedido o começou ao mesmo tempo,
+        // a inscrição continua válida e devolvemos o torneio já a decorrer.
         if ($tournament->players_count >= $tournament->max_players) {
-            return $this->start($tournament);
+            try {
+                return $this->start($tournament);
+            } catch (HttpException) {
+                return $tournament->fresh();
+            }
         }
 
         return $tournament;

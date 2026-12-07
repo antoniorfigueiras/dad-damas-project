@@ -1,8 +1,10 @@
 <?php
 
+use App\Models\Tournament;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Storage;
 
 uses(RefreshDatabase::class);
@@ -66,7 +68,44 @@ test('mudar a password pede a password atual', function () {
     $this->actingAs($user, 'sanctum')->putJson('/api/users/me', [...$new, 'current_password' => 'password'])
         ->assertOk();
 
-    $this->postJson('/api/login', ['email' => $user->email, 'password' => 'nova-pass'])->assertOk();
+    expect(Hash::check('nova-pass', $user->fresh()->password))->toBeTrue();
+});
+
+test('não se apaga a conta durante um jogo nem com um torneio por acabar', function () {
+    config()->set('services.ws.token', 'segredo-teste-ws');
+    [$a, $b] = User::factory(2)->create()->all();
+
+    $gameId = $this->withToken('segredo-teste-ws')->postJson('/api/ws/games', [
+        'mode' => 'Casual',
+        'type' => 'Rapid',
+        'player1_user_id' => $a->id,
+        'player2_user_id' => $b->id,
+    ])->assertCreated()->json('id');
+
+    $this->actingAs($a, 'sanctum')->deleteJson('/api/users/me', ['password' => 'password'])
+        ->assertUnprocessable();
+
+    $this->withToken('segredo-teste-ws')->postJson("/api/ws/games/{$gameId}/end", [
+        'is_draw' => true,
+        'end_reason' => 'DrawAgreement',
+    ])->assertOk();
+
+    $tournament = Tournament::create([
+        'name' => 'Taça',
+        'entry_fee' => 0,
+        'max_players' => 4,
+        'time_base_seconds' => 300,
+        'time_increment_seconds' => 3,
+        'created_by' => User::factory()->create(['type' => 'A'])->id,
+    ]);
+    $this->actingAs($a, 'sanctum')->postJson("/api/tournaments/{$tournament->id}/registration")->assertOk();
+
+    $this->actingAs($a, 'sanctum')->deleteJson('/api/users/me', ['password' => 'password'])
+        ->assertUnprocessable();
+
+    $this->actingAs($a, 'sanctum')->deleteJson("/api/tournaments/{$tournament->id}/registration")->assertOk();
+    $this->actingAs($a, 'sanctum')->deleteJson('/api/users/me', ['password' => 'password'])
+        ->assertOk();
 });
 
 test('apagar a conta apaga a foto e um administrador não apaga a sua', function () {
