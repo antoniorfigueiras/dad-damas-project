@@ -485,12 +485,15 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Porquê.** Num jogo as peças mudavam de casa de uma vez: num lance do adversário, e sobretudo numa captura em cadeia, era difícil perceber o que tinha acontecido. No fim do jogo o resultado só aparecia no cartão ao lado, fácil de não ver, e no telemóvel ficava por baixo do tabuleiro. Ao ver as páginas com 390 px de largura (telemóvel), a carteira, o torneio e a barra de cima saíam do ecrã.
 
 **O que mudou.**
-- A peça do último lance desliza casa a casa. Numa captura em cadeia vê-se cada salto, e as peças capturadas desaparecem à medida que são saltadas. Também funciona no replay, ao avançar.
-- Se o sistema pedir menos animações (`prefers-reduced-motion`), as peças mudam logo de casa.
+- A peça do último lance anda salto a salto: em cada casa levanta, passa por cima e pousa. Numa captura em cadeia vê-se cada salto, e cada peça capturada incha um pouco e some quando é saltada. Ao pousar, a peça achata ligeiramente; quando passa a dama, a coroa aparece a rodar. Também funciona no replay, ao avançar.
+- As peças podem ser arrastadas com o rato ou com o dedo, além de se clicar na peça e depois no destino. Numa captura em cadeia pode-se clicar ou largar logo na casa final (fica marcada com um círculo); quando só há um caminho, a captura completa-se sozinha. Uma peça arrastada fica logo no destino; se o servidor recusar o lance, volta ao sítio.
+- Sons feitos no próprio browser com a Web Audio API (não há ficheiros de áudio): pegar na peça, lance, captura, promoção a dama, e uma pequena melodia no fim (vitória, derrota ou empate). Há um botão para ligar e desligar o som na página do jogo, e a escolha fica guardada.
+- O último lance fica destacado na lista de lances.
+- Se o sistema pedir menos animações (`prefers-reduced-motion`), as peças mudam logo de casa (os sons continuam).
 - Quando o jogo acaba, aparece por cima do tabuleiro um cartão com "Ganhaste!", "Perdeste", "Empate" ou quem venceu (para quem assiste), o motivo, o rating e os Peões ganhos ou perdidos. Tem os botões "Revanche", "Voltar ao lobby" e "Ver o tabuleiro", que o fecha. O cartão só aparece depois de acabar a animação do último lance.
 - As grelhas das páginas já não deixam um cartão ficar mais largo do que o ecrã. As tabelas largas (transações, jogadores) e o quadro do torneio passam a deslizar para o lado dentro do próprio cartão.
 - Na barra de cima, os links ficam mais juntos no telemóvel e cabem todos.
 
-**Ficheiros principais.** `frontend/src/components/game/DamasBoard.vue`, `frontend/src/components/game/GameResult.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/components/layout/NavBar.vue` e as páginas com grelha (lobby, chat, perfil, torneios, carteira, replay).
+**Ficheiros principais.** `frontend/src/components/game/DamasBoard.vue`, `frontend/src/lib/sounds.js`, `frontend/src/components/game/GameResult.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/components/layout/NavBar.vue` e as páginas com grelha (lobby, chat, perfil, torneios, carteira, replay).
 
 **Como testar.** Jogar contra o bot e fazer uma captura dupla: a peça salta casa a casa. Desistir: aparece o cartão com o resultado por cima do tabuleiro. No browser, abrir as ferramentas de programador em modo telemóvel (390 px) e passar pelo Jogar, pelo jogo, pela Carteira e por um torneio: nada sai para fora do ecrã.
