@@ -18,6 +18,7 @@ import MoveHistory from '@/components/game/MoveHistory.vue'
 import { api } from '@/lib/api'
 import { END_REASONS, GAME_MODES, GAME_TYPES, playerName } from '@/lib/history'
 import { replayPositions } from '@/lib/replay'
+import { openingLabel } from '@/lib/gameClient'
 import { useAuthStore } from '@/stores/auth'
 
 const AUTOPLAY_MS = 900
@@ -191,6 +192,9 @@ onUnmounted(() => {
           <p class="font-medium">{{ result }}</p>
           <p class="text-muted-foreground">
             {{ GAME_MODES[game.mode] ?? game.mode }} · {{ GAME_TYPES[game.type] ?? game.type }}
+          </p>
+          <p v-if="openingLabel(game.opening_type)" class="text-muted-foreground">
+            {{ openingLabel(game.opening_type, game.custom?.opening_number) }}
           </p>
           <p v-if="game.began_at" class="text-muted-foreground">
             {{ new Date(game.began_at).toLocaleString('pt-PT') }}

@@ -81,11 +81,11 @@ export async function gameStarted(game) {
       mode: API_MODES[game.mode],
       tournament_match_id: game.tournament?.matchId ?? null,
       type: rhythmOf(game.timeControl),
-      opening_type: 'Free',
+      opening_type: game.opening?.type ?? 'Free',
       player1_user_id: registeredUserId(game.players.w),
       player2_user_id: registeredUserId(game.players.b),
       began_at: new Date().toISOString(),
-      custom: { ws_game_id: game.id, time_control: game.timeControl },
+      custom: { ws_game_id: game.id, time_control: game.timeControl, opening_number: game.opening?.number ?? null },
     },
   });
 

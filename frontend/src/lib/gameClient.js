@@ -37,6 +37,18 @@ export const MODE_LABELS = {
   tournament: 'Torneio',
 }
 
+// Aberturas sorteadas das regras da FPD (só casual e bot)
+export const OPENINGS = [
+  { value: 'free', label: 'Livre' },
+  { value: '2-move', label: 'Sorteada a 2 lances' },
+  { value: '3-move', label: 'Sorteada a 3 lances' },
+]
+
+export function openingLabel(type, number) {
+  if (type !== '2-move' && type !== '3-move') return ''
+  return `Abertura n.º ${number ?? '?'} (${type === '2-move' ? 2 : 3} lances)`
+}
+
 export const REASONS = {
   no_pieces: 'todas as peças capturadas',
   blocked: 'sem jogadas legais',

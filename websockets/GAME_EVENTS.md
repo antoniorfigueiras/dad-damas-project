@@ -19,7 +19,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 |---|---|
 | `game:lobby` | – (entra na sala do lobby e recebe `game:lobby`) |
 | `game:lobby-leave` | – |
-| `game:create` | `{ mode: 'casual'\|'ranked'\|'bot', color: 'w'\|'b'\|'random', isPublic, timeControl: { base, increment } \| null, botLevel: 1-4 }` → ack `{ gameId, color }` |
+| `game:create` | `{ mode: 'casual'\|'ranked'\|'bot', color: 'w'\|'b'\|'random', isPublic, timeControl: { base, increment } \| null, botLevel: 1-4, opening: 'free'\|'2-move'\|'3-move' }` → ack `{ gameId, color }` – `opening` só conta no casual e no bot: o jogo começa depois dos lances de uma abertura sorteada das regras da FPD (ficam no `history`) |
 | `game:join` | `{ gameId }` → ack `{ gameId, color }` |
 | `game:tournament` | `{ matchId }` → ack `{ gameId, color }` – abre (ou reutiliza) o jogo de um encontro de torneio; só para os dois jogadores do encontro. O jogo começa quando os dois estão na página do jogo |
 | `game:leave` | `{ gameId }` – o jogador saiu da página de um encontro de torneio que ainda não começou: larga o lugar até voltar a carregar em "Jogar" |
@@ -36,7 +36,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | Evento | Payload |
 |---|---|
 | `game:lobby` | lista de jogos abertos e em curso (públicos) |
-| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, replayId (id do jogo na API, depois de o resultado ficar gravado) ou null, tournament: { id, name, round, rounds, matchId } ou null, ... }` (nos competitivos e de torneio cada jogador tem `rating`) |
+| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, replayId (id do jogo na API, depois de o resultado ficar gravado) ou null, tournament: { id, name, round, rounds, matchId } ou null, opening: { type: '2-move'\|'3-move', number } ou null, ... }` (nos competitivos e de torneio cada jogador tem `rating`) |
 | `game:ended` | `{ gameId, result: { winner: 'w'\|'b'\|null, reason } }` |
 | `game:player-away` | `{ gameId, color, graceMs }` |
 | `game:player-back` | `{ gameId, color }` |

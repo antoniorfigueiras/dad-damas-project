@@ -9,6 +9,7 @@ import { getUser } from '../state/connection.js';
 import { createGame, getGame, allGames, gamesOfPlayer, scheduleCleanup, removeGame } from '../state/games.js';
 import { initialState, play, applyMove, legalMoves, resign, timeout, forfeit, agreeDraw, canOfferDraw, opponent } from '../game/engine.js';
 import { chooseMove } from '../game/bot.js';
+import { randomOpening, applyOpening } from '../game/openings.js';
 import { gameEnded, gameStarted, rankedCheck, tournamentMatch } from '../game/persist.js';
 
 const LOBBY_ROOM = 'lobby';
@@ -61,6 +62,7 @@ function summary(game) {
     spectators: game.spectators.size,
     stakes: game.stakes ?? null,
     tournament: game.tournament ?? null,
+    opening: game.opening ?? null,
     createdAt: game.createdAt,
   };
 }
@@ -373,6 +375,8 @@ export const handleGameEvents = (ioServer, socket) => {
     if (mode === 'ranked' && !timeControl) timeControl = DEFAULT_TIME;
     const players = { w: null, b: null };
     players[color] = newPlayer(me, ranked?.rating);
+    // Abertura sorteada (FPD, Apêndice A): só nos jogos casuais e contra o bot
+    const opening = mode !== 'ranked' ? randomOpening(opts.opening) : null;
 
     const game = createGame({
       mode,
@@ -381,7 +385,8 @@ export const handleGameEvents = (ioServer, socket) => {
       clocks: timeControl ? { w: timeControl.base, b: timeControl.base } : null,
       players,
       spectators: new Set(),
-      state: initialState(),
+      state: opening ? applyOpening(initialState(), opening.moves) : initialState(),
+      opening: opening ? { type: opening.type, number: opening.number } : null,
       status: 'waiting',
       drawOffer: null,
       stakes: ranked?.stakes ?? null,

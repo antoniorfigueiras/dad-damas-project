@@ -104,6 +104,7 @@ Os testes da API usam uma base de dados em memória, não mexem na nossa. O gate
 | Assistir | Terceira janela (pode ser convidado): Ao vivo, Assistir | Vê os lances em tempo real |
 | Chat do jogo | Num jogo entre duas contas, escrever no chat do jogo (também como espectador convidado) | A mensagem aparece logo nas outras janelas, com Brancas, Pretas ou espectador |
 | Bot | Jogar, Treinar contra Bot, nível 1 a 4 | O bot joga sozinho |
+| Abertura sorteada | Criar um jogo casual ou contra o bot com Abertura "Sorteada a 3 lances" | O jogo começa já com os lances da abertura e aparece "Abertura n.º …" em cima |
 | Sair a meio do jogo | Durante um jogo, carregar em "Torneios" | Aparece uma pergunta a confirmar a saída |
 | Abandono | Fechar a janela de um jogador a meio do jogo | Passado 60 s o outro ganha |
 | Comprar Peões | Carteira, comprar 5 € por MB WAY `915785345` | Recebe 45 Peões e a compra aparece no histórico |

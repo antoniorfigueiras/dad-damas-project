@@ -11,7 +11,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 import { useGameStore } from '@/stores/game'
 import { useSettingsStore } from '@/stores/settings'
-import { TIME_CONTROLS, timeLabel, MODE_LABELS } from '@/lib/gameClient'
+import { TIME_CONTROLS, timeLabel, MODE_LABELS, OPENINGS, openingLabel } from '@/lib/gameClient'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -29,6 +29,7 @@ const color = ref('random')
 const timeIndex = ref(1)
 const isPublic = ref(true)
 const botLevel = ref(2)
+const opening = ref('free')
 
 const selectClass =
   'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
@@ -71,6 +72,7 @@ async function createGame() {
     isPublic: isPublic.value,
     botLevel: Number(botLevel.value),
     timeControl: TIME_CONTROLS[timeIndex.value].value,
+    opening: mode.value === 'ranked' ? 'free' : opening.value,
   })
   busy.value = false
   if (res.ok) router.push({ name: 'game', params: { id: res.gameId } })
@@ -166,6 +168,16 @@ const playerName = (p) => (p ? p.name : '…')
               </select>
             </div>
 
+            <div v-if="mode !== 'ranked'" class="space-y-2">
+              <Label for="opening">Abertura</Label>
+              <select id="opening" v-model="opening" :class="selectClass">
+                <option v-for="o in OPENINGS" :key="o.value" :value="o.value">{{ o.label }}</option>
+              </select>
+              <p v-if="opening !== 'free'" class="text-xs text-muted-foreground">
+                Os primeiros lances são sorteados da lista oficial da FPD.
+              </p>
+            </div>
+
             <div v-if="mode === 'bot'" class="space-y-2">
               <Label for="level">Nível do Bot</Label>
               <select id="level" v-model="botLevel" :class="selectClass">
@@ -232,6 +244,9 @@ const playerName = (p) => (p ? p.name : '…')
                 <p class="text-xs text-muted-foreground">
                   {{ timeLabel(g.timeControl) }}
                   · jogas de {{ g.players.w ? 'Pretas' : 'Brancas' }}
+                  <template v-if="g.opening">
+                    · {{ openingLabel(g.opening.type, g.opening.number) }}
+                  </template>
                   <template v-if="g.stakes">
                     · inscrição {{ g.stakes.entryFee }} {{ g.stakes.currency }}
                   </template>

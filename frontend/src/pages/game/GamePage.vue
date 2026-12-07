@@ -20,7 +20,7 @@ import GameChat from '@/components/game/GameChat.vue'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
-import { timeLabel, MODE_LABELS, REASONS } from '@/lib/gameClient'
+import { timeLabel, MODE_LABELS, REASONS, openingLabel } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
 
 const route = useRoute()
@@ -180,6 +180,9 @@ async function copyLink() {
       </Badge>
       <Badge v-if="game.tournament" variant="outline">
         {{ game.tournament.name }} · {{ roundName(game.tournament.round, game.tournament.rounds) }}
+      </Badge>
+      <Badge v-if="game.opening" variant="outline">
+        {{ openingLabel(game.opening.type, game.opening.number) }}
       </Badge>
       <Badge v-if="!isPlayer" variant="outline"><EyeIcon class="size-3" /> A assistir</Badge>
       <span class="ml-auto flex items-center gap-1 text-xs text-muted-foreground">

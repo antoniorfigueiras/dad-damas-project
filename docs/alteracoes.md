@@ -443,3 +443,20 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Ficheiros principais.** `websockets/events/game.js`, `frontend/src/components/game/GameChat.vue`, `frontend/src/stores/game.js`, `frontend/src/pages/game/GamePage.vue`, `websockets/GAME_EVENTS.md`.
 
 **Como testar.** Duas contas jogam um jogo casual e uma terceira janela assiste como convidado. Escrever nas três: as mensagens aparecem logo em todas, com a etiqueta certa. Recarregar a página do espectador: as mensagens anteriores continuam lá.
+
+## 21. Aberturas sorteadas
+
+**Porquê.** As regras da FPD (Apêndice A) têm aberturas sorteadas: os primeiros lances não são escolhidos pelos jogadores, saem de uma lista oficial. Assim o jogo não começa sempre igual e obriga a jogar posições diferentes. Ficou só no casual e contra o bot, para não mexer no rating.
+
+**O que mudou.**
+- Ao criar um jogo casual ou contra o bot há um campo "Abertura": Livre, Sorteada a 2 lances (43 aberturas) ou Sorteada a 3 lances (301 aberturas).
+- O servidor sorteia o número e joga esses lances antes de o jogo começar. Os lances ficam na lista de lances como os outros, por isso o replay funciona igual.
+- Depois de uma abertura a 2 lances começam as Brancas; depois de uma a 3 lances começam as Pretas. O relógio e o bot já seguem a vez certa.
+- A página do jogo e a lista de jogos abertos mostram "Abertura n.º N (2 ou 3 lances)". No histórico, o replay também a mostra.
+- A API guarda o tipo em `opening_type` (já existia, estava sempre a `Free`) e o número em `custom.opening_number`.
+- Os jogos competitivos e de torneio continuam sempre com abertura livre.
+- Nas aberturas 141 a 153 a tabela da FPD escreve "14x18", mas a captura obrigatória é 14x21. O servidor joga a captura certa.
+
+**Ficheiros principais.** `websockets/game/openings.js` (as listas e o código que as joga), `websockets/game/openings.test.js`, `websockets/events/game.js`, `websockets/game/persist.js`, `frontend/src/pages/game/LobbyPage.vue`, `frontend/src/pages/game/GamePage.vue`, `frontend/src/pages/history/ReplayPage.vue`, `frontend/src/lib/gameClient.js`.
+
+**Como testar.** `cd websockets && npm test` aplica as 344 aberturas ao motor e confirma que todas são jogáveis. À mão: criar um jogo contra o bot com "Sorteada a 3 lances". O tabuleiro já aparece com 3 lances jogados e a vez é das Pretas. Num jogo casual entre duas contas, depois de acabar, o replay no Histórico mostra a abertura.
