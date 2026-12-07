@@ -6,7 +6,7 @@
 //   - ao arrancar:    POST /api/ws/games/interrupt  (jogos perdidos num reinício; inscrições devolvidas)
 import { apiRequest, hasServiceToken } from '../api.js';
 
-const END_REASON_MAP = {
+export const END_REASON_MAP = {
   no_pieces: 'CaptureAll',
   blocked: 'Blocked',
   resign: 'Resignation',

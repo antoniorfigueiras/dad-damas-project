@@ -397,3 +397,29 @@ Para pôr tudo a correr, ver o [`guia.md`](guia.md). As contas de teste têm tod
 **Ficheiros principais.** `frontend/src/pages/NotFoundPage.vue`, `frontend/src/router/index.js`.
 
 **Como testar.** Abrir http://localhost:5173/abc.
+
+---
+
+## 19. Seeder com dados de exemplo
+
+**Porquê.** O seeder só criava cinco contas de teste e dez utilizadores sem jogos, por isso o histórico, a carteira e os torneios apareciam vazios. Além disso, no cluster não se podia voltar a correr o seeder, porque falhava com os emails repetidos, e assim a conta de administrador nunca chegava a ser criada lá.
+
+**O que mudou.**
+- O seeder cria 30 jogadores com nomes portugueses e, ao longo dos últimos 90 dias:
+  - cerca de 140 jogos casuais e competitivos, mais três competitivos interrompidos;
+  - compras e levantamentos de Peões, com referências válidas para cada método de pagamento;
+  - cinco torneios: três terminados (de 4, 8 e 16 jogadores), um cancelado e um com inscrições abertas.
+- Tudo passa pelos mesmos serviços da API que o site usa (carteira, jogos e torneios), com o relógio do Laravel a avançar. Por isso os saldos batem certo com as transações, o rating de cada jogador resulta dos jogos que fez e os quadros dos torneios seguem as regras normais (incluindo repetições em caso de empate e prémios no fim).
+- Os jogadores têm forças diferentes e o mais forte ganha mais vezes, para os ratings ficarem espalhados.
+- Os lances dos jogos são de verdade, para o replay funcionar. Foram gerados pelo bot a jogar contra ele próprio (`websockets/scripts/gerar-jogos-seed.js`) e estão em `api/database/seeders/data/games.json`. Confirmámos que os 180 jogos do ficheiro são válidos e que o replay chega às mesmas posições que o motor.
+- A conta `test@example.com` entra em cerca de dois em cada cinco jogos e jogou os três torneios terminados. Fica de fora do torneio aberto, para se poder inscrever.
+- O seeder pode correr mais do que uma vez. As contas de teste só são criadas se ainda não existirem, e os dados de exemplo só entram numa base de dados sem jogos. No cluster, `just laravel-seed` cria agora o administrador mesmo que a base de dados já tenha dados.
+- As contas de teste passaram a ter nomes e nicknames (por exemplo "Utilizador Teste", `teste`).
+
+**Ficheiros principais.** `api/database/seeders/DatabaseSeeder.php`, `api/database/seeders/DemoDataSeeder.php`, `api/database/seeders/data/games.json`, `websockets/scripts/gerar-jogos-seed.js`.
+
+**Como testar.**
+- `cd api && php artisan migrate:fresh --seed` (demora uns segundos). No fim aparece o número de jogadores, jogos e torneios criados.
+- Entrar com `test@example.com` e abrir o Histórico (jogos com resultado, rating e replay), a Carteira (compras, inscrições e prémios) e os Torneios.
+- Correr outra vez `php artisan db:seed`: aparece o aviso de que a base de dados já tem jogos e não se cria nada repetido.
+- `php artisan test` continua a passar (os testes não usam o seeder).

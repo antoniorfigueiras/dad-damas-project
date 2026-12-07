@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Models\Game;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
@@ -10,37 +11,34 @@ class DatabaseSeeder extends Seeder
 {
     use WithoutModelEvents;
 
-    /**
-     * Seed the application's database.
-     */
+    // Contas de teste (password "password"): só são criadas se ainda não existirem
+    public const ACCOUNTS = [
+        ['admin@example.com', 'Administrador', 'admin', 'A'],
+        ['test@example.com', 'Utilizador Teste', 'teste', 'P'],
+        ['second@example.com', 'Segundo Utilizador', 'segundo', 'P'],
+        ['player1@example.com', 'Jogador Um', 'jogador1', 'P'],
+        ['player2@example.com', 'Jogador Dois', 'jogador2', 'P'],
+    ];
+
+    // Pode correr mais do que uma vez (por exemplo no cluster, para criar o administrador):
+    // os dados de exemplo só entram numa base de dados que ainda não tem jogos
     public function run(): void
     {
-        User::factory(10)->create();
+        foreach (self::ACCOUNTS as [$email, $name, $nickname, $type]) {
+            User::firstOrCreate(['email' => $email], [
+                'name' => $name,
+                'nickname' => $nickname,
+                'password' => 'password',
+                'type' => $type,
+            ]);
+        }
 
-        User::factory()->create([
-            'name' => 'Administrador',
-            'email' => 'admin@example.com',
-            'type' => 'A',
-        ]);
+        if (Game::exists()) {
+            $this->command?->warn('A base de dados já tem jogos: só foram criadas as contas de teste que faltavam.');
 
-        User::factory()->create([
-            'name' => 'Test User',
-            'email' => 'test@example.com',
-        ]);
+            return;
+        }
 
-        User::factory()->create([
-            'name' => 'Second User',
-            'email' => 'second@example.com',
-        ]);
-
-        User::factory()->create([
-            'name' => 'Player 1',
-            'email' => 'player1@example.com',
-        ]);
-
-        User::factory()->create([
-            'name' => 'Player 2',
-            'email' => 'player2@example.com',
-        ]);
+        $this->call(DemoDataSeeder::class);
     }
 }

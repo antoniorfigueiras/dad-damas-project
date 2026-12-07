@@ -40,7 +40,7 @@ No `api/.env`, escrever uma senha qualquer para o servidor WS:
 ```ini
 WS_API_TOKEN=uma-senha-qualquer
 ```
-Criar a base de dados com as contas de teste e arrancar:
+Criar a base de dados com as contas de teste e os dados de exemplo, e arrancar:
 ```bash
 php artisan migrate --seed  # responder "yes" para criar o ficheiro da base de dados
 php artisan serve
@@ -74,6 +74,8 @@ Todas com a password `password`:
 | `second@example.com` | jogador |
 | `player1@example.com` | jogador |
 | `player2@example.com` | jogador |
+
+O seeder cria também 30 jogadores de exemplo, com a mesma password e o email `nome.apelido@example.com` (por exemplo `rui.mendes@example.com`). Há ainda cerca de 140 jogos dos últimos 90 dias, compras e levantamentos de Peões e cinco torneios: três terminados, um cancelado e um com inscrições abertas. A conta `test@example.com` aparece em muitos desses jogos e jogou os torneios terminados, por isso é a melhor para ver o histórico e a carteira.
 
 Para jogar contra nós próprios no mesmo PC: uma janela normal e outra anónima, cada uma com a sua conta.
 
@@ -149,7 +151,7 @@ kubectl apply -f deployment/
 kubectl -n dad-group-37 get pods
 kubectl -n dad-group-37 get pvc
 
-# 6. Pôr as contas de teste na base de dados (só com ela vazia)
+# 6. Criar as contas de teste e os dados de exemplo (pode correr-se outra vez: se já houver jogos, só cria as contas que faltam)
 just laravel-seed
 ```
 As migrations correm sozinhas sempre que o pod da API arranca. Não é preciso corrê-las à mão.
