@@ -41,6 +41,8 @@ export const SCENES = {
       },
       { files: ['colher-1.m4a', 'colher-2.m4a'], every: [25, 60], gain: [0.25, 0.45], pan: 0.6 },
       { files: ['maquina-cafe.m4a'], every: [60, 150], gain: [0.2, 0.35], pan: 0.4 },
+      // Um rádio ao longe com o relato do golo do Éder (Euro 2016)
+      { files: ['relato-eder.m4a'], every: [420, 900], gain: [0.15, 0.25], pan: 0.6 },
     ],
   },
   rua: {
@@ -134,6 +136,12 @@ export const AMBIENCE_CREDITS = [
     author: 'hcv242',
     url: fs('hcv242/sounds/581728'),
     licence: CC0,
+  },
+  {
+    title: 'Golo Éder - Relato Antena1 | Portugal 1-0 França',
+    author: 'Paulinho_26 (Antena 1)',
+    url: yt('TH0tiUfyNDw'),
+    licence: YOUTUBE,
   },
   {
     title: 'Quem se recorda deste som? (Family Frost)',

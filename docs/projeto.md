@@ -235,12 +235,12 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
   | Ambiente | Fundo | Sons soltos por cima |
   |---|---|---|
   | Jardim | Jardim da Estrela, Lisboa | pardais, pombos, gaivotas, carrinha da Family Frost, amolador |
-  | Café | quatro cafés, um no Porto e três em Lisboa | chávenas, colheres, máquina de café |
+  | Café | quatro cafés, um no Porto e três em Lisboa | chávenas, colheres, máquina de café, um rádio ao longe com o relato da Antena 1 do golo do Éder (Euro 2016) |
   | Rua | um cruzamento calmo em Lisboa | campainha do elétrico, gaivotas, pombos, sino, amolador, carrinha da Family Frost |
   | Elétrico | dentro do elétrico 28 | campainha, gaivotas |
   | Miradouro | Miradouro de Santa Luzia, sobre Alfama | gaivotas, campainha do elétrico, sino, pombos, amolador |
 
-  - O amolador e a Family Frost são raros: o amolador passa a cada 4 a 9 minutos, a Family Frost a cada 5 a 12.
+  - O amolador, a Family Frost e o relato são raros: o amolador passa a cada 4 a 9 minutos, a Family Frost a cada 5 a 12 e o relato toca a cada 7 a 15.
   - Cada fundo tem cerca de 10 minutos (o do Miradouro, 5) e toca em troços ao acaso de 50 a 110 s, com transições de 5 s.
   - Os sons soltos tocam em momentos ao acaso, com volume, velocidade e lado (esquerda ou direita) também ao acaso.
   - Todos passam pelo mesmo filtro e pelo mesmo eco, para parecer que foram gravados no mesmo sítio.
