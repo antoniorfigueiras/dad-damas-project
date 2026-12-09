@@ -3,6 +3,7 @@ import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
+import TelefoniaPanel from '@/components/layout/TelefoniaPanel.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import { Button } from '@/components/ui/button'
 import { useCountUp } from '@/lib/countUp'
@@ -62,6 +63,7 @@ async function logout() {
       </div>
 
       <div class="ml-auto flex items-center gap-4 text-ink-soft">
+        <TelefoniaPanel />
         <RouterLink
           v-if="user?.type === 'P'"
           to="/wallet"

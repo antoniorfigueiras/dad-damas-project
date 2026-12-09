@@ -27,6 +27,7 @@ import { timeLabel, MODE_LABELS, REASONS, openingLabel } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
 import { playSound, soundOn, toggleSound } from '@/lib/sounds'
 import { setStatusTitle } from '@/lib/title'
+import { music } from '@/lib/radio'
 
 const route = useRoute()
 const router = useRouter()
@@ -143,6 +144,8 @@ function capturedBy(color) {
 watchEffect(() => setStatusTitle(myTurn.value ? 'A tua vez' : ''))
 
 const playing = computed(() => game.value?.status === 'playing' && isPlayer.value)
+// A meio de um jogo nosso, a música da Telefonia fica mais baixa
+watchEffect(() => (music.ducked = playing.value))
 const LEAVE_WARNING =
   'O jogo ainda está a decorrer. Se saíres, o jogo continua sem ti e podes perder por tempo ou por abandono. Queres sair?'
 
@@ -162,6 +165,7 @@ onMounted(() => {
 onUnmounted(() => {
   window.removeEventListener('beforeunload', warnBeforeUnload)
   setStatusTitle('')
+  music.ducked = false
   clearInterval(ticker)
   gameStore.leaveGame()
 })

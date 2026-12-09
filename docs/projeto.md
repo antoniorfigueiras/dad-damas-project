@@ -174,7 +174,7 @@ Decisões que tomámos:
 
 ## 7. Páginas
 
-Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico e Carteira. À direita, o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar.
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico e Carteira. À direita, a Telefonia (um rádio), o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar.
 
 Os convites para jogar (revanche ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
 
@@ -225,6 +225,30 @@ Precisa de sessão. As mensagens não ficam guardadas.
 - As conversas abertas mantêm-se ao mudar de página e ao recarregar (as mensagens não).
 - Com mensagens por ler, o título do separador começa pelo número, por exemplo "(2) Dama Lusa".
 - O endereço antigo `/chat` abre o lobby com a lista aberta.
+
+### Telefonia (na barra de cima)
+Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem sessão.
+- O botão do rádio abre um painel. Quando há música ou ambiente a tocar, o rádio fica azul com um ponto dourado.
+- Guitarra portuguesa: 9 faixas instrumentais de Alexandre Bateiras ("Canções da Lua Nova"), com Tocar/Pausa e Seguinte. No fim de uma faixa passa à seguinte.
+- Som de ambiente: Desligado, Jardim, Café, Rua, Elétrico ou Miradouro. Todos gravados em Portugal:
+
+  | Ambiente | Fundo | Sons soltos por cima |
+  |---|---|---|
+  | Jardim | Jardim da Estrela, Lisboa | pardais, pombos, gaivotas, carrinha da Family Frost, amolador |
+  | Café | quatro cafés, um no Porto e três em Lisboa | chávenas, colheres, máquina de café |
+  | Rua | um cruzamento calmo em Lisboa | campainha do elétrico, gaivotas, pombos, sino, amolador, carrinha da Family Frost |
+  | Elétrico | dentro do elétrico 28 | campainha, gaivotas |
+  | Miradouro | Miradouro de Santa Luzia, sobre Alfama | gaivotas, campainha do elétrico, sino, pombos, amolador |
+
+  - O amolador e a Family Frost são raros: o amolador passa a cada 4 a 9 minutos, a Family Frost a cada 5 a 12.
+  - Cada fundo tem cerca de 10 minutos (o do Miradouro, 5) e toca em troços ao acaso de 50 a 110 s, com transições de 5 s.
+  - Os sons soltos tocam em momentos ao acaso, com volume, velocidade e lado (esquerda ou direita) também ao acaso.
+  - Todos passam pelo mesmo filtro e pelo mesmo eco, para parecer que foram gravados no mesmo sítio.
+- Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com mute e volume. O mute guarda o volume que lá estava; mexer no volume tira o mute. O mute dos Efeitos é o mesmo que o botão do altifalante no jogo. Ao largar o volume dos Efeitos ouve-se um lance.
+- A música continua ao mudar de página. Durante um jogo nosso baixa para metade, para se ouvirem os lances.
+- O browser não deixa tocar som sem um clique, por isso nada começa sozinho. Ficam guardados no browser a faixa, os três volumes e os mutes.
+- Créditos: no fim do painel, com o autor e a licença de cada som. A música é CC BY-NC-ND 3.0; os sons de ambiente vêm do Freesound (CC0) e do YouTube.
+- Ficheiros em `frontend/public/audio`: a música em AAC a 64 kbps e os sons de ambiente em AAC, todos ao mesmo volume (-26 LUFS).
 
 ### Torneios (`/tournaments`)
 - Os torneios aparecem como cartazes num quadro de cortiça. Cada um tem:
@@ -284,6 +308,8 @@ Qualquer endereço que não existe mostra "Página não encontrada" e o botão I
 - Chat dentro do jogo, para jogadores e espectadores.
 - Aberturas sorteadas da lista da FPD.
 - Revanche no fim do jogo, com cores trocadas, e desafios a partir do chat.
-- Lances animados salto a salto, sons gerados no browser (sem ficheiros de áudio) e peças que se arrastam.
+- Lances animados salto a salto, sons do jogo gerados no browser (sem ficheiros de áudio) e peças que se arrastam.
+- Telefonia: guitarra portuguesa e sons de ambiente (jardim, café, rua, elétrico, miradouro) enquanto se navega.
+- Conversas no canto de todas as páginas, com fotos e bolhas.
 - Cartão de resultado no fim do jogo.
 - Seeder com 30 jogadores, cerca de 140 jogos com lances reais e 5 torneios.

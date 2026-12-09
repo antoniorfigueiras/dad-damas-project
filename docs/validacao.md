@@ -163,6 +163,13 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Mensagens por ler | A fica noutra aba, B manda uma mensagem | O título do separador de A passa a "(1) Dama Lusa" e a barra Conversas mostra 1 |
 | Durante um jogo | A e B a jogar; C manda uma mensagem a A | Em A só aumenta o número da barra, sem som nem bolha |
 | Recarregar | Com uma conversa aberta, carregar em F5 | A conversa volta a abrir-se, vazia |
+| Telefonia: música | Rádio da barra de cima, Tocar, depois Seguinte | Toca a faixa mostrada; Seguinte muda de faixa; o rádio fica azul com o ponto dourado |
+| Música entre páginas | Com música a tocar, ir a Torneios e depois a Carteira | A música não pára nem recomeça |
+| Música no jogo | Com música a tocar, começar um jogo | A música baixa para metade; ao sair do jogo volta ao volume escolhido |
+| Ambientes | Escolher Jardim, Café, Rua, Elétrico e Miradouro, um de cada vez, e ouvir 2 minutos | Os sons mudam com uma transição suave; os sons soltos não se repetem sempre iguais |
+| Desligar | Escolher Desligado e carregar em Pausa | Deixa de haver som e o rádio volta ao normal |
+| Volumes | Música baixa, Ambiente sem som (mute), Efeitos no máximo; fazer um lance | A música ouve-se baixa, o ambiente não se ouve e o lance ouve-se alto |
+| Preferências | Mudar a faixa, os volumes e os mutes, carregar em F5 | Fica tudo como estava; nada toca até se carregar em Tocar |
 | Telemóvel | DevTools a 390 px: botão redondo, escolher um jogador, Voltar | A lista e a conversa ocupam o ecrã inteiro |
 | Menos movimento | DevTools, Rendering, "prefers-reduced-motion: reduce", e abrir o Histórico | Os carimbos aparecem logo, sem animação |
 | Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |

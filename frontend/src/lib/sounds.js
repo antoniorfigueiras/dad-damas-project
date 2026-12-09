@@ -1,19 +1,33 @@
 // Sons do jogo, feitos na hora com a Web Audio API (não há ficheiros de áudio).
 // Um "toc" de madeira para os lances, dois para as capturas e pequenas melodias no fim.
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 
 const STORAGE_KEY = 'damas-sound'
+const VOLUME_KEY = 'damas-sound-volume'
 
+// Ligar/desligar (botão do altifalante e mute da Telefonia) e o volume dos efeitos
 export const soundOn = ref(localStorage.getItem(STORAGE_KEY) !== 'off')
+export const soundVolume = ref(Number(localStorage.getItem(VOLUME_KEY) ?? 0.8))
 
 export function toggleSound() {
   soundOn.value = !soundOn.value
   localStorage.setItem(STORAGE_KEY, soundOn.value ? 'on' : 'off')
 }
 
+watch(soundVolume, (volume) => {
+  localStorage.setItem(VOLUME_KEY, String(volume))
+  if (out) out.gain.value = volume
+})
+
 let ctx = null
+let out = null // todos os sons passam por aqui, para o volume
 function audio() {
-  ctx ??= new (window.AudioContext || window.webkitAudioContext)()
+  if (!ctx) {
+    ctx = new (window.AudioContext || window.webkitAudioContext)()
+    out = ctx.createGain()
+    out.gain.value = soundVolume.value
+    out.connect(ctx.destination)
+  }
   // O browser só deixa tocar depois de a pessoa interagir com a página
   if (ctx.state === 'suspended') ctx.resume()
   return ctx
@@ -34,7 +48,7 @@ function knock(c, t, { freq = 170, band = 1600, gain = 0.45, length = 0.08 } = {
   filter.Q.value = 1.2
   const noiseGain = c.createGain()
   noiseGain.gain.value = gain
-  noise.connect(filter).connect(noiseGain).connect(c.destination)
+  noise.connect(filter).connect(noiseGain).connect(out)
   noise.start(t)
 
   const body = c.createOscillator()
@@ -43,7 +57,7 @@ function knock(c, t, { freq = 170, band = 1600, gain = 0.45, length = 0.08 } = {
   const bodyGain = c.createGain()
   bodyGain.gain.setValueAtTime(gain * 0.8, t)
   bodyGain.gain.exponentialRampToValueAtTime(0.001, t + length * 1.5)
-  body.connect(bodyGain).connect(c.destination)
+  body.connect(bodyGain).connect(out)
   body.start(t)
   body.stop(t + length * 1.6)
 }
@@ -56,7 +70,7 @@ function tone(c, t, freq, length, gain = 0.12) {
   g.gain.setValueAtTime(0.0001, t)
   g.gain.exponentialRampToValueAtTime(gain, t + 0.02)
   g.gain.exponentialRampToValueAtTime(0.0001, t + length)
-  osc.connect(g).connect(c.destination)
+  osc.connect(g).connect(out)
   osc.start(t)
   osc.stop(t + length + 0.05)
 }
