@@ -23,6 +23,7 @@ Outros documentos desta pasta:
 | Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, damas com coroa |
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Peões, com uma moeda dourada ao lado do valor |
+| Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil |
 | Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:
@@ -213,31 +214,32 @@ Os convites para jogar (revanche ou desafio) aparecem no canto inferior direito,
 
 ### Chat (`/chat`)
 Precisa de sessão.
-- Lista de jogadores online, com as mensagens por ler de cada um.
-- Conversa com o jogador escolhido. As mensagens não ficam guardadas.
-- Botão Desafiar, que abre um formulário com modo, tempo, cor e abertura.
+- Lista "Online" com a foto (ou a inicial) de cada jogador e o número de mensagens por ler.
+- Conversa com o jogador escolhido, em balões sobre papel pautado. As mensagens não ficam guardadas.
+- Botão Desafiar, que abre um formulário com modo, cor, ritmo e abertura.
 
 ### Torneios (`/tournaments`)
-- Lista de torneios, cada um com:
-  - inscrição e ritmo;
-  - prémio do campeão;
-  - número de inscritos;
-  - estado: Inscrições abertas, A decorrer, Terminado ou Cancelado.
+- Os torneios aparecem como cartazes num quadro de cortiça. Cada um tem:
+  - um carimbo com o estado: Inscrições abertas, A decorrer, Terminado ou Cancelado;
+  - jogadores inscritos, ritmo e inscrição;
+  - o prémio do campeão ou, no fim, o nome do campeão;
+  - um botão (Ver e inscrever, Ver quadro, Ver resultados ou Ver torneio).
 - O administrador tem também o formulário Novo torneio: nome, descrição, inscrição, jogadores, minutos e segundos por lance.
 
 ### Torneio (`/tournaments/<id>`)
 Atualiza-se a cada 5 segundos.
-- Informação: jogadores, ritmo, inscrição e prémios, com os botões Inscrever-me ou Sair do torneio, e Jogar quando há um encontro do jogador. O administrador tem Começar agora e Cancelar torneio.
-- Jogadores: situação de cada um (Inscrito, Em prova, Eliminado, Campeão, …) e prémio.
-- Quadro: encontros por ronda, vencedor a negrito, marca "Repetição", botão Assistir nos jogos a decorrer. O administrador tem um botão WO para dar a vitória por falta de comparência.
+- No topo: nome, jogadores, ritmo, inscrição, os Peões no pote e um carimbo com o estado (a decorrer mostra também a ronda).
+- A tua próxima partida: o adversário e o botão Jogar ou Voltar ao jogo.
+- Inscrição, enquanto está aberto: Inscrever-me ou Sair do torneio. O administrador tem Começar agora e Cancelar torneio.
+- Prémios do campeão, do finalista e dos semifinalistas.
+- Jogadores: situação de cada um (Inscrito, Em prova, Eliminado, Campeão, …) e prémio; os eliminados ficam riscados.
+- Quadro: encontros por ronda, vencedor a negrito com ✓, marca "Repetição", carimbo "Ao vivo" e botão Assistir nos jogos a decorrer. O administrador tem um botão WO para dar a vitória por falta de comparência.
 
 ### Histórico (`/history`)
-Jogos do jogador, 15 por página, com filtro por modo. Cada linha tem:
-- data;
-- adversário e cor;
-- modo e ritmo;
-- resultado;
-- número de lances;
+Jogos do jogador, 15 por página, com os botões Todos, Competitivos, Casuais e Torneios. Cada linha tem:
+- dia (Hoje, Ontem ou a data), hora e número de lances;
+- adversário, modo, ritmo e a cor com que se jogou;
+- um carimbo com o resultado;
 - variação de rating;
 - o botão Rever.
 
@@ -247,24 +249,25 @@ Jogos do jogador, 15 por página, com filtro por modo. Cada linha tem:
 - Ao lado: data e duração, modo, abertura e resultado com o motivo.
 
 ### Carteira (`/wallet`)
-- Saldo.
+- Saldo, com o valor em euros.
 - Comprar ou Levantar:
   - escolhe-se o método, a referência (validada enquanto se escreve) e o valor;
-  - antes de confirmar mostra quantos Peões se recebem ou quanto custa.
-- Transações, com filtro por tipo e o estado de cada uma (Pendente, Concluída, Falhada).
+  - antes de confirmar mostra quantos Peões se recebem ou quanto sai do saldo.
+- Movimentos num talão, com filtro por tipo e o saldo no fim. As transações pendentes ou falhadas têm o estado por baixo; as falhadas ficam riscadas.
 
 ### Perfil (`/profile`)
+- Cartão de sócio: número, foto, nome, nickname, rating, Peões e tipo (Jogador ou Administrador).
 - Foto com pré-visualização (JPG, PNG ou GIF até 2 MB).
-- Resumo: rating, Peões, jogos e vitórias.
+- Jogos e vitórias.
 - Dados da conta: nome, nickname e email.
 - Mudar a password, que pede a atual.
 - Apagar conta, que pede a password. Não deixa apagar a meio de um jogo nem com um torneio por acabar.
 
 ### Entrar e Criar conta (`/login`, `/register`)
-Os erros aparecem por baixo de cada campo. Depois de entrar volta-se à página onde se estava. Quem cria conta fica logo com sessão.
+Um cartão sobre uma parede de azulejos. Os erros aparecem por baixo de cada campo. Depois de entrar volta-se à página onde se estava. Quem cria conta fica logo com sessão. Em Entrar há também Jogar como convidado, que leva ao lobby.
 
 ### Página não encontrada
-Qualquer endereço que não existe mostra "Página não encontrada" e um botão para o lobby.
+Qualquer endereço que não existe mostra "Página não encontrada" e o botão Ir para a sala de jogo.
 
 ---
 

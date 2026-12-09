@@ -214,6 +214,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
 | `layout/CoinIcon.vue` | a moeda dos Peões |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
+| `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
 | `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
 | `game/ChessClock.vue` | o relógio de xadrez com os dois tempos |

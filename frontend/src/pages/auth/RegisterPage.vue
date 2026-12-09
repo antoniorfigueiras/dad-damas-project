@@ -1,11 +1,10 @@
 <script setup>
 import { ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { UserPlusIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import AuthPanel from '@/components/layout/AuthPanel.vue'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
@@ -55,36 +54,42 @@ async function register() {
 </script>
 
 <template>
-  <Card class="mx-auto mt-6 max-w-sm">
-    <CardHeader>
-      <CardTitle>Criar conta</CardTitle>
-      <CardDescription>O nickname é o nome que os outros jogadores veem.</CardDescription>
-    </CardHeader>
-    <CardContent>
-      <form class="space-y-4" @submit.prevent="register">
-        <div v-for="field in fields" :key="field.key" class="space-y-2">
-          <Label :for="field.key">{{ field.label }}</Label>
-          <Input
-            :id="field.key"
-            v-model="form[field.key]"
-            :type="field.type"
-            :autocomplete="field.autocomplete"
-            :maxlength="field.maxlength"
-            required
-          />
-          <p v-if="errors[field.key]" class="text-xs text-destructive">
-            {{ errors[field.key][0] }}
-          </p>
-        </div>
-        <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
-        <Button type="submit" class="w-full" :disabled="busy">
-          <UserPlusIcon /> Criar conta
-        </Button>
-      </form>
-      <p class="mt-4 text-center text-sm text-muted-foreground">
-        Já tens conta?
-        <RouterLink :to="{ name: 'login', query: route.query }" class="underline">Entra</RouterLink>
-      </p>
-    </CardContent>
-  </Card>
+  <AuthPanel>
+    <h1 class="text-2xl font-bold">Criar conta</h1>
+    <p class="mt-1 text-sm text-muted-foreground">
+      Já tens conta?
+      <RouterLink
+        :to="{ name: 'login', query: route.query }"
+        class="font-semibold text-primary hover:underline"
+      >
+        Entra
+      </RouterLink>
+      · O nickname é o nome que os outros jogadores veem.
+    </p>
+    <form class="mt-6 grid gap-4 sm:grid-cols-2" @submit.prevent="register">
+      <div
+        v-for="field in fields"
+        :key="field.key"
+        class="space-y-2"
+        :class="field.key === 'email' ? 'sm:col-span-2' : ''"
+      >
+        <Label :for="field.key">{{ field.label }}</Label>
+        <Input
+          :id="field.key"
+          v-model="form[field.key]"
+          :type="field.type"
+          :autocomplete="field.autocomplete"
+          :maxlength="field.maxlength"
+          required
+        />
+        <p v-if="errors[field.key]" class="text-xs text-destructive">
+          {{ errors[field.key][0] }}
+        </p>
+      </div>
+      <p v-if="error" class="text-sm text-destructive sm:col-span-2">{{ error }}</p>
+      <Button type="submit" size="lg" class="w-full sm:col-span-2" :disabled="busy">
+        Criar conta
+      </Button>
+    </form>
+  </AuthPanel>
 </template>

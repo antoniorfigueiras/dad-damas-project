@@ -132,7 +132,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Acima do limite | 6 € por MB WAY `915785345` | O gateway recusa (limite de 5 € no MB WAY) |
 | Referência inválida | Escrever `12345` | O botão fica desativado |
 | Levantamento | 2 € para o IBAN `PT50123456781234567812349` | Custa 22 Peões |
-| Levantamento recusado | IBAN `XX50123456781234567812349` | Fica "Falhado" e os Peões voltam |
+| Levantamento recusado | IBAN `XX50123456781234567812349` | Fica riscado no talão, com "falhada", e os Peões voltam |
 | Saldo a mais | Levantar mais do que se tem | "Saldo insuficiente" |
 | Mudar de conta | Abrir a Carteira, sair, entrar com outra conta | Só aparecem os dados da segunda conta |
 
@@ -160,6 +160,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 |---|---|---|
 | Chat | Duas contas no Chat | As mensagens aparecem na outra janela |
 | Mensagens por ler | A fica em Jogar, B manda uma mensagem | Aparece o número ao lado de "Chat" na janela A |
+| Fotos no Chat | A tem foto, B não; os dois abrem o Chat | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |
 | Seeder | `php artisan migrate:fresh --seed` e depois `php artisan db:seed` outra vez | Da primeira cria tudo; da segunda avisa que já há jogos e não repete nada |
 | Deploy | Ver o [`guia.md`](guia.md), secção 3 | |

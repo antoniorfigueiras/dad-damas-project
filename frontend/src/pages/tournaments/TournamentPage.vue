@@ -1,18 +1,11 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeftIcon, EyeIcon, PlayIcon, TrophyIcon } from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
+import { ArrowLeftIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Card } from '@/components/ui/card'
+import CoinIcon from '@/components/layout/CoinIcon.vue'
+import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
 import { TOURNAMENT_STATUS, playerResult, roundName, tournamentTime } from '@/lib/tournaments'
 import { useAuthStore } from '@/stores/auth'
@@ -128,6 +121,20 @@ function slotName(match, slot) {
 
 const isWinner = (match, slot) => match[slot] && match.winner_user_id === match[slot].id
 
+const opponentIn = (match) =>
+  match.player1?.id === me.value?.id ? slotName(match, 'player2') : slotName(match, 'player1')
+
+// Estado no carimbo; a decorrer, junta a eliminatória que se está a jogar
+const statusText = computed(() => {
+  const t = tournament.value
+  const label = TOURNAMENT_STATUS[t.status].label
+  if (t.status !== 'Running') return label
+  const current = t.matches.filter((m) => ['Ready', 'Playing'].includes(m.status))
+  if (!current.length) return label
+  const round = Math.min(...current.map((m) => m.round))
+  return `${label} · ${roundName(round, t.rounds)}`
+})
+
 onMounted(() => {
   settingsStore.load().catch(() => {})
   if (isPlayer.value) authStore.fetchUser().catch(() => {})
@@ -139,12 +146,6 @@ onUnmounted(() => clearInterval(timer))
 </script>
 
 <template>
-  <div class="mb-4">
-    <Button variant="ghost" size="sm" as-child>
-      <RouterLink :to="{ name: 'tournaments' }"><ArrowLeftIcon /> Torneios</RouterLink>
-    </Button>
-  </div>
-
   <p
     v-if="error"
     class="mb-4 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
@@ -152,162 +153,211 @@ onUnmounted(() => clearInterval(timer))
     {{ error }}
   </p>
 
+  <RouterLink
+    v-if="!tournament"
+    :to="{ name: 'tournaments' }"
+    class="inline-flex items-center gap-1 font-semibold text-primary hover:underline"
+  >
+    <ArrowLeftIcon class="size-4" /> Torneios
+  </RouterLink>
+
   <template v-if="tournament">
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-4">
-      <div>
-        <h2 class="flex items-center gap-2 text-2xl font-semibold">
-          <TrophyIcon class="size-6 text-amber-500" /> {{ tournament.name }}
-        </h2>
-        <p v-if="tournament.description" class="text-sm text-muted-foreground">
-          {{ tournament.description }}
-        </p>
+    <!-- Cabeçalho sobre azulejos: nome, regras e pote -->
+    <div
+      class="azulejos mb-8 flex flex-wrap items-center gap-x-8 gap-y-4 rounded-md border-y-[3px] border-primary p-4 sm:p-6"
+    >
+      <div
+        class="flex max-w-full flex-wrap items-stretch border border-primary/40 bg-card shadow-md"
+      >
+        <div class="min-w-0 flex-1 px-5 py-4">
+          <RouterLink
+            :to="{ name: 'tournaments' }"
+            class="flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          >
+            <ArrowLeftIcon class="size-3.5" /> Torneios
+          </RouterLink>
+          <h1 class="mt-1 text-3xl font-bold text-primary">{{ tournament.name }}</h1>
+          <p class="mt-1 text-sm text-ink-soft">
+            {{ tournament.players_count }}/{{ tournament.max_players }} jogadores ·
+            {{ tournamentTime(tournament) }} · inscrição {{ tournament.entry_fee }} {{ currency }} ·
+            conta para o rating
+          </p>
+          <p v-if="tournament.description" class="mt-1 text-sm text-muted-foreground">
+            {{ tournament.description }}
+          </p>
+        </div>
+        <div class="flex flex-col items-center justify-center border-l px-6 py-4 text-center">
+          <CoinIcon class="size-6" />
+          <p class="mt-1 font-heading text-3xl font-bold">{{ tournament.prizes.pool }}</p>
+          <p class="text-xs text-muted-foreground">{{ currency }} no pote</p>
+        </div>
       </div>
-      <Badge :variant="TOURNAMENT_STATUS[tournament.status].variant">
-        {{ TOURNAMENT_STATUS[tournament.status].label }}
-      </Badge>
+      <ResultStamp
+        :kind="TOURNAMENT_STATUS[tournament.status].kind"
+        class="bg-card/95 px-3 py-1 text-sm"
+      >
+        {{ statusText }}
+      </ResultStamp>
     </div>
 
-    <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-[24rem_minmax(0,1fr)]">
-      <div class="space-y-6">
-        <Card>
-          <CardHeader>
-            <CardTitle>Informação</CardTitle>
-            <CardDescription>
-              {{ tournament.players_count }}/{{ tournament.max_players }} jogadores · ritmo
-              {{ tournamentTime(tournament) }}
-            </CardDescription>
-          </CardHeader>
-          <CardContent class="space-y-4 text-sm">
-            <div>
-              <p>Inscrição: {{ tournament.entry_fee }} {{ currency }}</p>
-              <p class="mt-2 font-medium">
-                Prémios
-                <span v-if="tournament.status === 'Open'" class="font-normal text-muted-foreground">
-                  (com o quadro completo)
-                </span>
-              </p>
-              <ul class="text-muted-foreground">
-                <li>Campeão: {{ tournament.prizes.champion }} {{ currency }}</li>
-                <li>Finalista: {{ tournament.prizes.finalist }} {{ currency }}</li>
-                <li v-if="tournament.prizes.semifinalist">
-                  Meias-finais: {{ tournament.prizes.semifinalist }} {{ currency }} cada
-                </li>
-              </ul>
-              <p class="mt-2 text-xs text-muted-foreground">
-                Os jogos contam para o rating. Em caso de empate o jogo repete-se com as cores
-                trocadas; se voltar a empatar, passa quem jogou com as pretas.
-              </p>
-            </div>
-
-            <div v-if="myMatch" class="space-y-2 rounded-md border bg-muted p-3">
-              <p class="font-medium">
-                É a tua vez: {{ roundName(myMatch.round, tournament.rounds).toLowerCase() }}
-              </p>
-              <Button class="w-full" :disabled="busy" @click="play(myMatch)">
-                <PlayIcon /> {{ myMatch.status === 'Playing' ? 'Voltar ao jogo' : 'Jogar' }}
-              </Button>
-            </div>
-
-            <template v-if="tournament.status === 'Open'">
-              <p v-if="!me" class="text-muted-foreground">
-                <RouterLink
-                  :to="{ name: 'login', query: { redirect: route.fullPath } }"
-                  class="underline"
-                >
-                  Inicia sessão
-                </RouterLink>
-                para te inscreveres.
-              </p>
-              <template v-else-if="isPlayer">
-                <Button
-                  v-if="registered"
-                  variant="outline"
-                  class="w-full"
-                  :disabled="busy"
-                  @click="unregister"
-                >
-                  Sair do torneio
-                </Button>
-                <template v-else>
-                  <Button class="w-full" :disabled="busy || cannotPay" @click="register">
-                    Inscrever-me ({{ tournament.entry_fee }} {{ currency }})
-                  </Button>
-                  <p v-if="cannotPay" class="text-xs text-destructive">
-                    Saldo insuficiente.
-                    <RouterLink to="/wallet" class="underline">Comprar {{ currency }}</RouterLink>
-                  </p>
-                </template>
-              </template>
-            </template>
-
-            <div v-if="isAdmin && tournament.status === 'Open'" class="flex flex-wrap gap-2">
-              <Button size="sm" :disabled="busy || tournament.players_count < 2" @click="start">
-                Começar agora
-              </Button>
-              <Button size="sm" variant="destructive" :disabled="busy" @click="cancel">
-                Cancelar torneio
-              </Button>
-            </div>
-          </CardContent>
+    <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-[20rem_minmax(0,1fr)]">
+      <div class="space-y-5">
+        <!-- O meu encontro por jogar -->
+        <Card v-if="myMatch" class="gap-0 border-l-4 border-l-gold px-5 py-4">
+          <p class="text-xs text-muted-foreground">A tua próxima partida</p>
+          <p class="mt-0.5 text-lg font-bold">
+            {{ roundName(myMatch.round, tournament.rounds) }} contra {{ opponentIn(myMatch) }}
+          </p>
+          <p v-if="myMatch.status === 'Playing'" class="text-sm text-muted-foreground">
+            O jogo já começou.
+          </p>
+          <Button class="mt-3 w-full" :disabled="busy" @click="play(myMatch)">
+            {{ myMatch.status === 'Playing' ? 'Voltar ao jogo' : 'Jogar' }}
+          </Button>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Jogadores</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <p v-if="!tournament.players.length" class="text-sm text-muted-foreground">
-              Ainda ninguém se inscreveu.
+        <!-- Inscrição (e botões do administrador) -->
+        <Card v-if="tournament.status === 'Open'" class="gap-3 px-5 py-4 text-sm">
+          <h2 class="text-lg font-bold">Inscrição</h2>
+          <p v-if="!me" class="text-muted-foreground">
+            <RouterLink
+              :to="{ name: 'login', query: { redirect: route.fullPath } }"
+              class="font-semibold text-primary hover:underline"
+            >
+              Inicia sessão
+            </RouterLink>
+            para te inscreveres.
+          </p>
+          <template v-else-if="isPlayer">
+            <template v-if="registered">
+              <p class="text-ink-soft">Estás inscrito. O torneio começa quando o quadro encher.</p>
+              <Button variant="outline" class="w-full" :disabled="busy" @click="unregister">
+                Sair do torneio
+              </Button>
+            </template>
+            <template v-else>
+              <Button class="w-full" :disabled="busy || cannotPay" @click="register">
+                Inscrever-me ({{ tournament.entry_fee }} {{ currency }})
+              </Button>
+              <p v-if="cannotPay" class="text-xs text-destructive">
+                Saldo insuficiente.
+                <RouterLink to="/wallet" class="underline">Comprar {{ currency }}</RouterLink>
+              </p>
+            </template>
+          </template>
+
+          <div v-if="isAdmin" class="flex flex-wrap gap-2">
+            <Button size="sm" :disabled="busy || tournament.players_count < 2" @click="start">
+              Começar agora
+            </Button>
+            <Button size="sm" variant="destructive" :disabled="busy" @click="cancel">
+              Cancelar torneio
+            </Button>
+          </div>
+        </Card>
+
+        <!-- Prémios -->
+        <Card class="gap-0 py-0">
+          <div class="flex items-baseline justify-between border-b px-5 pt-3 pb-2.5">
+            <h2 class="text-lg font-bold">Prémios</h2>
+            <span v-if="tournament.status === 'Open'" class="text-xs text-muted-foreground">
+              com o quadro completo
+            </span>
+          </div>
+          <div class="p-4">
+            <div class="grid grid-cols-3 items-end gap-2 text-center">
+              <div class="rounded-sm bg-secondary px-1 py-3">
+                <p class="font-heading text-xl font-bold">{{ tournament.prizes.finalist }}</p>
+                <p class="text-xs text-muted-foreground">finalista</p>
+              </div>
+              <div class="rounded-sm bg-gold/35 px-1 pt-3 pb-5">
+                <CoinIcon class="mx-auto" />
+                <p class="font-heading text-2xl font-bold">{{ tournament.prizes.champion }}</p>
+                <p class="text-xs text-ink-soft">campeão</p>
+              </div>
+              <div class="rounded-sm bg-secondary px-1 py-3">
+                <p class="font-heading text-xl font-bold">
+                  {{ tournament.prizes.semifinalist || '–' }}
+                </p>
+                <p class="text-xs text-muted-foreground">meias, cada</p>
+              </div>
+            </div>
+            <p class="mt-3 text-xs text-muted-foreground">
+              Empate: o jogo repete-se com as cores trocadas. Se voltar a empatar, passa quem jogou
+              com as pretas.
             </p>
-            <Table v-else>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Jogador</TableHead>
-                  <TableHead>Situação</TableHead>
-                  <TableHead class="text-right">Prémio</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                <TableRow v-for="p in tournament.players" :key="p.id">
-                  <TableCell>
-                    {{ p.name }}
-                    <span class="text-xs text-muted-foreground">({{ p.rating }})</span>
-                  </TableCell>
-                  <TableCell class="text-xs whitespace-normal">
-                    {{ playerResult(p, tournament) }}
-                  </TableCell>
-                  <TableCell class="text-right">{{ p.prize_coins || '' }}</TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </CardContent>
+          </div>
+        </Card>
+
+        <!-- Jogadores -->
+        <Card class="gap-0 py-0">
+          <div class="flex items-baseline justify-between border-b px-5 pt-3 pb-2.5">
+            <h2 class="text-lg font-bold">Jogadores</h2>
+            <span class="text-xs text-muted-foreground">
+              {{ tournament.players_count }}/{{ tournament.max_players }}
+            </span>
+          </div>
+          <p v-if="!tournament.players.length" class="px-5 py-4 text-sm text-muted-foreground">
+            Ainda ninguém se inscreveu.
+          </p>
+          <ul v-else class="divide-y text-sm">
+            <li
+              v-for="p in tournament.players"
+              :key="p.id"
+              class="flex items-center justify-between gap-3 px-5 py-2.5"
+            >
+              <span :class="p.eliminated_round ? 'text-muted-foreground line-through' : ''">
+                {{ p.name }} <span class="text-muted-foreground">{{ p.rating }}</span>
+              </span>
+              <span class="text-right text-xs text-ink-soft">
+                {{ playerResult(p, tournament) }}
+                <b v-if="p.prize_coins" class="text-moss">+{{ p.prize_coins }}</b>
+              </span>
+            </li>
+          </ul>
         </Card>
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle>Quadro</CardTitle>
-          <CardDescription v-if="!rounds.length">
-            O quadro é sorteado quando o torneio começa.
-          </CardDescription>
-        </CardHeader>
-        <CardContent v-if="rounds.length" class="overflow-x-auto">
-          <div class="flex gap-4">
-            <div v-for="r in rounds" :key="r.round" class="flex min-w-44 flex-1 flex-col">
-              <p class="mb-2 text-sm font-medium">{{ r.name }}</p>
-              <div class="flex flex-1 flex-col justify-around gap-3">
-                <div v-for="m in r.matches" :key="m.id" class="rounded-md border text-sm">
+      <!-- Quadro -->
+      <Card class="gap-0 px-5 py-5">
+        <h2 class="text-[13px] font-bold tracking-[.12em] text-primary uppercase">
+          Quadro do torneio
+        </h2>
+        <p v-if="!rounds.length" class="mt-3 text-sm text-muted-foreground">
+          O quadro é sorteado quando o torneio começa.
+        </p>
+        <div v-else class="mt-4 overflow-x-auto pb-2">
+          <div class="flex gap-6">
+            <div v-for="r in rounds" :key="r.round" class="flex min-w-48 flex-1 flex-col">
+              <p class="mb-3 text-[13px] font-semibold text-muted-foreground">{{ r.name }}</p>
+              <div class="flex flex-1 flex-col justify-around gap-4">
+                <div
+                  v-for="m in r.matches"
+                  :key="m.id"
+                  class="relative border bg-white text-sm"
+                  :class="m.status === 'Playing' ? 'border-brick' : 'border-input'"
+                >
+                  <ResultStamp
+                    v-if="m.status === 'Playing'"
+                    kind="loss"
+                    class="absolute -top-3 -right-2 bg-white text-[10px]"
+                  >
+                    Ao vivo
+                  </ResultStamp>
                   <div
                     v-for="slot in ['player1', 'player2']"
                     :key="slot"
-                    class="flex items-center gap-2 px-2 py-1 first:border-b"
-                    :class="isWinner(m, slot) ? 'font-semibold' : 'text-muted-foreground'"
+                    class="flex items-center gap-2 px-2.5 py-1.5 first:border-b first:border-dashed"
+                    :class="
+                      isWinner(m, slot)
+                        ? 'font-semibold'
+                        : m[slot]
+                          ? 'text-ink-soft'
+                          : 'font-hand text-muted-foreground'
+                    "
                   >
-                    <span
-                      class="size-3 shrink-0 rounded-full border"
-                      :class="slot === 'player1' ? 'bg-stone-50' : 'bg-stone-900'"
-                    />
                     <span class="flex-1 truncate">{{ slotName(m, slot) }}</span>
+                    <span v-if="isWinner(m, slot)" class="text-primary" aria-label="passou">✓</span>
                     <Button
                       v-if="isAdmin && m.status === 'Ready'"
                       size="xs"
@@ -321,7 +371,7 @@ onUnmounted(() => clearInterval(timer))
                   </div>
                   <div
                     v-if="m.status === 'Playing' || m.replays"
-                    class="flex items-center gap-2 border-t px-2 py-1 text-xs text-muted-foreground"
+                    class="flex items-center gap-2 border-t px-2.5 py-1 text-xs text-muted-foreground"
                   >
                     <span v-if="m.replays">Repetição</span>
                     <Button
@@ -331,14 +381,14 @@ onUnmounted(() => clearInterval(timer))
                       class="ml-auto"
                       @click="watchGame(m)"
                     >
-                      <EyeIcon /> Assistir
+                      Assistir
                     </Button>
                   </div>
                 </div>
               </div>
             </div>
           </div>
-        </CardContent>
+        </div>
       </Card>
     </div>
   </template>

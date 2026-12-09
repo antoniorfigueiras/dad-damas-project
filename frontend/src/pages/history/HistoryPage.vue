@@ -1,17 +1,10 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { PlayIcon } from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table'
+import { Card } from '@/components/ui/card'
+import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
+import PageHeader from '@/components/layout/PageHeader.vue'
+import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
 import { GAME_MODES, GAME_TYPES, playerName, ratingChangeFor, resultFor } from '@/lib/history'
 import { useAuthStore } from '@/stores/auth'
@@ -26,8 +19,12 @@ const mode = ref('')
 const loading = ref(true)
 const error = ref('')
 
-const selectClass =
-  'h-9 rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+const MODE_FILTERS = [
+  { value: '', label: 'Todos' },
+  { value: 'Ranked', label: 'Competitivos' },
+  { value: 'Casual', label: 'Casuais' },
+  { value: 'Tournament', label: 'Torneios' },
+]
 
 async function load(newPage = 1) {
   loading.value = true
@@ -47,31 +44,41 @@ async function load(newPage = 1) {
 }
 
 const opponent = (g) => (g.player1_user_id === me.value?.id ? g.player2 : g.player1)
-const myColor = (g) => (g.player1_user_id === me.value?.id ? 'Brancas' : 'Pretas')
-const date = (g) =>
-  new Date(g.began_at ?? g.created_at).toLocaleString('pt-PT', {
-    dateStyle: 'short',
-    timeStyle: 'short',
+const myColor = (g) => (g.player1_user_id === me.value?.id ? 'brancas' : 'pretas')
+
+// "Hoje", "Ontem" ou o dia e o mês
+function day(g) {
+  const d = new Date(g.began_at ?? g.created_at)
+  const today = new Date()
+  const yesterday = new Date(today)
+  yesterday.setDate(today.getDate() - 1)
+  if (d.toDateString() === today.toDateString()) return 'Hoje'
+  if (d.toDateString() === yesterday.toDateString()) return 'Ontem'
+  return d.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+const time = (g) =>
+  new Date(g.began_at ?? g.created_at).toLocaleTimeString('pt-PT', {
+    hour: '2-digit',
+    minute: '2-digit',
   })
+
+function ratingClass(g) {
+  const change = ratingChangeFor(g, me.value?.id)
+  if (!change) return 'text-muted-foreground'
+  return change.startsWith('-') ? 'text-brick' : 'text-moss'
+}
 
 watch(mode, () => load(1))
 onMounted(() => load(1))
 </script>
 
 <template>
-  <div class="mb-6 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <h2 class="text-2xl font-semibold">Histórico</h2>
-      <p class="text-sm text-muted-foreground">
-        Os teus jogos com outros jogadores. Os jogos contra o bot e entre convidados não ficam
-        guardados.
-      </p>
-    </div>
-    <select v-model="mode" :class="selectClass" aria-label="Modo">
-      <option value="">Todos os modos</option>
-      <option v-for="(label, value) in GAME_MODES" :key="value" :value="value">{{ label }}</option>
-    </select>
-  </div>
+  <PageHeader title="Histórico" subtitle="Os teus jogos">
+    Os jogos que fizeste com outros jogadores, com o resultado e o que ganhaste ou perdeste no
+    rating. Os jogos contra o bot e entre convidados não ficam guardados.
+  </PageHeader>
+
+  <ChoiceGroup v-model="mode" :options="MODE_FILTERS" label="Modo" class="mb-4 w-full max-w-md" />
 
   <p
     v-if="error"
@@ -80,56 +87,75 @@ onMounted(() => load(1))
     {{ error }}
   </p>
 
-  <Card class="py-0">
-    <CardContent class="px-0">
-      <p v-if="loading" class="p-6 text-sm text-muted-foreground">A carregar…</p>
-      <p v-else-if="!games.length" class="p-6 text-sm text-muted-foreground">
-        Ainda não tens jogos guardados.
-        <RouterLink to="/lobby" class="underline">Vai jogar!</RouterLink>
-      </p>
-      <Table v-else>
-        <TableHeader>
-          <TableRow>
-            <TableHead class="pl-6">Data</TableHead>
-            <TableHead>Adversário</TableHead>
-            <TableHead>Modo</TableHead>
-            <TableHead>Resultado</TableHead>
-            <TableHead class="text-right">Lances</TableHead>
-            <TableHead class="text-right">Rating</TableHead>
-            <TableHead class="pr-6" />
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          <TableRow v-for="g in games" :key="g.id">
-            <TableCell class="pl-6 text-muted-foreground">{{ date(g) }}</TableCell>
-            <TableCell>
-              {{ playerName(opponent(g)) }}
-              <span class="text-xs text-muted-foreground">(jogaste de {{ myColor(g) }})</span>
-            </TableCell>
-            <TableCell>
-              {{ GAME_MODES[g.mode] ?? g.mode }}
-              <span class="text-xs text-muted-foreground"
-                >· {{ GAME_TYPES[g.type] ?? g.type }}</span
-              >
-            </TableCell>
-            <TableCell>
-              <Badge :variant="resultFor(g, me?.id).variant">{{
-                resultFor(g, me?.id).label
-              }}</Badge>
-            </TableCell>
-            <TableCell class="text-right">{{ g.total_moves ?? '' }}</TableCell>
-            <TableCell class="text-right font-medium">{{ ratingChangeFor(g, me?.id) }}</TableCell>
-            <TableCell class="pr-6 text-right">
-              <Button v-if="g.status !== 'Playing'" size="xs" variant="outline" as-child>
-                <RouterLink :to="{ name: 'replay', params: { id: g.id } }">
-                  <PlayIcon /> Rever
-                </RouterLink>
-              </Button>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
-    </CardContent>
+  <Card class="gap-0 py-0">
+    <p v-if="loading" class="p-6 text-sm text-muted-foreground">A carregar…</p>
+    <p v-else-if="!games.length" class="p-6 text-sm text-muted-foreground">
+      Ainda não tens jogos guardados.
+      <RouterLink to="/lobby" class="font-semibold text-primary hover:underline"
+        >Vai jogar!</RouterLink
+      >
+    </p>
+    <template v-else>
+      <div
+        class="hidden grid-cols-[8rem_minmax(0,1fr)_9rem_4rem_6rem] gap-4 border-b px-5 py-2.5 text-xs text-muted-foreground md:grid"
+      >
+        <span>Data</span>
+        <span>Adversário</span>
+        <span>Resultado</span>
+        <span class="text-right">Rating</span>
+        <span />
+      </div>
+      <ul class="divide-y">
+        <li
+          v-for="g in games"
+          :key="g.id"
+          class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[8rem_minmax(0,1fr)_9rem_4rem_6rem]"
+        >
+          <div class="text-sm">
+            <p class="font-semibold">{{ day(g) }}</p>
+            <p class="text-muted-foreground">
+              {{ time(g) }}<template v-if="g.total_moves"> · {{ g.total_moves }} lances</template>
+            </p>
+          </div>
+          <div class="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-start-auto">
+            <p class="truncate">
+              <b>{{ playerName(opponent(g)) }}</b>
+            </p>
+            <p class="text-sm text-muted-foreground">
+              {{ GAME_MODES[g.mode] ?? g.mode }} ·
+              {{ (GAME_TYPES[g.type] ?? g.type).toLowerCase() }} · jogaste de {{ myColor(g) }}
+            </p>
+          </div>
+          <div class="justify-self-end md:justify-self-start">
+            <ResultStamp :kind="resultFor(g, me?.id).kind">
+              {{ resultFor(g, me?.id).label }}
+            </ResultStamp>
+          </div>
+          <p class="hidden text-right font-heading font-bold md:block" :class="ratingClass(g)">
+            {{ ratingChangeFor(g, me?.id) || '–' }}
+          </p>
+          <div class="hidden md:block">
+            <Button
+              v-if="g.status !== 'Playing'"
+              size="sm"
+              variant="outline"
+              class="w-full"
+              as-child
+            >
+              <RouterLink :to="{ name: 'replay', params: { id: g.id } }">Rever</RouterLink>
+            </Button>
+          </div>
+          <div class="col-span-2 flex items-center justify-between md:hidden">
+            <span class="font-heading font-bold" :class="ratingClass(g)">
+              {{ ratingChangeFor(g, me?.id) }}
+            </span>
+            <Button v-if="g.status !== 'Playing'" size="sm" variant="outline" as-child>
+              <RouterLink :to="{ name: 'replay', params: { id: g.id } }">Rever</RouterLink>
+            </Button>
+          </div>
+        </li>
+      </ul>
+    </template>
   </Card>
 
   <div v-if="lastPage > 1" class="mt-4 flex items-center justify-center gap-3 text-sm">

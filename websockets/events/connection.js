@@ -10,7 +10,11 @@ export const userRoom = (userId) => `user:${userId}`;
 async function fetchUser(token) {
   const { ok, data: user } = await apiRequest("/users/me", { token });
   if (!ok || !user || user.blocked) return null;
-  return { id: user.id, name: user.nickname || user.name };
+  return {
+    id: user.id,
+    name: user.nickname || user.name,
+    photo_avatar_filename: user.photo_avatar_filename ?? null,
+  };
 }
 
 // Runs on every (re)connection, before any event is handled

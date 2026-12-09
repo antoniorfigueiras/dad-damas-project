@@ -30,7 +30,11 @@ defineProps({
         </small>
       </div>
     </div>
-    <p v-if="$slots.default" class="max-w-xl flex-1 text-ink-soft" :class="small ? 'text-sm' : ''">
+    <p
+      v-if="$slots.default"
+      class="max-w-xl min-w-64 flex-1 text-ink-soft"
+      :class="small ? 'text-sm' : ''"
+    >
       <slot />
     </p>
     <div v-if="$slots.actions" class="ml-auto">

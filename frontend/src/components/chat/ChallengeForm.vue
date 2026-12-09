@@ -1,11 +1,25 @@
 <script setup>
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { SwordsIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { Label } from '@/components/ui/label'
+import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
 import { useGameStore } from '@/stores/game'
-import { TIME_CONTROLS, OPENINGS } from '@/lib/gameClient'
+import { TIME_CONTROLS, timeLabel } from '@/lib/gameClient'
+
+const MODES = [
+  { value: 'casual', label: 'Casual' },
+  { value: 'ranked', label: 'Competitivo' },
+]
+const COLORS = [
+  { value: 'w', label: 'Brancas' },
+  { value: 'random', label: 'Ao acaso' },
+  { value: 'b', label: 'Pretas' },
+]
+const OPENING_OPTIONS = [
+  { value: 'free', label: 'Livre' },
+  { value: '2-move', label: '2 lances' },
+  { value: '3-move', label: '3 lances' },
+]
 
 const props = defineProps({
   user: { type: Object, required: true },
@@ -23,8 +37,13 @@ const opening = ref('free')
 const busy = ref(false)
 const error = ref('')
 
-const selectClass =
-  'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
+const timeOptions = computed(() =>
+  TIME_CONTROLS.map((tc, i) => ({
+    value: i,
+    label: tc.value ? timeLabel(tc.value).replace(/ /g, '') : 'Sem relógio',
+    disabled: mode.value === 'ranked' && !tc.value,
+  })),
+)
 
 // Jogos competitivos têm sempre relógio
 watch(mode, (m) => {
@@ -47,42 +66,28 @@ async function send() {
 </script>
 
 <template>
-  <form class="space-y-3 rounded-md border p-4" @submit.prevent="send">
-    <p class="text-sm font-medium">Desafiar {{ user.name }} para um jogo</p>
+  <!-- Desafio: um cartão tracejado, como um convite -->
+  <form
+    class="space-y-3 rounded-md border border-dashed border-primary/60 bg-card p-4"
+    @submit.prevent="send"
+  >
+    <p class="font-semibold">Desafiar {{ user.name }} para um jogo</p>
     <div class="grid gap-3 sm:grid-cols-2">
-      <div class="space-y-1">
-        <Label for="ch-mode">Modo</Label>
-        <select id="ch-mode" v-model="mode" :class="selectClass">
-          <option value="casual">Casual</option>
-          <option value="ranked">Competitivo</option>
-        </select>
+      <div class="space-y-1.5">
+        <p class="text-[13px] font-semibold text-ink-soft">Modo</p>
+        <ChoiceGroup v-model="mode" :options="MODES" label="Modo" />
       </div>
-      <div class="space-y-1">
-        <Label for="ch-time">Tempo</Label>
-        <select id="ch-time" v-model="timeIndex" :class="selectClass">
-          <option
-            v-for="(tc, i) in TIME_CONTROLS"
-            :key="tc.label"
-            :value="i"
-            :disabled="mode === 'ranked' && !tc.value"
-          >
-            {{ tc.label }}
-          </option>
-        </select>
+      <div class="space-y-1.5">
+        <p class="text-[13px] font-semibold text-ink-soft">Jogar com</p>
+        <ChoiceGroup v-model="color" :options="COLORS" label="Jogar com" />
       </div>
-      <div class="space-y-1">
-        <Label for="ch-color">Jogar com</Label>
-        <select id="ch-color" v-model="color" :class="selectClass">
-          <option value="random">Aleatório</option>
-          <option value="w">Brancas</option>
-          <option value="b">Pretas</option>
-        </select>
+      <div class="space-y-1.5">
+        <p class="text-[13px] font-semibold text-ink-soft">Ritmo</p>
+        <ChoiceGroup v-model="timeIndex" :options="timeOptions" label="Ritmo" />
       </div>
-      <div v-if="mode === 'casual'" class="space-y-1">
-        <Label for="ch-opening">Abertura</Label>
-        <select id="ch-opening" v-model="opening" :class="selectClass">
-          <option v-for="o in OPENINGS" :key="o.value" :value="o.value">{{ o.label }}</option>
-        </select>
+      <div v-if="mode === 'casual'" class="space-y-1.5">
+        <p class="text-[13px] font-semibold text-ink-soft">Abertura</p>
+        <ChoiceGroup v-model="opening" :options="OPENING_OPTIONS" label="Abertura" />
       </div>
     </div>
     <p v-if="mode === 'ranked'" class="text-xs text-muted-foreground">
@@ -90,7 +95,7 @@ async function send() {
     </p>
     <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
     <div class="flex gap-2">
-      <Button type="submit" size="sm" :disabled="busy"><SwordsIcon /> Enviar desafio</Button>
+      <Button type="submit" size="sm" :disabled="busy">Enviar desafio</Button>
       <Button type="button" size="sm" variant="ghost" @click="emit('close')">Cancelar</Button>
     </div>
   </form>

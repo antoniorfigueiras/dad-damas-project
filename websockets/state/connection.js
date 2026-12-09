@@ -2,7 +2,11 @@
 const users = new Map();
 
 export const addUser = (socketId, user) => {
-  users.set(socketId, { id: user.id, name: user.name });
+  users.set(socketId, {
+    id: user.id,
+    name: user.name,
+    photo_avatar_filename: user.photo_avatar_filename,
+  });
 };
 
 export const removeUser = (socketId) => {

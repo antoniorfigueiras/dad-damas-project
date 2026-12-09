@@ -20,13 +20,11 @@ export const playerName = (p) => (p ? (p.nickname ?? p.name) : 'Conta apagada')
 
 // Resultado do jogo do ponto de vista de um jogador
 export function resultFor(game, userId) {
-  if (game.status === 'Playing')
-    return { label: 'A decorrer', variant: 'secondary', kind: 'neutral' }
-  if (game.status === 'Interrupted')
-    return { label: 'Interrompido', variant: 'outline', kind: 'neutral' }
-  if (game.is_draw) return { label: 'Empate', variant: 'secondary', kind: 'draw' }
-  if (game.winner_user_id === userId) return { label: 'Vitória', variant: 'default', kind: 'win' }
-  return { label: 'Derrota', variant: 'destructive', kind: 'loss' }
+  if (game.status === 'Playing') return { label: 'A decorrer', kind: 'neutral' }
+  if (game.status === 'Interrupted') return { label: 'Interrompido', kind: 'neutral' }
+  if (game.is_draw) return { label: 'Empate', kind: 'draw' }
+  if (game.winner_user_id === userId) return { label: 'Vitória', kind: 'win' }
+  return { label: 'Derrota', kind: 'loss' }
 }
 
 // Variação de rating do jogador (só competitivos e torneios)

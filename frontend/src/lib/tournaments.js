@@ -1,8 +1,9 @@
+// kind: a cor do carimbo do estado (verde, vermelho, azul ou cinzento, ver ResultStamp)
 export const TOURNAMENT_STATUS = {
-  Open: { label: 'Inscrições abertas', variant: 'default' },
-  Running: { label: 'A decorrer', variant: 'secondary' },
-  Finished: { label: 'Terminado', variant: 'outline' },
-  Cancelled: { label: 'Cancelado', variant: 'destructive' },
+  Open: { label: 'Inscrições abertas', kind: 'win' },
+  Running: { label: 'A decorrer', kind: 'loss' },
+  Finished: { label: 'Terminado', kind: 'draw' },
+  Cancelled: { label: 'Cancelado', kind: 'neutral' },
 }
 
 export const TOURNAMENT_SIZES = [4, 8, 16]
