@@ -9,11 +9,10 @@ import {
   VolumeXIcon,
 } from '@lucide/vue'
 import { AMBIENCES, ambience, setAmbience } from '@/lib/ambience'
-import { AMBIENCE_CREDITS } from '@/lib/ambienceScenes'
 import { currentTrack, music, nextTrack, pauseMusic, playMusic } from '@/lib/radio'
 import { playSound, soundOn, soundVolume, toggleSound } from '@/lib/sounds'
 
-// Telefonia: música, sons de ambiente e sons do jogo, num painel aberto a partir da barra de cima
+// Telefonia: música, sons de ambiente e volumes, num painel aberto a partir da barra de cima
 const open = ref(false)
 const panel = ref(null)
 
@@ -108,7 +107,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
           </button>
           <div class="min-w-0 flex-1">
             <p class="truncate font-semibold">{{ currentTrack().title }}</p>
-            <p class="text-xs text-muted-foreground">Alexandre Bateiras</p>
+            <p class="text-xs text-muted-foreground">Instrumental</p>
           </div>
           <button
             type="button"
@@ -176,34 +175,6 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
           />
         </div>
       </div>
-
-      <details class="mt-3 border-t pt-2 text-xs text-muted-foreground">
-        <summary class="cursor-pointer">Créditos</summary>
-        <p class="mt-2">
-          Música: Alexandre Bateiras, "Canções da Lua Nova",
-          <a
-            class="underline"
-            href="https://freemusicarchive.org/music/Alexandre_Bateiras/Canes_da_Lua_Nova/"
-            target="_blank"
-            rel="noopener"
-            >Free Music Archive</a
-          >,
-          <a
-            class="underline"
-            href="https://creativecommons.org/licenses/by-nc-nd/3.0/"
-            target="_blank"
-            rel="noopener"
-            >CC BY-NC-ND 3.0</a
-          >. Convertida para AAC a 64 kbps, sem outras alterações.
-        </p>
-        <p class="mt-2">Sons de ambiente (Freesound e YouTube):</p>
-        <ul class="mt-1 space-y-0.5">
-          <li v-for="c in AMBIENCE_CREDITS" :key="c.url">
-            <a class="underline" :href="c.url" target="_blank" rel="noopener">{{ c.title }}</a>
-            de {{ c.author }}, {{ c.licence }}
-          </li>
-        </ul>
-      </details>
     </div>
   </div>
 </template>

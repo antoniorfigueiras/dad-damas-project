@@ -2,18 +2,11 @@
 // por isso a música não pára ao mudar de página. Só começa depois de um clique (regra dos browsers).
 import { reactive, watch } from 'vue'
 
-// Alexandre Bateiras, "Canções da Lua Nova" (CC BY-NC-ND 3.0), convertidas para AAC 64 kbps
-export const TRACKS = [
-  { file: 'bateiras-01.m4a', title: 'Porto Largo' },
-  { file: 'bateiras-02.m4a', title: 'Canção de Alvito' },
-  { file: 'bateiras-04.m4a', title: 'Dança das Estevas' },
-  { file: 'bateiras-05.m4a', title: 'Bolorina' },
-  { file: 'bateiras-07.m4a', title: 'Canção da Ribeira' },
-  { file: 'bateiras-08.m4a', title: 'Variações sobre um tema melancólico' },
-  { file: 'bateiras-09.m4a', title: 'Tributo' },
-  { file: 'bateiras-10.m4a', title: 'O Regresso' },
-  { file: 'bateiras-11.m4a', title: 'Valsa em Fá# menor' },
-]
+// Faixas de guitarra portuguesa instrumental, em AAC a 64 kbps
+export const TRACKS = Array.from({ length: 9 }, (_, i) => ({
+  file: `faixa-0${i + 1}.m4a`,
+  title: `Faixa ${i + 1}`,
+}))
 
 const PREFS_KEY = 'damas-telefonia-musica'
 const saved = JSON.parse(localStorage.getItem(PREFS_KEY) ?? '{}')
