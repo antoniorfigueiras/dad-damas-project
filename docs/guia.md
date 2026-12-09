@@ -1,6 +1,6 @@
 # Guia do projeto
 
-Como pôr a plataforma a correr no nosso PC, como testar e como fazer deploy no cluster da ESTG.
+Como pôr a plataforma a correr no nosso PC, como correr os testes e como fazer deploy no cluster da ESTG. O que é a plataforma e como funciona está no [`projeto.md`](projeto.md).
 
 ## Como está organizado
 
@@ -83,42 +83,15 @@ Para jogar contra nós próprios no mesmo PC: uma janela normal e outra anónima
 
 ## 2. Testar
 
-### Testes automáticos
 ```bash
-cd api && php artisan test          # API: login, carteira, jogos, torneios, estatísticas
-cd websockets && npm test           # regras do jogo: lances, capturas, empates
-cd frontend && npm run build && npx eslint src
+cd api && php artisan test                                              # API
+cd websockets && npm test                                               # motor do jogo e aberturas
+cd frontend && npm run build                                            # o site compila
+cd frontend && npx eslint src --ignore-pattern "src/components/ui/**"   # regras de código do site
 ```
-Os testes da API usam uma base de dados em memória, não mexem na nossa. O gateway de pagamentos é simulado.
+Os testes da API usam uma base de dados em memória e um gateway de pagamentos simulado, por isso não mexem na nossa base de dados.
 
-### Testes à mão
-| O que testar | Como | O que deve acontecer |
-|---|---|---|
-| Registo | Entrar, "Regista-te", preencher o formulário | Fica logo com sessão iniciada |
-| Login | Entrar com `test@example.com` e carregar em F5 | Continua com sessão iniciada |
-| Foto de perfil | Carregar no nome, "Escolher foto", "Guardar foto" | A foto aparece no perfil e na barra de cima |
-| Histórico | Acabar um jogo entre duas contas (não contra o bot), abrir Histórico e carregar em "Rever" | O jogo aparece na lista e o replay acaba na mesma posição do jogo |
-| Chat | Duas janelas, duas contas, página Chat | As mensagens aparecem na outra janela |
-| Jogo casual | A: Jogar, Casual, Criar. B: Entrar no jogo | O jogo começa e só aceita lances válidos |
-| Captura obrigatória | Com uma captura possível, tentar um lance normal | O lance é recusado |
-| Assistir | Terceira janela (pode ser convidado): Ao vivo, Assistir | Vê os lances em tempo real |
-| Chat do jogo | Num jogo entre duas contas, escrever no chat do jogo (também como espectador convidado) | A mensagem aparece logo nas outras janelas, com Brancas, Pretas ou espectador |
-| Bot | Jogar, Treinar contra Bot, nível 1 a 4 | O bot joga sozinho |
-| Lances animados | Contra o bot, fazer uma captura dupla | A peça salta casa a casa, com som, e as capturadas desaparecem |
-| Arrastar peças | Arrastar uma peça para uma casa azul (e também clicar na peça e depois no destino) | O lance é jogado; largada fora de uma casa válida, a peça volta |
-| Som | Botão do altifalante na página do jogo | Os sons param; depois de recarregar a página continuam desligados |
-| Fim do jogo | Desistir de um jogo | Aparece por cima do tabuleiro o cartão com o resultado e os botões Revanche e Voltar ao lobby |
-| Telemóvel | Ferramentas de programador, modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai para fora do ecrã |
-| Revanche | No fim de um jogo entre duas contas, A carrega em "Revanche" | B recebe um aviso com Aceitar/Recusar; ao aceitar, o jogo novo começa com as cores trocadas |
-| Desafio | A: Chat, escolher B, "Desafiar", "Enviar desafio" | B recebe o aviso; Recusar leva A de volta ao lobby com "B recusou o convite." |
-| Abertura sorteada | Criar um jogo casual ou contra o bot com Abertura "Sorteada a 3 lances" | O jogo começa já com os lances da abertura e aparece "Abertura n.º …" em cima |
-| Sair a meio do jogo | Durante um jogo, carregar em "Torneios" | Aparece uma pergunta a confirmar a saída |
-| Abandono | Fechar a janela de um jogador a meio do jogo | Passado 60 s o outro ganha |
-| Comprar Peões | Carteira, comprar 5 € por MB WAY `915785345` | Recebe 45 Peões e a compra aparece no histórico |
-| Compra recusada | Comprar por MB WAY `901645932` | Aparece um erro e o saldo fica igual |
-| Torneio | `admin@example.com` cria um torneio de 4. Dois jogadores inscrevem-se, o admin carrega em "Começar agora" e os dois carregam em "Jogar" | O jogo começa e o vencedor fica campeão com o prémio |
-
-Cada alteração tem os seus passos de teste em [`alteracoes.md`](alteracoes.md).
+O que cada teste confirma, e os testes à mão de cada parte da plataforma, estão no [`validacao.md`](validacao.md).
 
 ---
 

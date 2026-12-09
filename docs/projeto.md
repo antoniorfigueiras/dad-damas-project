@@ -1,0 +1,271 @@
+# Dama Lusa
+
+Plataforma online de Damas Portuguesas, com as regras da Federação Portuguesa de Damas (FPD). Projeto de Desenvolvimento de Aplicações Distribuídas (Engenharia Informática, ESTG/IPLeiria, 2026/27), grupo 37.
+
+Dá para jogar contra outra pessoa, contra o bot ou em torneios, e para assistir a jogos ao vivo. Os jogos competitivos e os torneios pagam-se em Peões, a moeda da plataforma, e contam para o rating.
+
+Outros documentos desta pasta:
+- [`ficheiros.md`](ficheiros.md): ferramentas usadas e o que faz cada ficheiro;
+- [`validacao.md`](validacao.md): testes feitos e como os repetir;
+- [`guia.md`](guia.md): correr no PC e fazer deploy no cluster.
+
+---
+
+## 1. Aspeto
+
+| | |
+|---|---|
+| Nome | Dama Lusa: "dama" é a peça coroada, "lusa" porque são as damas portuguesas (tabuleiro 8×8, regras da FPD) |
+| Inspiração | azulejo azul e branco, e tabuleiro de madeira |
+| Logótipo | duas peças sobrepostas, a da frente com uma coroa azul (`components/layout/AppLogo.vue`, em SVG) |
+| Letras | Fraunces nos títulos, Instrument Sans no resto, monoespaçada nos relógios e na lista de lances |
+| Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, damas com coroa |
+| Moeda | Peões, com uma moeda dourada ao lado do valor |
+
+Cores, definidas em `frontend/src/index.css`:
+
+| Cor | Valor | Onde aparece |
+|---|---|---|
+| Creme | `#f2ebdd` | fundo |
+| Tinta | `#1b2233` | texto e contornos |
+| Azul de azulejo | `#1f4f8f` | botões, links, faixa de azulejos por baixo da barra de cima |
+| Madeira clara / escura | `#ecd3a6` / `#7b4a28` | casas do tabuleiro |
+| Dourado | `#d9a441` | Peões, último lance |
+| Vermelho | `#c4472d` | erros, Desistir, relógio nos últimos 10 s |
+
+---
+
+## 2. Tipos de utilizador
+
+| | Convidado | Jogador | Administrador |
+|---|---|---|---|
+| Como entra | escreve um nome no lobby | regista-se e faz login | conta do seeder (`admin@example.com`) |
+| Casual e contra o bot | sim | sim | sim |
+| Competitivo e torneios | não | sim, paga em Peões | não (não tem Peões nem se inscreve) |
+| Assistir a jogos públicos | sim | sim | sim |
+| Chat do jogo | sim | sim | sim |
+| Chat entre jogadores e desafios | não | sim | sim |
+| Histórico, replay, carteira | não, os jogos de convidados não ficam guardados | sim | não aparecem na barra de cima |
+| Perfil com foto | não | sim | sim, sem poder apagar a conta |
+| Gerir torneios (criar, começar, cancelar, vitória por falta de comparência) | não | não | sim |
+
+O nome do convidado fica guardado no browser (`damas-guest`).
+
+---
+
+## 3. Regras do jogo
+
+O motor está em `websockets/game/engine.js`.
+
+| Regra | Artigo FPD | Como funciona |
+|---|---|---|
+| Tabuleiro | 2 | 8×8, só as 32 casas escuras. Casa 1 no canto inferior direito das Brancas. A diagonal da 1 à 32 é o "rio" |
+| Posição inicial | 6.3 | Brancas nas casas 1 a 12, Pretas de 21 a 32. Começam as Brancas |
+| Peão | 3.1, 3.4 | anda uma casa para a frente na diagonal e só captura para a frente. Na última fila passa a dama e o lance acaba |
+| Dama | 3.5, 3.6 | anda e captura à distância, pode parar em qualquer casa livre depois da peça capturada, não salta duas peças seguidas |
+| Captura obrigatória | 3.3 | havendo captura, tem de se capturar |
+| Quantidade e qualidade | 3.7 | escolhe-se a captura com mais peças; em empate, a que leva mais damas |
+| Peças capturadas | 3.8 | só saem no fim do lance e não podem ser saltadas duas vezes |
+| Proposta de empate | 9.6 | só com 8 peças ou menos e pelo menos uma dama de cada lado. Jogar um lance cancela a proposta |
+
+Notação: `11-15` num lance simples, `10x19x28` numa captura (todas as casas onde a peça pousa).
+
+Ganha quem capturar todas as peças do adversário ou o deixar sem lances. Também se ganha por desistência, tempo esgotado ou abandono do adversário.
+
+Empates (Art. 3.9):
+- a mesma posição três vezes, com o mesmo jogador a jogar;
+- 20 lances de cada lado sem capturas nem movimentos de peões, quando cada lado tem 4 peças ou menos e pelo menos uma dama;
+- a Forçada: três damas contra uma não ganham em 12 lances, contados desde que uma delas ocupa o rio;
+- uma dama contra uma dama;
+- acordo entre os dois.
+
+Aberturas sorteadas (Apêndice A): nos jogos casuais e contra o bot pode escolher-se uma abertura a 2 lances (43 na lista da FPD) ou a 3 lances (301). O servidor sorteia o número e joga esses lances antes de o jogo começar. Competitivos e torneios começam sempre com abertura livre.
+
+---
+
+## 4. Modos de jogo
+
+| Modo | Quem joga | Peões | Rating | Fica guardado |
+|---|---|---|---|---|
+| Casual | duas pessoas, com conta ou convidados | não | não | só se os dois tiverem conta |
+| Competitivo | duas pessoas com conta | inscrição de 10, o vencedor recebe 18 | sim | sim |
+| Contra o bot | uma pessoa | não | não | não |
+| Torneio | os dois jogadores de um encontro do quadro | pagos na inscrição do torneio | sim | sim |
+
+### Relógio
+Tempo base mais uns segundos por cada lance jogado. O lobby tem 3+2, 5+3, 10+5 (minutos + segundos) e "Sem relógio". Os competitivos têm sempre relógio. Os jogos contra o bot não têm. A API classifica cada jogo como Blitz, Rápido ou Clássico a partir do ritmo.
+
+### Abandono
+Quem fecha a página a meio do jogo tem 60 segundos para voltar, senão perde. O adversário vê a contagem.
+
+### Público ou privado
+Competitivos e torneios são sempre públicos. No casual escolhe-se. Um jogo privado só se abre com a ligação.
+
+### Bot
+Quatro níveis. O 1 joga ao acaso; o 2, o 3 e o 4 veem 2, 4 e 6 meias-jogadas à frente (minimax com cortes alfa-beta). Na avaliação, uma dama vale 3 peões, e os peões avançados e as casas do centro valem um pouco mais. Aceita empate se não tiver mais peças do que o jogador.
+
+---
+
+## 5. Peões, rating e prémios
+
+Valores em `api/config/wallet.php` e `api/config/games.php`.
+
+### Carteira
+- 1 € = 10 Peões. Compra-se e levanta-se de 1 a 99 €, em euros inteiros.
+- Taxa de 10% nas duas operações: comprar 10 € dá 90 Peões, levantar 10 € custa 110 Peões.
+- Pagamento pelo gateway da cadeira: MB WAY, PayPal, IBAN, Multibanco ou Visa.
+- Fica registado cada movimento (compra, levantamento, inscrição, prémio, reembolso). O saldo não pode ficar negativo.
+
+### Competitivos
+- Cada jogador paga 10 Peões quando o jogo começa. Se um não tiver saldo, o jogo não começa e ninguém paga.
+- O vencedor recebe 18 (20 do pote menos 10% para a plataforma). No empate, os dois recebem a inscrição de volta.
+- Se o servidor WS for abaixo a meio, ao voltar marca o jogo como interrompido e devolve as inscrições.
+
+### Rating
+Elo, a começar em 1200, com K = 32. Com ratings iguais, quem ganha sobe 16 e quem perde desce 16. Nunca desce abaixo de 100. Só os competitivos e os torneios contam.
+
+### Torneios
+- Eliminação direta, 4, 8 ou 16 jogadores. Só o administrador cria.
+- A inscrição paga-se ao inscrever e é devolvida a quem sai antes do início ou se o torneio for cancelado.
+- O quadro é sorteado no início: quando fica completo, ou antes, se o administrador o começar (com 2 inscritos no mínimo). Se faltarem jogadores, alguns passam a primeira ronda sem jogar.
+- Empate: repete-se com as cores trocadas. Segundo empate: passa quem jogou com as Pretas.
+- Prémios: 10% das inscrições ficam para a plataforma. Do resto, 30% para o finalista, 10% para cada semifinalista derrotado e o que sobra para o campeão. Exemplo com 8 jogadores a 10 Peões: 80 no total, 72 para prémios, campeão 37, finalista 21, semifinalistas 7 cada.
+
+---
+
+## 6. Como as partes trabalham juntas
+
+| Parte | Pasta | Tecnologia | Responsável por |
+|---|---|---|---|
+| API | `api/` | Laravel, SQLite | contas, jogos gravados, carteira, torneios |
+| Servidor WS | `websockets/` | Node.js, Socket.IO | jogos em tempo real, bot, chats |
+| Site | `frontend/` | Vue 3 | o que se vê no browser |
+
+```
+                 login, carteira, histórico, torneios
+     Browser  ───────────────────────────────────────►  API (Laravel)
+    (Vue 3)                                               ▲      │
+        │      lances, lobby, chat (tempo real)           │      │ pagamentos
+        └──────────────────────────────► Servidor WS ─────┘      ▼
+                                        (Socket.IO)        Gateway da cadeira
+                                     início e fim de cada jogo
+```
+
+1. O site faz login na API e recebe um token.
+2. O site liga-se ao servidor WS com esse token, e o servidor WS pergunta à API de quem é.
+3. Os lances vão para o servidor WS, que os valida com o motor e manda a posição nova aos dois jogadores e aos espectadores.
+4. Quando um jogo entre duas contas começa e acaba, o servidor WS avisa a API. A API cobra as inscrições, paga os prémios, atualiza o rating e grava os lances.
+
+Decisões que tomámos:
+- Os jogadores não conseguem criar nem alterar jogos pela API. Só o servidor WS grava jogos, com uma senha só dele (`WS_API_TOKEN`, igual na API e no servidor WS).
+- Se o fim de um jogo chegar duas vezes à API, a segunda é ignorada, para o prémio não ser pago duas vezes.
+- No cluster, a base de dados e as fotos ficam num volume próprio, que não se perde quando o pod reinicia.
+- O token fica guardado no browser, por isso um F5 não termina a sessão. Se a API não responder quando o site abre, o site tenta outra vez de 10 em 10 segundos.
+- Jogos a decorrer, lobby, chat privado e chat dos jogos existem só na memória do servidor WS. Um jogo terminado fica lá 5 minutos (para mostrar o resultado e permitir a revanche) e depois só existe na API.
+
+---
+
+## 7. Páginas
+
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios, Chat (com o número de mensagens por ler) e, para jogadores, Histórico e Carteira. À direita, o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar.
+
+Os convites para jogar (revanche ou desafio) aparecem no canto inferior direito, em qualquer página, com Aceitar e Recusar.
+
+### Jogar (`/lobby`, ou `/`)
+- Sem sessão nem nome: pede um nome de convidado, ou para iniciar sessão.
+- Formulário para criar jogo:
+  - modo: Casual, Competitivo ou Treinar contra Bot;
+  - cor: Aleatório, Brancas ou Pretas;
+  - abertura: Livre, Sorteada a 2 lances ou a 3 lances (não aparece no competitivo);
+  - tempo, ou nível do bot;
+  - "Público", só no casual.
+- No competitivo mostra a inscrição, o prémio, o rating e o saldo. Sem Peões suficientes, o botão fica desativado e aparece um link para comprar.
+- Jogos abertos: tempo, cor livre, abertura e inscrição de cada um, com o botão Entrar.
+- Jogos ao vivo: jogos públicos a decorrer e quantas pessoas estão a ver, com o botão Assistir.
+
+### Jogo (`/game/<id>`)
+- Tabuleiro:
+  - joga-se clicando na peça e depois no destino, ou arrastando a peça;
+  - ficam marcadas as peças que podem jogar e as casas de destino;
+  - numa captura em cadeia pode clicar-se logo na casa final;
+  - vira-se para quem joga com as Pretas.
+- Animações e som:
+  - o lance do adversário anda salto a salto e as peças capturadas desaparecem;
+  - há sons para mover, capturar, promover e para o fim do jogo, e um botão para os desligar.
+- Por cima e por baixo do tabuleiro: nome, rating e relógio de cada jogador.
+- Estado: "A tua vez", "A tua vez · captura obrigatória" ou "Vez de X"; botões Propor empate e Desistir.
+- À espera de adversário: Copiar ligação e Cancelar jogo. Num convite: "À espera que X aceite o convite."
+- Chat do jogo para jogadores e espectadores, com mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot.
+- Lista de lances, com o último destacado.
+- No fim aparece por cima do tabuleiro um cartão com:
+  - o resultado ("Ganhaste!", "Perdeste" ou "Empate") e o motivo;
+  - a variação de rating e os Peões ganhos ou perdidos;
+  - os botões Revanche, Voltar ao lobby e Ver o tabuleiro.
+
+  Quando o jogo fica gravado aparece também Rever jogo.
+- O título do separador passa a "A tua vez" quando estamos noutra aba. Sair a meio do jogo pede confirmação.
+
+### Chat (`/chat`)
+Precisa de sessão.
+- Lista de jogadores online, com as mensagens por ler de cada um.
+- Conversa com o jogador escolhido. As mensagens não ficam guardadas.
+- Botão Desafiar, que abre um formulário com modo, tempo, cor e abertura.
+
+### Torneios (`/tournaments`)
+- Lista de torneios, cada um com:
+  - inscrição e ritmo;
+  - prémio do campeão;
+  - número de inscritos;
+  - estado: Inscrições abertas, A decorrer, Terminado ou Cancelado.
+- O administrador tem também o formulário Novo torneio: nome, descrição, inscrição, jogadores, minutos e segundos por lance.
+
+### Torneio (`/tournaments/<id>`)
+Atualiza-se a cada 5 segundos.
+- Informação: jogadores, ritmo, inscrição e prémios, com os botões Inscrever-me ou Sair do torneio, e Jogar quando há um encontro do jogador. O administrador tem Começar agora e Cancelar torneio.
+- Jogadores: situação de cada um (Inscrito, Em prova, Eliminado, Campeão, …) e prémio.
+- Quadro: encontros por ronda, vencedor a negrito, marca "Repetição", botão Assistir nos jogos a decorrer. O administrador tem um botão WO para dar a vitória por falta de comparência.
+
+### Histórico (`/history`)
+Jogos do jogador, 15 por página, com filtro por modo. Cada linha tem:
+- data;
+- adversário e cor;
+- modo e ritmo;
+- resultado;
+- número de lances;
+- variação de rating;
+- o botão Rever.
+
+### Replay (`/history/<id>`)
+- Tabuleiro com início, anterior, reproduzir, seguinte, fim e virar. As setas do teclado também funcionam, e dá para carregar num lance da lista.
+- Ao lado: resultado e motivo, modo, abertura, data e duração.
+
+### Carteira (`/wallet`)
+- Saldo.
+- Comprar ou Levantar:
+  - escolhe-se o método, a referência (validada enquanto se escreve) e o valor;
+  - antes de confirmar mostra quantos Peões se recebem ou quanto custa.
+- Transações, com filtro por tipo e o estado de cada uma (Pendente, Concluída, Falhada).
+
+### Perfil (`/profile`)
+- Foto com pré-visualização (JPG, PNG ou GIF até 2 MB).
+- Resumo: rating, Peões, jogos e vitórias.
+- Dados da conta: nome, nickname e email.
+- Mudar a password, que pede a atual.
+- Apagar conta, que pede a password. Não deixa apagar a meio de um jogo nem com um torneio por acabar.
+
+### Entrar e Criar conta (`/login`, `/register`)
+Os erros aparecem por baixo de cada campo. Depois de entrar volta-se à página onde se estava. Quem cria conta fica logo com sessão.
+
+### Página não encontrada
+Qualquer endereço que não existe mostra "Página não encontrada" e um botão para o lobby.
+
+---
+
+## 8. Extras (além do enunciado)
+
+- Chat dentro do jogo, para jogadores e espectadores.
+- Aberturas sorteadas da lista da FPD.
+- Revanche no fim do jogo, com cores trocadas, e desafios a partir do chat.
+- Lances animados salto a salto, sons gerados no browser (sem ficheiros de áudio) e peças que se arrastam.
+- Cartão de resultado no fim do jogo.
+- Seeder com 30 jogadores, cerca de 140 jogos com lances reais e 5 torneios.
