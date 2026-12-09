@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import { io } from 'socket.io-client'
 
@@ -9,14 +9,32 @@ export const socket = io(import.meta.env.VITE_WS_URL, {
   auth: (cb) => cb(authToken ? { token: authToken } : {}),
 })
 
+// Conversas abertas no canto, para voltarem a abrir depois de recarregar a página
+const WINDOWS_KEY = 'damas-chat-windows'
+const MAX_CHATS = 6
+function savedWindows() {
+  try {
+    return JSON.parse(sessionStorage.getItem(WINDOWS_KEY)) ?? []
+  } catch {
+    return []
+  }
+}
+
 export const useSocketStore = defineStore('socket', () => {
   const isConnected = ref(socket.connected)
   const currentUser = ref(null)
   const users = ref([])
   const messages = ref([])
   const unread = ref({})
-  const selectedUserId = ref(null)
-  const chatOpen = ref(false)
+  // Conversas no canto: [{ userId, minimized }], da mais antiga para a mais recente
+  const windows = ref(savedWindows())
+  const listOpen = ref(false)
+  // Última mensagem recebida de outra pessoa (o ChatDock decide se abre a conversa e toca)
+  const incoming = ref(null)
+
+  watch(windows, (list) => sessionStorage.setItem(WINDOWS_KEY, JSON.stringify(list)), {
+    deep: true,
+  })
 
   const unreadTotal = computed(() => Object.values(unread.value).reduce((a, b) => a + b, 0))
 
@@ -24,15 +42,13 @@ export const useSocketStore = defineStore('socket', () => {
     return users.value.filter((user) => user.id !== currentUser.value?.id)
   })
 
-  const selectedUser = computed(() => {
-    return otherUsers.value.find((user) => user.id === selectedUserId.value)
-  })
+  const userById = (userId) => otherUsers.value.find((user) => user.id === userId)
 
-  const conversation = computed(() => {
-    return messages.value.filter(
-      (message) => message.from.id === selectedUserId.value || message.to === selectedUserId.value,
-    )
-  })
+  const conversationWith = (userId) =>
+    messages.value.filter((message) => message.from.id === userId || message.to === userId)
+
+  // Lida = conversa aberta e não minimizada
+  const isReading = (userId) => windows.value.some((w) => w.userId === userId && !w.minimized)
 
   socket.on('connect', () => {
     isConnected.value = true
@@ -55,17 +71,14 @@ export const useSocketStore = defineStore('socket', () => {
     messages.value.push(message)
 
     const senderId = message.from.id
-    // Conta como por ler se não estiver aberta a conversa com quem enviou
-    const reading = chatOpen.value && senderId === selectedUserId.value
-    if (senderId !== currentUser.value?.id && !reading) {
-      unread.value[senderId] = (unread.value[senderId] ?? 0) + 1
-    }
+    if (senderId === currentUser.value?.id) return
+    if (!isReading(senderId)) unread.value[senderId] = (unread.value[senderId] ?? 0) + 1
+    incoming.value = message
   })
 
   function clearChat() {
     messages.value = []
     unread.value = {}
-    selectedUserId.value = null
   }
 
   function reconnect() {
@@ -80,44 +93,65 @@ export const useSocketStore = defineStore('socket', () => {
 
   function logout() {
     clearChat()
+    windows.value = []
+    listOpen.value = false
     authToken = null
     currentUser.value = null
     users.value = []
     reconnect()
   }
 
-  function selectUser(userId) {
-    selectedUserId.value = userId
+  // Abre a conversa, ou só a junta minimizada; max = quantas cabem abertas no ecrã
+  function openWindow(userId, { minimized = false, max = 1 } = {}) {
+    if (!windows.value.some((w) => w.userId === userId)) {
+      windows.value.push({ userId, minimized: true })
+      if (windows.value.length > MAX_CHATS) windows.value.shift()
+    }
+    if (minimized) return
+    // A que se abre passa para o fim (a mais recente)
+    const chat = windows.value.find((w) => w.userId === userId)
+    chat.minimized = false
+    windows.value = [...windows.value.filter((w) => w !== chat), chat]
     delete unread.value[userId]
+    fitOpen(max)
   }
 
-  function sendMessage(text) {
-    socket.emit('chat-message', { to: selectedUserId.value, text })
+  // Se houver mais abertas do que as que cabem, as mais antigas ficam minimizadas
+  function fitOpen(max) {
+    const open = windows.value.filter((w) => !w.minimized)
+    open.slice(0, Math.max(0, open.length - max)).forEach((w) => (w.minimized = true))
   }
 
-  // Página do chat aberta ou fechada (para saber que mensagens ficam por ler)
-  function openChat() {
-    chatOpen.value = true
-    delete unread.value[selectedUserId.value]
+  function minimizeWindow(userId) {
+    const chat = windows.value.find((w) => w.userId === userId)
+    if (chat) chat.minimized = true
   }
 
-  function closeChat() {
-    chatOpen.value = false
+  function closeWindow(userId) {
+    windows.value = windows.value.filter((w) => w.userId !== userId)
+  }
+
+  function sendMessage(to, text) {
+    socket.emit('chat-message', { to, text })
   }
 
   return {
     isConnected,
     currentUser,
     otherUsers,
-    selectedUser,
-    conversation,
+    userById,
+    conversationWith,
     unread,
     unreadTotal,
-    openChat,
-    closeChat,
+    windows,
+    listOpen,
+    incoming,
     login,
     logout,
-    selectUser,
+    openWindow,
+    fitOpen,
+    minimizeWindow,
+    closeWindow,
     sendMessage,
   }
 })

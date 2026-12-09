@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import LoginPage from '@/pages/auth/LoginPage.vue'
 import RegisterPage from '@/pages/auth/RegisterPage.vue'
-import ChatPage from '@/pages/chat/ChatPage.vue'
 import LobbyPage from '@/pages/game/LobbyPage.vue'
 import GamePage from '@/pages/game/GamePage.vue'
 import WalletPage from '@/pages/wallet/WalletPage.vue'
@@ -12,6 +11,7 @@ import TournamentsPage from '@/pages/tournaments/TournamentsPage.vue'
 import TournamentPage from '@/pages/tournaments/TournamentPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useSocketStore } from '@/stores/socket'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -33,9 +33,12 @@ const router = createRouter({
       meta: { guestOnly: true },
     },
     {
+      // O chat passou para o canto de todas as páginas: abre a lista no lobby
       path: '/chat',
-      name: 'chat',
-      component: ChatPage,
+      redirect: () => {
+        useSocketStore().listOpen = true
+        return { name: 'lobby' }
+      },
     },
     {
       path: '/websockets',

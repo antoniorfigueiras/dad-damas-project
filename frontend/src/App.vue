@@ -1,5 +1,6 @@
 <script setup>
 import 'vue-sonner/style.css'
+import ChatDock from '@/components/chat/ChatDock.vue'
 import AppFooter from '@/components/layout/AppFooter.vue'
 import NavBar from '@/components/layout/NavBar.vue'
 import { Toaster } from '@/components/ui/sonner'
@@ -17,10 +18,9 @@ import { Toaster } from '@/components/ui/sonner'
       </RouterView>
     </main>
     <AppFooter />
+    <!-- Conversas com outros jogadores, no canto de todas as páginas -->
+    <ChatDock />
     <!-- Avisos: convites para revanches e desafios -->
-    <Toaster
-      position="bottom-right"
-      :toast-options="{ style: { fontFamily: 'var(--font-sans)' } }"
-    />
+    <Toaster position="top-right" :toast-options="{ style: { fontFamily: 'var(--font-sans)' } }" />
   </div>
 </template>

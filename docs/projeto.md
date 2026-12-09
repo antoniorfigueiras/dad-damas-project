@@ -174,9 +174,9 @@ Decisões que tomámos:
 
 ## 7. Páginas
 
-Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios, Chat (com o número de mensagens por ler) e, para jogadores, Histórico e Carteira. À direita, o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar.
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico e Carteira. À direita, o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar.
 
-Os convites para jogar (revanche ou desafio) aparecem no canto inferior direito, em qualquer página, com Aceitar e Recusar.
+Os convites para jogar (revanche ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
 
 ### Jogar (`/lobby`, ou `/`)
 - Sem sessão nem nome: pede um nome de convidado, ou para iniciar sessão.
@@ -213,11 +213,18 @@ Os convites para jogar (revanche ou desafio) aparecem no canto inferior direito,
   Quando o jogo fica gravado aparece também Rever jogo.
 - O título do separador passa a "A tua vez" quando estamos noutra aba. Sair a meio do jogo pede confirmação.
 
-### Chat (`/chat`)
-Precisa de sessão.
-- Lista "Online" com a foto (ou a inicial) de cada jogador e o número de mensagens por ler.
-- Conversa com o jogador escolhido, em balões sobre papel pautado. As mensagens não ficam guardadas.
-- Botão Desafiar, que abre um formulário com modo, cor, ritmo e abertura.
+### Conversas (no canto de todas as páginas)
+Precisa de sessão. As mensagens não ficam guardadas.
+- No computador:
+  - no canto inferior direito há a barra "Conversas", com quantos estão online e as mensagens por ler; ao carregar abre a lista "Online", com a foto (ou a inicial) de cada jogador;
+  - escolher um jogador abre a conversa numa janela: balões sobre papel pautado, Desafiar (formulário com modo, cor, ritmo e abertura), minimizar e fechar;
+  - fica aberta uma conversa de cada vez (duas em ecrãs com 1900 px ou mais), para não tapar o tabuleiro; as minimizadas ficam como bolhas com a foto por cima da barra, com um anel dourado e o número quando há mensagens por ler;
+  - uma mensagem nova toca um som e, se não houver conversa com quem a mandou, aparece a bolha dessa pessoa.
+- No telemóvel: um botão redondo com o número de mensagens por ler abre as conversas no ecrã inteiro (lista e conversa, com Voltar).
+- Durante um jogo nosso, as mensagens só aumentam o número, sem som nem bolha.
+- As conversas abertas mantêm-se ao mudar de página e ao recarregar (as mensagens não).
+- Com mensagens por ler, o título do separador começa pelo número, por exemplo "(2) Dama Lusa".
+- O endereço antigo `/chat` abre o lobby com a lista aberta.
 
 ### Torneios (`/tournaments`)
 - Os torneios aparecem como cartazes num quadro de cortiça. Cada um tem:

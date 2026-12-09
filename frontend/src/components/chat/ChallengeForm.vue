@@ -68,11 +68,11 @@ async function send() {
 <template>
   <!-- Desafio: um cartão tracejado, como um convite -->
   <form
-    class="space-y-3 rounded-md border border-dashed border-primary/60 bg-card p-4"
+    class="@container space-y-3 rounded-md border border-dashed border-primary/60 bg-card p-4"
     @submit.prevent="send"
   >
     <p class="font-semibold">Desafiar {{ user.name }} para um jogo</p>
-    <div class="grid gap-3 sm:grid-cols-2">
+    <div class="grid gap-3 @lg:grid-cols-2">
       <div class="space-y-1.5">
         <p class="text-[13px] font-semibold text-ink-soft">Modo</p>
         <ChoiceGroup v-model="mode" :options="MODES" label="Modo" />

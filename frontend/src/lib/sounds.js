@@ -74,6 +74,11 @@ const SOUNDS = {
   },
   win: (c, t) => [523, 659, 784, 1047].forEach((f, i) => tone(c, t + i * 0.11, f, 0.4)),
   lose: (c, t) => [392, 330, 262].forEach((f, i) => tone(c, t + i * 0.16, f, 0.45, 0.1)),
+  // Mensagem nova no chat: duas notas baixinhas
+  message: (c, t) => {
+    tone(c, t, 880, 0.18, 0.07)
+    tone(c, t + 0.09, 1175, 0.25, 0.07)
+  },
   draw: (c, t) => [440, 554].forEach((f, i) => tone(c, t + i * 0.14, f, 0.4, 0.1)),
 }
 

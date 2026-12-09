@@ -26,6 +26,7 @@ import { useSocketStore } from '@/stores/socket'
 import { timeLabel, MODE_LABELS, REASONS, openingLabel } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
 import { playSound, soundOn, toggleSound } from '@/lib/sounds'
+import { setStatusTitle } from '@/lib/title'
 
 const route = useRoute()
 const router = useRouter()
@@ -139,10 +140,7 @@ function capturedBy(color) {
 }
 
 // Separador do browser avisa quando é a nossa vez
-const APP_TITLE = document.title
-watchEffect(() => {
-  document.title = myTurn.value ? `A tua vez · ${APP_TITLE}` : APP_TITLE
-})
+watchEffect(() => setStatusTitle(myTurn.value ? 'A tua vez' : ''))
 
 const playing = computed(() => game.value?.status === 'playing' && isPlayer.value)
 const LEAVE_WARNING =
@@ -163,7 +161,7 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('beforeunload', warnBeforeUnload)
-  document.title = APP_TITLE
+  setStatusTitle('')
   clearInterval(ticker)
   gameStore.leaveGame()
 })

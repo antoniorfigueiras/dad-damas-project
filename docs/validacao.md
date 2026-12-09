@@ -83,7 +83,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 |---|---|---|
 | Foto | Carregar no nome, "Escolher foto", "Guardar foto" | A foto aparece no perfil e na barra de cima |
 | Foto grande | Escolher um ficheiro com mais de 2 MB | "A foto tem no máximo 2 MB." |
-| Nickname novo | Mudar o nickname e abrir o Chat | O nome novo aparece logo na lista |
+| Nickname novo | Mudar o nickname e abrir as Conversas noutra conta | O nome novo aparece logo na lista |
 | Password | Mudar com a password atual errada | "A password atual está errada." |
 | Apagar conta a meio | Inscrito num torneio, tentar apagar a conta | Mensagem a pedir para sair do torneio primeiro |
 | Apagar conta | Com uma conta nova, apagar | Volta ao lobby sem sessão e já não entra com ela |
@@ -109,7 +109,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Bot | Modo Bot, níveis 1 a 4 | O bot joga sozinho |
 | Abertura sorteada | Contra o bot, Abertura "3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
 | Revanche | No fim de um jogo entre duas contas, A carrega em "Revanche" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
-| Desafio | A: Chat, escolher B, "Desafiar", "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
+| Desafio | A: Conversas, escolher B, espadas (Desafiar), "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
 | Telemóvel | DevTools em modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai do ecrã |
 
 ### Jogos competitivos
@@ -159,10 +159,13 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 ### Outros
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Chat | Duas contas no Chat | As mensagens aparecem na outra janela |
-| Mensagens por ler | A fica em Jogar, B manda uma mensagem | Aparece o número ao lado de "Chat" na janela A |
+| Conversas | Duas contas; A abre as Conversas, escolhe B e escreve | Em B toca um som e aparece a bolha de A com o número; ao abrir, a mensagem está lá |
+| Mensagens por ler | A fica noutra aba, B manda uma mensagem | O título do separador de A passa a "(1) Dama Lusa" e a barra Conversas mostra 1 |
+| Durante um jogo | A e B a jogar; C manda uma mensagem a A | Em A só aumenta o número da barra, sem som nem bolha |
+| Recarregar | Com uma conversa aberta, carregar em F5 | A conversa volta a abrir-se, vazia |
+| Telemóvel | DevTools a 390 px: botão redondo, escolher um jogador, Voltar | A lista e a conversa ocupam o ecrã inteiro |
 | Menos movimento | DevTools, Rendering, "prefers-reduced-motion: reduce", e abrir o Histórico | Os carimbos aparecem logo, sem animação |
-| Fotos no Chat | A tem foto, B não; os dois abrem o Chat | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
+| Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |
 | Seeder | `php artisan migrate:fresh --seed` e depois `php artisan db:seed` outra vez | Da primeira cria tudo; da segunda avisa que já há jogos e não repete nada |
 | Deploy | Ver o [`guia.md`](guia.md), secção 3 | |

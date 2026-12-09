@@ -191,7 +191,6 @@ Todas começam por `/api`.
 |---|---|
 | `game/LobbyPage.vue` | Jogar |
 | `game/GamePage.vue` | o jogo |
-| `chat/ChatPage.vue` | Chat |
 | `tournaments/TournamentsPage.vue` | lista de torneios |
 | `tournaments/TournamentPage.vue` | um torneio |
 | `history/HistoryPage.vue` | Histórico |
@@ -223,7 +222,8 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `game/GameChat.vue` | a conversa do jogo |
 | `game/GameResult.vue` | o cartão de resultado no fim do jogo |
 | `chat/ChatUserList.vue` | lista de jogadores online |
-| `chat/ChatWindow.vue` | a conversa com um jogador |
+| `chat/ChatDock.vue` | as conversas no canto de todas as páginas: barra, lista, janelas, bolhas e, no telemóvel, o ecrã inteiro |
+| `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
 | `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
 | `ui/` | os componentes base do shadcn-vue (botão, cartão, tabela, campo, avatar, …) |
 
@@ -231,7 +231,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | Ficheiro | O que guarda |
 |---|---|
 | `auth.js` | a sessão: token, utilizador, login, registo, perfil. Guarda o token no browser para aguentar um F5 |
-| `socket.js` | a ligação ao servidor WS, quem está online e o chat privado |
+| `socket.js` | a ligação ao servidor WS, quem está online, o chat privado e as conversas abertas no canto |
 | `game.js` | o jogo atual, o lobby, o nome de convidado, os convites e o chat do jogo |
 | `wallet.js` | saldo e transações; atualiza o saldo da barra de cima |
 | `settings.js` | as regras públicas que vêm da API (moeda, inscrição, prémio) |
@@ -248,7 +248,8 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
 | `payments.js` | os métodos de pagamento e a validação das referências |
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |
-| `sounds.js` | os sons do jogo e o botão para os desligar |
+| `sounds.js` | os sons do jogo e da mensagem nova, e o botão para os desligar |
+| `title.js` | o título do separador: mensagens por ler e "A tua vez" |
 | `avatar.js` | o endereço da foto de cada jogador |
 | `utils.js` | juntar classes CSS |
 
