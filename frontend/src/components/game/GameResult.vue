@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
-import { HandshakeIcon, RotateCcwIcon, TrophyIcon, XIcon } from '@lucide/vue'
+import { RotateCcwIcon, XIcon } from '@lucide/vue'
+import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { Button } from '@/components/ui/button'
 import { REASONS } from '@/lib/gameClient'
 
@@ -19,6 +20,13 @@ const emit = defineEmits(['close', 'rematch'])
 const result = computed(() => props.game.result)
 const won = computed(() => props.myColor && result.value.winner === props.myColor)
 const lost = computed(() => props.myColor && result.value.winner && !won.value)
+
+// Carimbo por cima do título, só para quem jogou
+const stamp = computed(() => {
+  if (won.value) return { kind: 'win', text: 'Vitória' }
+  if (lost.value) return { kind: 'loss', text: 'Derrota' }
+  return null
+})
 
 const title = computed(() => {
   const winner = result.value.winner
@@ -41,10 +49,10 @@ const ratingText = computed(() => {
 
 <template>
   <div
-    class="absolute inset-0 z-20 flex items-center justify-center rounded-xl bg-black/45 p-6 animate-in fade-in duration-300"
+    class="absolute inset-0 z-20 flex items-center justify-center rounded-[5px] bg-[#1d2433]/50 p-6 animate-in fade-in duration-300"
   >
     <div
-      class="relative w-full max-w-xs rounded-xl border-2 border-foreground bg-card p-6 text-center shadow-[4px_4px_0_var(--foreground)] animate-in zoom-in-90 duration-300"
+      class="relative w-full max-w-xs rounded-md border bg-card px-6 pt-7 pb-5 text-center shadow-[0_14px_30px_rgba(0,0,0,.3)] animate-in zoom-in-90 duration-300"
     >
       <button
         type="button"
@@ -55,14 +63,10 @@ const ratingText = computed(() => {
         <XIcon class="size-4" />
       </button>
 
-      <div
-        class="mx-auto mb-3 flex size-14 items-center justify-center rounded-full border-2 border-foreground"
-        :class="won ? 'bg-amber-300' : lost ? 'bg-muted' : 'bg-sky-200'"
-      >
-        <HandshakeIcon v-if="!result.winner" class="size-7" />
-        <TrophyIcon v-else class="size-7" />
-      </div>
-      <h3 class="text-3xl font-semibold">{{ title }}</h3>
+      <ResultStamp v-if="stamp" :kind="stamp.kind" class="mb-3 text-sm">{{
+        stamp.text
+      }}</ResultStamp>
+      <h3 class="text-3xl font-bold" :class="won ? 'text-primary' : ''">{{ title }}</h3>
       <p class="mt-1 text-sm text-muted-foreground">{{ reason }}</p>
       <p v-if="ratingText || stakesText" class="mt-3 text-sm font-medium">
         {{ [ratingText, stakesText].filter(Boolean).join(' · ') }}

@@ -20,7 +20,8 @@ const grid = ref(null)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-const sameBoard = (a, b) => a.length === b.length && a.every((p, i) => (p ?? null) === (b[i] ?? null))
+const sameBoard = (a, b) =>
+  a.length === b.length && a.every((p, i) => (p ?? null) === (b[i] ?? null))
 const isKing = (p) => p === 'W' || p === 'B'
 const sameMove = (a, b) => a && b && a.from === b.from && a.path.join() === b.path.join()
 
@@ -295,9 +296,10 @@ function pieceClass(p) {
 
 function squareClass(cell) {
   if (!cell.sq) return 'bg-wood-light'
-  const classes = ['bg-wood-dark']
-  if (lastMoveSquares.value.has(cell.sq)) classes.push('ring-4 ring-inset ring-yellow-300/50')
-  if (selected.value === cell.sq) classes.push('ring-4 ring-inset ring-sky-400')
+  const classes = ['wood-dark']
+  if (selected.value === cell.sq) classes.push('shadow-[inset_0_0_0_3px_#7fb6e6]')
+  else if (lastMoveSquares.value.has(cell.sq))
+    classes.push('shadow-[inset_0_0_0_3px_rgba(240,200,90,.65)]')
   if (props.interactive && movablePieces.value.has(cell.sq) && partialPath.value.length === 0)
     classes.push('cursor-grab touch-none')
   if (nextTargets.value.has(cell.sq) || finalTargets.value.has(cell.sq))
@@ -307,12 +309,13 @@ function squareClass(cell) {
 </script>
 
 <template>
+  <!-- Moldura de madeira à volta das casas -->
   <div
-    class="relative aspect-square w-full overflow-hidden rounded-xl border-[10px] border-[#4a2a16] shadow-[4px_4px_0_var(--foreground)] outline-2 outline-foreground select-none"
+    class="board-frame aspect-square w-full rounded-[5px] p-[2.2%] shadow-[0_14px_28px_rgba(60,35,15,.3)] select-none"
   >
     <div
       ref="grid"
-      class="relative grid h-full w-full grid-cols-8 grid-rows-8"
+      class="relative grid h-full w-full grid-cols-8 grid-rows-8 overflow-hidden"
       :class="drag ? 'cursor-grabbing' : ''"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -328,7 +331,7 @@ function squareClass(cell) {
         >
           <span
             v-if="cell.sq"
-            class="pointer-events-none absolute top-0 left-0.5 text-[9px] text-amber-200/60"
+            class="pointer-events-none absolute top-px left-1 text-[9px] text-wood-light/55"
           >
             {{ cell.sq }}
           </span>
@@ -408,6 +411,15 @@ function squareClass(cell) {
 </template>
 
 <style scoped>
+/* Madeira: moldura com veios e casas escuras com riscas finas */
+.board-frame {
+  background: repeating-linear-gradient(90deg, #4a2a16 0 9px, #55311a 9px 13px, #43260f 13px 22px);
+}
+.wood-dark {
+  background-color: var(--wood-dark);
+  background-image: repeating-linear-gradient(100deg, rgb(0 0 0 / 0.05) 0 3px, transparent 3px 9px);
+}
+
 /* Salto: a peça sobe a meio do caminho e volta a pousar */
 .piece-hop {
   animation: hop ease-in-out both;

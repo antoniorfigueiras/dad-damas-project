@@ -16,22 +16,27 @@ Outros documentos desta pasta:
 | | |
 |---|---|
 | Nome | Dama Lusa: "dama" é a peça coroada, "lusa" porque são as damas portuguesas (tabuleiro 8×8, regras da FPD) |
-| Inspiração | azulejo azul e branco, e tabuleiro de madeira |
-| Logótipo | duas peças sobrepostas, a da frente com uma coroa azul (`components/layout/AppLogo.vue`, em SVG) |
-| Letras | Fraunces nos títulos, Instrument Sans no resto, monoespaçada nos relógios e na lista de lances |
+| Inspiração | um clube de damas português: azulejo azul e branco, placas das ruas de Lisboa, calçada, tabuleiro e relógio de madeira, folha de jogo escrita à mão |
+| Logótipo | uma placa de azulejo com moldura azul dupla e uma dama ao centro (`components/layout/AppLogo.vue` e `public/favicon.svg`, em SVG) |
+| Títulos das páginas | numa placa como as das ruas (`components/layout/PageHeader.vue`) |
+| Letras | Source Serif 4 nos títulos, Source Sans 3 no resto, JetBrains Mono nos relógios, Kalam (letra de mão) na folha de jogo |
 | Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, damas com coroa |
+| Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Peões, com uma moeda dourada ao lado do valor |
+| Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:
 
 | Cor | Valor | Onde aparece |
 |---|---|---|
-| Creme | `#f2ebdd` | fundo |
-| Tinta | `#1b2233` | texto e contornos |
-| Azul de azulejo | `#1f4f8f` | botões, links, faixa de azulejos por baixo da barra de cima |
+| Creme | `#efe7d6` | fundo |
+| Vidrado | `#fbf8f1` | cartões e barra de cima |
+| Tinta | `#1d2433` | texto, rodapé |
+| Azul de azulejo | `#1f4f8f` | botões, links, azulejos, placas |
 | Madeira clara / escura | `#ecd3a6` / `#7b4a28` | casas do tabuleiro |
-| Dourado | `#d9a441` | Peões, último lance |
-| Vermelho | `#c4472d` | erros, Desistir, relógio nos últimos 10 s |
+| Dourado | `#d9a441` | Peões, último lance, quem tem a vez no relógio |
+| Verde | `#3f7a55` | vitórias, valores a ganhar |
+| Vermelho tijolo | `#b8432c` | erros, Desistir, derrotas, relógio nos últimos 10 s |
 
 ---
 
@@ -173,15 +178,15 @@ Os convites para jogar (revanche ou desafio) aparecem no canto inferior direito,
 
 ### Jogar (`/lobby`, ou `/`)
 - Sem sessão nem nome: pede um nome de convidado, ou para iniciar sessão.
-- Formulário para criar jogo:
-  - modo: Casual, Competitivo ou Treinar contra Bot;
-  - cor: Aleatório, Brancas ou Pretas;
-  - abertura: Livre, Sorteada a 2 lances ou a 3 lances (não aparece no competitivo);
-  - tempo, ou nível do bot;
-  - "Público", só no casual.
-- No competitivo mostra a inscrição, o prémio, o rating e o saldo. Sem Peões suficientes, o botão fica desativado e aparece um link para comprar.
-- Jogos abertos: tempo, cor livre, abertura e inscrição de cada um, com o botão Entrar.
-- Jogos ao vivo: jogos públicos a decorrer e quantas pessoas estão a ver, com o botão Assistir.
+- Abrir mesa (criar um jogo):
+  - modo: Casual, Competitivo ou Bot;
+  - jogar com: Brancas, Ao acaso ou Pretas;
+  - abertura: Livre, 2 lances ou 3 lances (sorteada; não aparece no competitivo);
+  - ritmo (3+2, 5+3, 10+5 ou sem relógio), ou nível do bot (1 a 4);
+  - "Pública", só no casual.
+- No competitivo mostra a inscrição e o prémio. Sem Peões suficientes, o botão fica desativado e aparece um link para comprar.
+- Mesas livres: quem está à espera, a cor do lugar livre, o modo, o ritmo, a inscrição e a abertura, com o botão Sentar.
+- A decorrer: jogos públicos a decorrer e quantas pessoas estão a ver, com o botão Assistir.
 
 ### Jogo (`/game/<id>`)
 - Tabuleiro:
@@ -192,11 +197,12 @@ Os convites para jogar (revanche ou desafio) aparecem no canto inferior direito,
 - Animações e som:
   - o lance do adversário anda salto a salto e as peças capturadas desaparecem;
   - há sons para mover, capturar, promover e para o fim do jogo, e um botão para os desligar.
-- Por cima e por baixo do tabuleiro: nome, rating e relógio de cada jogador.
-- Estado: "A tua vez", "A tua vez · captura obrigatória" ou "Vez de X"; botões Propor empate e Desistir.
+- Por cima e por baixo do tabuleiro: nome, rating e peças capturadas de cada jogador.
+- Relógio de xadrez com os dois tempos e o incremento. No telemóvel, cada tempo aparece ao lado do nome do jogador.
+- Estado: "A tua vez" ou "Vez de X", o número do lance e, quando há, "Captura obrigatória"; botões Propor empate e Desistir.
 - À espera de adversário: Copiar ligação e Cancelar jogo. Num convite: "À espera que X aceite o convite."
-- Chat do jogo para jogadores e espectadores, com mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot.
-- Lista de lances, com o último destacado.
+- Conversa do jogo para jogadores e espectadores, com mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot.
+- Folha de jogo com os lances escritos à mão e o último marcado.
 - No fim aparece por cima do tabuleiro um cartão com:
   - o resultado ("Ganhaste!", "Perdeste" ou "Empate") e o motivo;
   - a variação de rating e os Peões ganhos ou perdidos;
@@ -236,8 +242,9 @@ Jogos do jogador, 15 por página, com filtro por modo. Cada linha tem:
 - o botão Rever.
 
 ### Replay (`/history/<id>`)
-- Tabuleiro com início, anterior, reproduzir, seguinte, fim e virar. As setas do teclado também funcionam, e dá para carregar num lance da lista.
-- Ao lado: resultado e motivo, modo, abertura, data e duração.
+- No título: os dois jogadores e um carimbo com o resultado de quem está a ver.
+- Tabuleiro com início, anterior, reproduzir, seguinte, fim, uma barra para saltar para qualquer lance e virar. As setas do teclado também funcionam, e dá para carregar num lance da folha de jogo.
+- Ao lado: data e duração, modo, abertura e resultado com o motivo.
 
 ### Carteira (`/wallet`)
 - Saldo.

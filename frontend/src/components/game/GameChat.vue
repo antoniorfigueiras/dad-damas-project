@@ -1,10 +1,10 @@
 <script setup>
 import { nextTick, ref, watch } from 'vue'
-import { MessageSquareIcon, SendIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { useGameStore } from '@/stores/game'
+import { useSocketStore } from '@/stores/socket'
 
 defineProps({
   canWrite: { type: Boolean, default: false },
@@ -12,6 +12,14 @@ defineProps({
 })
 
 const gameStore = useGameStore()
+const socketStore = useSocketStore()
+
+// As minhas mensagens ficam à direita: a minha cor, ou o meu nome se estou a assistir
+function isMine(m) {
+  if (gameStore.isPlayer) return m.role === gameStore.myColor
+  const name = socketStore.currentUser?.name ?? gameStore.guestName
+  return m.role === 'spectator' && !!name && m.name === name
+}
 
 const QUICK_MESSAGES = ['Bom jogo!', 'Boa jogada!', 'Obrigado!']
 const ROLES = { w: 'Brancas', b: 'Pretas', spectator: 'espectador' }
@@ -47,39 +55,49 @@ watch(
 </script>
 
 <template>
-  <Card>
-    <CardHeader>
-      <CardTitle class="flex items-center gap-2 text-lg">
-        <MessageSquareIcon class="size-4" /> Chat
-      </CardTitle>
-    </CardHeader>
-    <CardContent class="space-y-3">
-      <div ref="list" class="h-48 space-y-2 overflow-y-auto rounded-md bg-muted p-3 text-sm">
+  <Card class="gap-0 py-0">
+    <div class="flex items-baseline justify-between border-b px-4 pt-3 pb-2.5">
+      <h3 class="text-lg font-bold">Conversa</h3>
+      <span class="text-xs text-muted-foreground">
+        {{ gameStore.chat.length }} {{ gameStore.chat.length === 1 ? 'mensagem' : 'mensagens' }}
+      </span>
+    </div>
+    <div class="space-y-3 p-4">
+      <div ref="list" class="h-52 space-y-2 overflow-y-auto pr-1 text-sm">
         <p v-if="!gameStore.chat.length" class="text-muted-foreground">Ainda não há mensagens.</p>
-        <p v-for="m in gameStore.chat" :key="m.id" class="wrap-break-word">
-          <span class="font-semibold">{{ m.name }}</span>
-          <span class="text-xs text-muted-foreground">
-            · {{ ROLES[m.role] }} · {{ formatTime(m.sentAt) }}</span
+        <div
+          v-for="m in gameStore.chat"
+          :key="m.id"
+          class="flex"
+          :class="isMine(m) ? 'justify-end' : ''"
+        >
+          <div
+            class="max-w-[85%] rounded-lg border px-3 py-1.5 wrap-break-word"
+            :class="isMine(m) ? 'border-[#c9d6ea] bg-azul-pale' : 'bg-white'"
           >
-          <br />
-          {{ m.text }}
-        </p>
+            <p class="text-[11px] text-muted-foreground">
+              {{ isMine(m) ? 'tu' : m.name }} · {{ ROLES[m.role] }} · {{ formatTime(m.sentAt) }}
+            </p>
+            <p>{{ m.text }}</p>
+          </div>
+        </div>
       </div>
 
       <template v-if="canWrite">
-        <div v-if="isPlayer" class="flex flex-wrap gap-1">
-          <Button v-for="q in QUICK_MESSAGES" :key="q" size="xs" variant="outline" @click="send(q)">
+        <div v-if="isPlayer" class="flex flex-wrap gap-1.5">
+          <button
+            v-for="q in QUICK_MESSAGES"
+            :key="q"
+            type="button"
+            class="rounded-full border border-input bg-white px-2.5 py-0.5 text-xs hover:bg-accent"
+            @click="send(q)"
+          >
             {{ q }}
-          </Button>
+          </button>
         </div>
         <form class="flex gap-2" @submit.prevent="send(text)">
-          <Input
-            v-model="text"
-            placeholder="Escreve uma mensagem…"
-            aria-label="Mensagem"
-            maxlength="200"
-          />
-          <Button type="submit" size="icon" aria-label="Enviar"><SendIcon /></Button>
+          <Input v-model="text" placeholder="Escreve…" aria-label="Mensagem" maxlength="200" />
+          <Button type="submit">Enviar</Button>
         </form>
         <p v-if="error" class="text-xs text-destructive">{{ error }}</p>
       </template>
@@ -88,6 +106,6 @@ watch(
         <RouterLink :to="{ name: 'login' }" class="underline">inicia sessão</RouterLink>
         ou escolhe um nome de convidado no lobby.
       </p>
-    </CardContent>
+    </div>
   </Card>
 </template>

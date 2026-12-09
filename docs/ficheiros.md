@@ -208,11 +208,18 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 |---|---|
 | `layout/NavBar.vue` | a barra de cima |
 | `layout/AppLogo.vue` | o logótipo |
+| `layout/AppFooter.vue` | o rodapé com a faixa de calçada |
+| `layout/PageHeader.vue` | o título da página numa placa, com o texto ao lado |
+| `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
+| `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
+| `layout/CoinIcon.vue` | a moeda dos Peões |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto |
-| `game/PlayerBar.vue` | nome, rating e relógio de cada jogador |
-| `game/MoveHistory.vue` | a lista de lances (no jogo e no replay) |
-| `game/GameChat.vue` | o chat do jogo |
+| `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
+| `game/ChessClock.vue` | o relógio de xadrez com os dois tempos |
+| `game/PlayerBar.vue` | nome, rating e peças capturadas de cada jogador (e o relógio, no telemóvel) |
+| `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay) |
+| `game/GameChat.vue` | a conversa do jogo |
 | `game/GameResult.vue` | o cartão de resultado no fim do jogo |
 | `chat/ChatUserList.vue` | lista de jogadores online |
 | `chat/ChatWindow.vue` | a conversa com um jogador |

@@ -16,7 +16,7 @@ const socketStore = useSocketStore()
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
 
 const links = computed(() => [
-  { to: '/lobby', label: 'Jogar' },
+  { to: '/lobby', label: 'Jogar', also: '/game' },
   { to: '/tournaments', label: 'Torneios' },
   { to: '/chat', label: 'Chat', count: socketStore.unreadTotal },
   ...(user.value?.type === 'P'
@@ -27,7 +27,9 @@ const links = computed(() => [
     : []),
 ])
 
-const isActive = (link) => route.path.startsWith(link.to)
+// Dentro de um jogo, o separador ativo é o Jogar
+const isActive = (link) =>
+  route.path.startsWith(link.to) || (link.also && route.path.startsWith(link.also))
 
 async function logout() {
   await authStore.logout().catch(() => {})

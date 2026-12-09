@@ -103,10 +103,10 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | F5 a meio | Carregar em F5 durante o jogo | Volta ao jogo, com a mesma cor |
 | Vez noutra aba | Mudar de separador e esperar pela nossa vez | O título passa a "A tua vez · Dama Lusa" |
 | Relógio | Jogo de 3+2, deixar o relógio chegar aos 10 s | Fica vermelho |
-| Assistir | Terceira janela (pode ser convidado): Jogos ao vivo, Assistir | Vê os lances em tempo real |
+| Assistir | Terceira janela (pode ser convidado): A decorrer, Assistir | Vê os lances em tempo real |
 | Chat do jogo | Escrever nas duas janelas e na do espectador | As mensagens aparecem em todas, com Brancas, Pretas ou espectador; recarregar não as apaga |
-| Bot | Treinar contra Bot, níveis 1 a 4 | O bot joga sozinho |
-| Abertura sorteada | Contra o bot, Abertura "Sorteada a 3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
+| Bot | Modo Bot, níveis 1 a 4 | O bot joga sozinho |
+| Abertura sorteada | Contra o bot, Abertura "3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
 | Revanche | No fim de um jogo entre duas contas, A carrega em "Revanche" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
 | Desafio | A: Chat, escolher B, "Desafiar", "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
 | Telemóvel | DevTools em modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai do ecrã |
