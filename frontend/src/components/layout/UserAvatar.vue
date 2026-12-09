@@ -16,7 +16,7 @@ const initial = computed(() =>
 </script>
 
 <template>
-  <Avatar class="border-2 border-foreground">
+  <Avatar class="border border-input">
     <AvatarImage v-if="image" :key="image" :src="image" :alt="user?.name" />
     <AvatarFallback class="bg-secondary font-heading font-bold">{{ initial }}</AvatarFallback>
   </Avatar>

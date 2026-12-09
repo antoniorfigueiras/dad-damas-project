@@ -2,7 +2,9 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '@/components/layout/AppLogo.vue'
+import CoinIcon from '@/components/layout/CoinIcon.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
+import { Button } from '@/components/ui/button'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 
@@ -34,29 +36,30 @@ async function logout() {
 </script>
 
 <template>
-  <header class="border-b-2 border-foreground bg-card">
-    <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-      <RouterLink to="/" class="flex items-center gap-2 font-heading text-xl font-bold">
-        <AppLogo class="size-8" />
+  <header class="bg-card">
+    <nav class="mx-auto flex min-h-[62px] max-w-6xl flex-wrap items-stretch gap-x-7 px-4">
+      <RouterLink to="/" class="flex items-center gap-2.5 py-2 font-heading text-xl font-bold">
+        <AppLogo class="size-9" />
         <span>Dama <em class="font-medium text-primary">Lusa</em></span>
       </RouterLink>
 
-      <div class="flex max-w-full gap-1 overflow-x-auto">
+      <!-- Separadores: o ativo fica sublinhado a azul -->
+      <div class="order-last flex w-full gap-5 overflow-x-auto sm:order-none sm:w-auto">
         <RouterLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="rounded-full px-2 py-1.5 text-sm font-semibold transition-colors sm:px-3"
+          class="flex items-center gap-1.5 border-b-[3px] py-2 font-semibold whitespace-nowrap transition-colors"
           :class="
             isActive(link)
-              ? 'bg-foreground text-background'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-ink-soft hover:text-foreground'
           "
         >
           {{ link.label }}
           <span
             v-if="link.count"
-            class="ml-1 rounded-full bg-primary px-1.5 text-xs text-primary-foreground"
+            class="rounded-sm bg-brick px-1.5 text-xs text-white"
             :title="`${link.count} mensagens por ler`"
           >
             {{ link.count }}
@@ -64,24 +67,32 @@ async function logout() {
         </RouterLink>
       </div>
 
-      <div class="ml-auto flex items-center gap-3 text-sm font-semibold">
+      <div class="ml-auto flex items-center gap-4 text-ink-soft">
         <RouterLink
           v-if="user?.type === 'P'"
           to="/wallet"
-          class="rounded-full border-2 border-foreground bg-gold/40 px-3 py-0.5"
+          class="flex items-center gap-1.5 hover:text-foreground"
+          title="Carteira"
         >
-          {{ user.coins_balance }} Peões
+          <CoinIcon />
+          <b class="text-foreground tabular-nums">{{ user.coins_balance }}</b> Peões
         </RouterLink>
         <template v-if="user">
-          <RouterLink to="/profile" class="flex items-center gap-2 hover:underline">
+          <RouterLink
+            to="/profile"
+            class="flex items-center gap-2 font-semibold text-foreground hover:underline"
+          >
             <UserAvatar :user="user" class="size-7" />
-            {{ user.nickname ?? user.name }}
+            <span class="hidden sm:inline">{{ user.nickname ?? user.name }}</span>
           </RouterLink>
-          <button class="text-muted-foreground hover:text-foreground" @click="logout">Sair</button>
+          <button class="hover:text-foreground" @click="logout">Sair</button>
         </template>
-        <RouterLink v-else :to="{ name: 'login' }" class="hover:underline">Entrar</RouterLink>
+        <Button v-else as-child size="sm">
+          <RouterLink :to="{ name: 'login' }">Entrar</RouterLink>
+        </Button>
       </div>
     </nav>
-    <div class="azulejo h-2.5 border-t-2 border-foreground" />
+    <!-- Barra de azulejo por baixo da barra de cima -->
+    <div class="barra-azulejo" />
   </header>
 </template>

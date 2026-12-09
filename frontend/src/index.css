@@ -1,5 +1,4 @@
-
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Instrument+Sans:wght@400..700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap');
 
 @import "tailwindcss";
 @import "tw-animate-css";
@@ -7,10 +6,15 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Fraunces", Georgia, serif;
+  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Source Serif 4", Georgia, serif;
   --color-gold: var(--gold);
   --color-azul-pale: var(--azul-pale);
+  --color-azul-dark: var(--azul-dark);
+  --color-brick: var(--brick);
+  --color-moss: var(--moss);
+  --color-frame: var(--frame);
+  --color-ink-soft: var(--ink-soft);
   --color-wood-light: var(--wood-light);
   --color-wood-dark: var(--wood-dark);
   --color-sidebar-ring: var(--sidebar-ring);
@@ -53,29 +57,34 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Cores da Dama Lusa: papel creme, tinta escura, azul de azulejo, madeira e dourado */
+/* Cores da Dama Lusa: papel creme, azul de azulejo, madeira e dourado */
 :root {
-  --radius: 0.75rem;
-  --background: #f2ebdd;
-  --foreground: #1b2233;
-  --card: #fbf7ef;
-  --card-foreground: #1b2233;
-  --popover: #fbf7ef;
-  --popover-foreground: #1b2233;
+  --radius: 0.3rem;
+  --background: #efe7d6;
+  --foreground: #1d2433;
+  --card: #fbf8f1;
+  --card-foreground: #1d2433;
+  --popover: #fbf8f1;
+  --popover-foreground: #1d2433;
   --primary: #1f4f8f;
   --primary-foreground: #ffffff;
-  --secondary: #e8dec9;
-  --secondary-foreground: #1b2233;
-  --muted: #e8dec9;
-  --muted-foreground: #6f6c63;
-  --accent: #dbe5f1;
-  --accent-foreground: #1b2233;
-  --destructive: #c4472d;
-  --border: #1b223333;
-  --input: #1b223359;
+  --secondary: #e9dfca;
+  --secondary-foreground: #1d2433;
+  --muted: #e9dfca;
+  --muted-foreground: #6f6858;
+  --accent: #dde6f2;
+  --accent-foreground: #1d2433;
+  --destructive: #b8432c;
+  --border: #d9ceb8;
+  --input: #c9bda4;
   --ring: #1f4f8f;
   --gold: #d9a441;
-  --azul-pale: #dbe5f1;
+  --azul-pale: #dde6f2;
+  --azul-dark: #163d72;
+  --brick: #b8432c;
+  --moss: #3f7a55;
+  --frame: #4a2a16;
+  --ink-soft: #4a5163;
   --wood-light: #ecd3a6;
   --wood-dark: #7b4a28;
   --chart-1: oklch(0.646 0.222 41.116);
@@ -141,9 +150,23 @@
   }
 }
 
-/* Faixa de azulejo por baixo da barra de navegação */
-.azulejo {
-  background-color: var(--azul-pale);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%231f4f8f' stroke-width='2'%3E%3Cpath d='M32 6 C40 18 46 24 58 32 C46 40 40 46 32 58 C24 46 18 40 6 32 C18 24 24 18 32 6Z'/%3E%3Ccircle cx='32' cy='32' r='6'/%3E%3C/g%3E%3C/svg%3E");
-  background-size: 20px 20px;
+/* Azulejos: o padrão inteiro, a barra por baixo da barra de cima e a calçada do rodapé */
+.azulejos {
+  background-color: #f6f1e5;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'56'%20height%3D'56'%20viewBox%3D'0%200%2056%2056'%3E%3Cdefs%3E%3CradialGradient%20id%3D'g'%20cx%3D'.35'%20cy%3D'.3'%20r%3D'.9'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23fffdf7'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23efe8d8'%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'56'%20height%3D'56'%20fill%3D'url(%23g)'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%231f4f8f'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M28%208%20C33%2016%2036%2020%2048%2028%20C36%2036%2033%2040%2028%2048%20C23%2040%2020%2036%208%2028%20C20%2020%2023%2016%2028%208Z'%20fill%3D'%231f4f8f'%20fill-opacity%3D'.12'%2F%3E%3Cpath%20d%3D'M0%2012%20Q8%208%2012%200%20M44%200%20Q48%208%2056%2012%20M56%2044%20Q48%2048%2044%2056%20M12%2056%20Q8%2048%200%2044'%20stroke-opacity%3D'.85'%2F%3E%3C%2Fg%3E%3Cg%20fill%3D'%231f4f8f'%3E%3Ccircle%20cx%3D'28'%20cy%3D'28'%20r%3D'4.5'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'28'%20r%3D'8'%20fill%3D'none'%20stroke%3D'%231f4f8f'%20stroke-width%3D'1.4'%20stroke-opacity%3D'.7'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'15'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'41'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Ccircle%20cx%3D'15'%20cy%3D'28'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Ccircle%20cx%3D'41'%20cy%3D'28'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Cpath%20d%3D'M0%200h6a6%206%200%200%201-6%206Z%20M56%200v6a6%206%200%200%201-6-6Z%20M56%2056h-6a6%206%200%200%201%206-6Z%20M0%2056v-6a6%206%200%200%201%206%206Z'%20fill-opacity%3D'.9'%2F%3E%3C%2Fg%3E%3Crect%20x%3D'.5'%20y%3D'.5'%20width%3D'55'%20height%3D'55'%20fill%3D'none'%20stroke%3D'%23d8cfbd'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E");
+  background-size: 56px 56px;
+}
+
+.barra-azulejo {
+  height: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2028%2028'%3E%3Crect%20width%3D'28'%20height%3D'28'%20fill%3D'%23f6f1e5'%2F%3E%3Crect%20y%3D'0'%20width%3D'28'%20height%3D'3'%20fill%3D'%231f4f8f'%2F%3E%3Crect%20y%3D'25'%20width%3D'28'%20height%3D'3'%20fill%3D'%231f4f8f'%2F%3E%3Cpath%20d%3D'M0%2014%20C7%206%207%206%2014%2014%20S21%2022%2028%2014'%20fill%3D'none'%20stroke%3D'%231f4f8f'%20stroke-width%3D'2.4'%2F%3E%3Ccircle%20cx%3D'7'%20cy%3D'17'%20r%3D'2'%20fill%3D'%231f4f8f'%20fill-opacity%3D'.75'%2F%3E%3Ccircle%20cx%3D'21'%20cy%3D'11'%20r%3D'2'%20fill%3D'%231f4f8f'%20fill-opacity%3D'.75'%2F%3E%3C%2Fsvg%3E");
+  background-size: 28px 28px;
+  background-repeat: repeat-x;
+}
+
+.calcada {
+  height: 40px;
+  background-color: #f4f1ea;
+  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'40'%20viewBox%3D'0%200%20120%2040'%3E%3Cpath%20d%3D'M0%2020%20C20%204%2040%204%2060%2020%20S100%2036%20120%2020%20V40%20H0Z'%20fill%3D'%2326231f'%2F%3E%3Cpath%20d%3D'M0%2030%20C20%2014%2040%2014%2060%2030%20S100%2046%20120%2030'%20fill%3D'none'%20stroke%3D'%23f4f1ea'%20stroke-width%3D'3'%20stroke-dasharray%3D'3%203'%20opacity%3D'.25'%2F%3E%3C%2Fsvg%3E");
+  background-size: 120px 40px;
 }
