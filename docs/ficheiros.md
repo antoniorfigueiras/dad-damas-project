@@ -244,6 +244,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `gameClient.js` | enviar eventos ao servidor WS com resposta, os ritmos, os nomes dos modos, das aberturas e dos motivos de fim |
 | `board.js` | a numeração das casas do tabuleiro |
 | `replay.js` | refaz as posições de um jogo a partir dos lances guardados |
+| `countUp.js` | o saldo de Peões a contar até ao valor novo |
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
 | `payments.js` | os métodos de pagamento e a validação das referências |
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |

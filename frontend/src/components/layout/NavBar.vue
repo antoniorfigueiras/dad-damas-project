@@ -5,6 +5,7 @@ import AppLogo from '@/components/layout/AppLogo.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import { Button } from '@/components/ui/button'
+import { useCountUp } from '@/lib/countUp'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 
@@ -14,6 +15,7 @@ const authStore = useAuthStore()
 const socketStore = useSocketStore()
 
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
+const balance = useCountUp(() => user.value?.coins_balance)
 
 const links = computed(() => [
   { to: '/lobby', label: 'Jogar', also: '/game' },
@@ -77,7 +79,7 @@ async function logout() {
           title="Carteira"
         >
           <CoinIcon />
-          <b class="text-foreground tabular-nums">{{ user.coins_balance }}</b> Peões
+          <b class="text-foreground tabular-nums">{{ balance }}</b> Peões
         </RouterLink>
         <template v-if="user">
           <RouterLink

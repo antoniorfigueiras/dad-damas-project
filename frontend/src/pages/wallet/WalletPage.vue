@@ -6,6 +6,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
+import { useCountUp } from '@/lib/countUp'
 import { useAuthStore } from '@/stores/auth'
 import { useWalletStore } from '@/stores/wallet'
 import { PAYMENT_TYPES, STATUS_LABELS, TRANSACTION_LABELS, isValidReference } from '@/lib/payments'
@@ -27,6 +28,7 @@ const error = ref('')
 const success = ref('')
 
 const info = computed(() => walletStore.info)
+const balance = useCountUp(() => info.value?.balance)
 const currency = computed(() => info.value?.currency ?? 'Peões')
 // Valor do saldo em euros, sem contar a taxa
 const euroValue = computed(() =>
@@ -133,7 +135,7 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
         </div>
         <div>
           <p class="font-heading text-5xl font-bold">
-            {{ info?.balance ?? '–' }}
+            {{ balance ?? '–' }}
             <span class="text-xl font-medium">{{ currency }}</span>
           </p>
           <p v-if="info" class="text-sm text-muted-foreground">

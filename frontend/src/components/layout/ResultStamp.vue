@@ -15,7 +15,7 @@ const COLORS = {
 <template>
   <!-- Carimbo: texto em maiúsculas dentro de uma moldura, ligeiramente torto -->
   <span
-    class="inline-block -rotate-3 rounded-[3px] border-2 border-current px-2 py-px text-xs font-bold tracking-widest whitespace-nowrap uppercase opacity-90"
+    class="carimbo inline-block -rotate-3 rounded-[3px] border-2 border-current px-2 py-px text-xs font-bold tracking-widest whitespace-nowrap uppercase opacity-90"
     :class="COLORS[kind] ?? COLORS.neutral"
   >
     <slot />

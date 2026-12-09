@@ -56,10 +56,25 @@ const rounds = computed(() => {
   }))
 })
 
+// Encontros que mudaram na última atualização (começaram ou já têm vencedor), destacados 1 s
+const changed = ref(new Set())
+const matchState = (m) => `${m.status}:${m.winner_user_id}:${m.player1?.id}:${m.player2?.id}`
+
+function markChanged(before, after) {
+  if (before?.id !== after.id) return
+  const old = new Map(before.matches.map((m) => [m.id, matchState(m)]))
+  const ids = after.matches.filter((m) => old.has(m.id) && old.get(m.id) !== matchState(m))
+  if (!ids.length) return
+  changed.value = new Set(ids.map((m) => m.id))
+  setTimeout(() => (changed.value = new Set()), 1000)
+}
+
 async function load() {
   try {
     const response = await api.get(`/tournaments/${route.params.id}`)
+    const before = tournament.value
     tournament.value = response.data
+    markChanged(before, response.data)
   } catch (e) {
     error.value =
       e.response?.status === 404
@@ -335,7 +350,10 @@ onUnmounted(() => clearInterval(timer))
                   v-for="m in r.matches"
                   :key="m.id"
                   class="relative border bg-white text-sm"
-                  :class="m.status === 'Playing' ? 'border-brick' : 'border-input'"
+                  :class="[
+                    m.status === 'Playing' ? 'border-brick' : 'border-input',
+                    { destaque: changed.has(m.id) },
+                  ]"
                 >
                   <ResultStamp
                     v-if="m.status === 'Playing'"

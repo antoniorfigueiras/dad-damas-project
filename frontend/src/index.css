@@ -1,15 +1,15 @@
 @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Kalam:wght@400;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap');
 
-@import "tailwindcss";
-@import "tw-animate-css";
+@import 'tailwindcss';
+@import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Source Sans 3", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Source Serif 4", Georgia, serif;
-  --font-hand: "Kalam", cursive;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
+  --font-heading: 'Source Serif 4', Georgia, serif;
+  --font-hand: 'Kalam', cursive;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --color-gold: var(--gold);
   --color-azul-pale: var(--azul-pale);
   --color-azul-dark: var(--azul-dark);
@@ -171,4 +171,57 @@
   background-color: #f4f1ea;
   background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'40'%20viewBox%3D'0%200%20120%2040'%3E%3Cpath%20d%3D'M0%2020%20C20%204%2040%204%2060%2020%20S100%2036%20120%2020%20V40%20H0Z'%20fill%3D'%2326231f'%2F%3E%3Cpath%20d%3D'M0%2030%20C20%2014%2040%2014%2060%2030%20S100%2046%20120%2030'%20fill%3D'none'%20stroke%3D'%23f4f1ea'%20stroke-width%3D'3'%20stroke-dasharray%3D'3%203'%20opacity%3D'.25'%2F%3E%3C%2Fsvg%3E");
   background-size: 120px 40px;
+}
+
+/* Animações pequenas da interface */
+@keyframes carimbo {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+}
+.carimbo {
+  animation: carimbo 250ms ease-out backwards;
+}
+
+@keyframes pisca {
+  50% {
+    opacity: 0.45;
+  }
+}
+.pisca {
+  animation: pisca 1s ease-in-out infinite;
+}
+
+@keyframes destaque {
+  from {
+    background-color: color-mix(in oklab, var(--gold) 45%, white);
+  }
+}
+.destaque {
+  animation: destaque 1s ease-out;
+}
+
+/* Mesas do lobby a entrar e a sair (TransitionGroup name="mesa") */
+.mesa-enter-active,
+.mesa-leave-active {
+  transition:
+    opacity 200ms,
+    translate 200ms;
+}
+.mesa-enter-from,
+.mesa-leave-to {
+  opacity: 0;
+  translate: 0 4px;
+}
+
+/* Quem pede menos movimento no sistema não vê animações */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

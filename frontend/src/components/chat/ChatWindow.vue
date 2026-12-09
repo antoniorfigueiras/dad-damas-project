@@ -77,7 +77,7 @@ watch(
         <div
           v-for="message in messages"
           :key="`${message.from.id}-${message.sentAt}`"
-          class="flex"
+          class="flex animate-in duration-150 fade-in slide-in-from-bottom-1"
           :class="{ 'justify-end': message.from.id === currentUserId }"
         >
           <div

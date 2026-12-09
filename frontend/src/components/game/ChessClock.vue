@@ -27,7 +27,7 @@ defineProps({
             :class="
               side.active
                 ? side.ms !== null && side.ms < 10000
-                  ? 'text-[#ff7a5c]'
+                  ? 'pisca text-[#ff7a5c]'
                   : 'text-[#d6f5b0]'
                 : 'text-[#d6f5b0]/45'
             "

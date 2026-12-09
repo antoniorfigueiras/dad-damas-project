@@ -24,6 +24,7 @@ Outros documentos desta pasta:
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Peões, com uma moeda dourada ao lado do valor |
 | Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil |
+| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Peões conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
 | Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:

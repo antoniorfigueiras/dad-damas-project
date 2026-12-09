@@ -294,7 +294,12 @@ const pieceClass = (c) =>
         <p v-if="!gameStore.waitingGames.length" class="text-sm text-muted-foreground">
           Não há mesas livres de momento. Abre uma!
         </p>
-        <ul v-else class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3">
+        <TransitionGroup
+          v-else
+          name="mesa"
+          tag="ul"
+          class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3"
+        >
           <li v-for="g in gameStore.waitingGames" :key="g.id" class="flex flex-col items-center">
             <span
               class="relative z-10 -mb-3 flex max-w-full items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-sm shadow-sm"
@@ -327,7 +332,7 @@ const pieceClass = (c) =>
               Sentar
             </Button>
           </li>
-        </ul>
+        </TransitionGroup>
       </section>
 
       <!-- Jogos a decorrer -->
@@ -347,7 +352,7 @@ const pieceClass = (c) =>
           Ninguém está a jogar neste momento.
         </p>
         <Card v-else class="gap-0 py-0">
-          <ul class="divide-y">
+          <TransitionGroup name="mesa" tag="ul" class="divide-y">
             <li
               v-for="g in gameStore.liveGames"
               :key="g.id"
@@ -373,7 +378,7 @@ const pieceClass = (c) =>
               </span>
               <Button size="sm" variant="outline" @click="openGame(g.id)">Assistir</Button>
             </li>
-          </ul>
+          </TransitionGroup>
         </Card>
         <p class="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
           <BotIcon class="size-3" /> Os jogos contra o bot são privados e não aparecem aqui.

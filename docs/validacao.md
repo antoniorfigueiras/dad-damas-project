@@ -60,6 +60,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | O bot nunca escolhe um lance pior por causa dos cortes na pesquisa | 780 escolhas comparadas com uma pesquisa completa; antes da correção falhava 102 vezes, agora nenhuma |
 | Os 180 jogos do seeder são todos válidos | cada lance passado pelo motor, e o replay comparado com o motor |
 | Aberturas, convites, revanches e chat do jogo funcionam de ponta a ponta | vários clientes Socket.IO ligados ao servidor WS, com uma API simulada |
+| As animações correm e desligam-se com "reduzir movimento" | no Chrome: o carimbo e a entrada da página aparecem no histórico, o saldo passa de 245 para 345 em cerca de 600 ms, e com `prefers-reduced-motion: reduce` a duração fica a 0 |
 | Nenhuma página sai para fora do ecrã no telemóvel | capturas a 390 px de largura das páginas Jogar, jogo, Carteira e torneio |
 
 ---
@@ -160,6 +161,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 |---|---|---|
 | Chat | Duas contas no Chat | As mensagens aparecem na outra janela |
 | Mensagens por ler | A fica em Jogar, B manda uma mensagem | Aparece o número ao lado de "Chat" na janela A |
+| Menos movimento | DevTools, Rendering, "prefers-reduced-motion: reduce", e abrir o Histórico | Os carimbos aparecem logo, sem animação |
 | Fotos no Chat | A tem foto, B não; os dois abrem o Chat | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |
 | Seeder | `php artisan migrate:fresh --seed` e depois `php artisan db:seed` outra vez | Da primeira cria tudo; da segunda avisa que já há jogos e não repete nada |

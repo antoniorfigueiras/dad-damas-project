@@ -69,7 +69,7 @@ const pieceClass = (c) =>
         :class="
           isActiveTurn
             ? clockMs < 10000
-              ? 'bg-brick text-white'
+              ? 'pisca bg-brick text-white'
               : 'bg-[#1a1c17] text-[#d6f5b0]'
             : 'bg-muted text-ink-soft'
         "

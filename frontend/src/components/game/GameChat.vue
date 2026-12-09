@@ -68,7 +68,7 @@ watch(
         <div
           v-for="m in gameStore.chat"
           :key="m.id"
-          class="flex"
+          class="flex animate-in duration-150 fade-in slide-in-from-bottom-1"
           :class="isMine(m) ? 'justify-end' : ''"
         >
           <div
