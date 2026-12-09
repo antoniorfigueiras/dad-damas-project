@@ -24,7 +24,7 @@ Outros documentos desta pasta:
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Peões, com uma moeda dourada ao lado do valor |
 | Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil |
-| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Peões conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
+| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Peões conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
 | Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:
@@ -174,7 +174,7 @@ Decisões que tomámos:
 
 ## 7. Páginas
 
-Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico e Carteira. À direita, a Telefonia (um rádio), o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar.
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico e Carteira. À direita, a Telefonia (um rádio), o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
 
 Os convites para jogar (revanche ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
 
@@ -229,7 +229,7 @@ Precisa de sessão. As mensagens não ficam guardadas.
 ### Telefonia (na barra de cima)
 Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem sessão.
 - O botão do rádio abre um painel. Quando há música ou ambiente a tocar, o rádio fica azul com um ponto dourado.
-- Guitarra portuguesa: 9 faixas instrumentais de Alexandre Bateiras ("Canções da Lua Nova"), com Tocar/Pausa e Seguinte. No fim de uma faixa passa à seguinte.
+- Guitarra portuguesa: 9 faixas instrumentais (Faixa 1 a Faixa 9), com Tocar/Pausa e Seguinte. No fim de uma faixa passa à seguinte.
 - Som de ambiente: Desligado, Jardim, Café, Rua, Elétrico ou Miradouro. Todos gravados em Portugal:
 
   | Ambiente | Fundo | Sons soltos por cima |
@@ -247,11 +247,10 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
 - Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com mute e volume. O mute guarda o volume que lá estava; mexer no volume tira o mute. O mute dos Efeitos é o mesmo que o botão do altifalante no jogo. Ao largar o volume dos Efeitos ouve-se um lance.
 - A música continua ao mudar de página. Durante um jogo nosso baixa para metade, para se ouvirem os lances.
 - O browser não deixa tocar som sem um clique, por isso nada começa sozinho. Ficam guardados no browser a faixa, os três volumes e os mutes.
-- Créditos: no fim do painel, com o autor e a licença de cada som. A música é CC BY-NC-ND 3.0; os sons de ambiente vêm do Freesound (CC0) e do YouTube.
 - Ficheiros em `frontend/public/audio`: a música em AAC a 64 kbps e os sons de ambiente em AAC, todos ao mesmo volume (-26 LUFS).
 
 ### Torneios (`/tournaments`)
-- Os torneios aparecem como cartazes num quadro de cortiça. Cada um tem:
+- Os torneios aparecem como cartazes num quadro de cortiça. Ao abrir a página caem um a um (os primeiros 8) e cada pionés entra com um toque. Cada cartaz tem:
   - um carimbo com o estado: Inscrições abertas, A decorrer, Terminado ou Cancelado;
   - jogadores inscritos, ritmo e inscrição;
   - o prémio do campeão ou, no fim, o nome do campeão;

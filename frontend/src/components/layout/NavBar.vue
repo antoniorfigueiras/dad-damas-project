@@ -1,5 +1,5 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
@@ -7,6 +7,7 @@ import TelefoniaPanel from '@/components/layout/TelefoniaPanel.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import { Button } from '@/components/ui/button'
 import { useCountUp } from '@/lib/countUp'
+import { playSound } from '@/lib/sounds'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
@@ -15,6 +16,16 @@ const authStore = useAuthStore()
 
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
 const balance = useCountUp(() => user.value?.coins_balance)
+
+// Moedas a cair quando o saldo sobe, uma moeda quando desce (não ao entrar na conta)
+watch(
+  () => user.value?.coins_balance,
+  (to, from) => {
+    if (typeof to === 'number' && typeof from === 'number' && to !== from) {
+      playSound(to > from ? 'coins' : 'coin')
+    }
+  },
+)
 
 const links = computed(() => [
   { to: '/lobby', label: 'Jogar', also: '/game' },

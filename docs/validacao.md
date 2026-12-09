@@ -128,7 +128,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Compra | 5 € por MB WAY `915785345` | Mais 45 Peões, e a compra aparece nas transações |
+| Compra | 5 € por MB WAY `915785345` | Mais 45 Peões, com moedas a cair, e a compra aparece nas transações |
 | Conta que não existe | MB WAY `901645932` | Erro, o saldo não muda |
 | Acima do limite | 6 € por MB WAY `915785345` | O gateway recusa (limite de 5 € no MB WAY) |
 | Referência inválida | Escrever `12345` | O botão fica desativado |
@@ -141,7 +141,8 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
 | Criar | `admin@example.com`: Torneios, "Taça de teste", inscrição 10, 4 jogadores | O torneio aparece com "Inscrições abertas" |
-| Inscrição | `test@example.com` e `second@example.com` inscrevem-se | O saldo de cada um desce 10 |
+| Inscrição | `test@example.com` e `second@example.com` inscrevem-se | O saldo de cada um desce 10, com o som de uma moeda |
+| Cartazes | Abrir Torneios a partir de outra página | Os cartazes caem um a um e cada pionés entra com um toque |
 | Começar mais cedo | O admin carrega em "Começar agora" | Com 2 inscritos, o quadro fica só com a final |
 | Jogar | Os dois carregam em "Jogar" | O jogo começa quando os dois estão na página; numa terceira janela aparece em "Ao vivo" |
 | Chegarem ao mesmo tempo | Os dois carregam em "Jogar" quase juntos | Os dois ficam a jogar, nenhum fica a assistir |

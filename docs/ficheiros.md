@@ -214,7 +214,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/CoinIcon.vue` | a moeda dos Peões |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
-| `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) e créditos |
+| `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
 | `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
 | `game/ChessClock.vue` | o relógio de xadrez com os dois tempos |
@@ -249,11 +249,11 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
 | `payments.js` | os métodos de pagamento e a validação das referências |
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |
-| `sounds.js` | os sons do jogo e da mensagem nova, o volume e o botão para os desligar |
+| `sounds.js` | os sons do jogo, da mensagem nova, das moedas e dos pionés, o volume e o botão para os desligar |
 | `title.js` | o título do separador: mensagens por ler e "A tua vez" |
 | `radio.js` | a música da Telefonia: lista de faixas, um só leitor para o site todo, volume, baixar durante o jogo |
 | `ambience.js` | os sons de ambiente: fundo em troços ao acaso, sons soltos, filtro e eco comuns (Web Audio) |
-| `ambienceScenes.js` | o que tem cada ambiente (fundo, sons soltos, de quanto em quanto tempo, volumes) e os créditos |
+| `ambienceScenes.js` | o que tem cada ambiente (fundo, sons soltos, de quanto em quanto tempo, volumes) |
 | `avatar.js` | o endereço da foto de cada jogador |
 | `utils.js` | juntar classes CSS |
 

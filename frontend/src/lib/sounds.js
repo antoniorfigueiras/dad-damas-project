@@ -1,5 +1,6 @@
 // Sons do jogo, feitos na hora com a Web Audio API (não há ficheiros de áudio).
-// Um "toc" de madeira para os lances, dois para as capturas e pequenas melodias no fim.
+// Um "toc" de madeira para os lances, dois para as capturas, pequenas melodias no fim,
+// moedas quando o saldo muda e um pionés quando os cartazes vão para o quadro dos torneios.
 import { ref, watch } from 'vue'
 
 const STORAGE_KEY = 'damas-sound'
@@ -75,6 +76,25 @@ function tone(c, t, freq, length, gain = 0.12) {
   osc.stop(t + length + 0.05)
 }
 
+// Moeda: vários tons metálicos (não harmónicos) que se apagam depressa
+function metal(c, t, freq, gain = 0.06, decay = 0.35) {
+  for (const [ratio, level] of [
+    [1, 1],
+    [2.76, 0.6],
+    [5.4, 0.35],
+    [8.93, 0.2],
+  ]) {
+    const osc = c.createOscillator()
+    osc.frequency.value = freq * ratio
+    const g = c.createGain()
+    g.gain.setValueAtTime(gain * level, t)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + decay / ratio ** 0.3)
+    osc.connect(g).connect(out)
+    osc.start(t)
+    osc.stop(t + decay + 0.05)
+  }
+}
+
 const SOUNDS = {
   pick: (c, t) => knock(c, t, { freq: 420, band: 3800, gain: 0.12, length: 0.03 }),
   move: (c, t) => knock(c, t),
@@ -94,13 +114,33 @@ const SOUNDS = {
     tone(c, t + 0.09, 1175, 0.25, 0.07)
   },
   draw: (c, t) => [440, 554].forEach((f, i) => tone(c, t + i * 0.14, f, 0.4, 0.1)),
+  // Saldo que desce: uma moeda
+  coin: (c, t) => {
+    knock(c, t, { freq: 900, band: 6000, gain: 0.08, length: 0.01 })
+    metal(c, t, 2300)
+  },
+  // Saldo que sobe: moedas a cair umas sobre as outras
+  coins: (c, t) => {
+    let at = t
+    for (let i = 0; i < 7; i++) {
+      knock(c, at, { freq: 900, band: 6000, gain: 0.06, length: 0.01 })
+      metal(c, at, 2000 + Math.random() * 900, 0.05 * (1 - i * 0.08), 0.3)
+      at += 0.04 + Math.random() * 0.07
+    }
+  },
+  // Pionés a entrar na cortiça: um clique e um toque abafado
+  pin: (c, t) => {
+    knock(c, t, { freq: 1200, band: 5000, gain: 0.1, length: 0.012 })
+    knock(c, t + 0.015, { freq: 150, band: 700, gain: 0.3, length: 0.05 })
+  },
 }
 
-export function playSound(name) {
+// delay: segundos até tocar (para sons em sequência, como os pionés)
+export function playSound(name, delay = 0) {
   if (!soundOn.value || !SOUNDS[name]) return
   try {
     const c = audio()
-    SOUNDS[name](c, c.currentTime + 0.01)
+    SOUNDS[name](c, c.currentTime + 0.01 + delay)
   } catch {
     // Sem áudio no browser: o jogo continua sem som
   }

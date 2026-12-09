@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
+import { playSound } from '@/lib/sounds'
 import { TOURNAMENT_SIZES, TOURNAMENT_STATUS, tournamentTime } from '@/lib/tournaments'
 import { useAuthStore } from '@/stores/auth'
 import { useSettingsStore } from '@/stores/settings'
@@ -41,6 +42,8 @@ async function load() {
   try {
     const response = await api.get('/tournaments')
     tournaments.value = response.data
+    // Um "toc" por pionés, quando cada cartaz fica pregado
+    tournaments.value.slice(0, MAX_STAGGER).forEach((_, i) => playSound('pin', pinAt(i)))
   } catch {
     error.value = 'Não foi possível carregar os torneios.'
   } finally {
@@ -74,6 +77,11 @@ onMounted(() => {
 
 // Cartazes um pouco tortos, como se tivessem sido pregados à mão
 const TILT = [-1.2, 0.8, -0.4, 1.1, -0.9, 0.5]
+
+// Os cartazes entram um a um (os primeiros 8; os outros ao mesmo tempo que o 8.º)
+const MAX_STAGGER = 8
+const delayOf = (i) => Math.min(i, MAX_STAGGER - 1) * 0.12
+const pinAt = (i) => delayOf(i) + 0.36
 const ACTION = {
   Open: 'Ver e inscrever',
   Running: 'Ver quadro',
@@ -183,12 +191,12 @@ function kicker(t) {
         <li
           v-for="(t, i) in tournaments"
           :key="t.id"
-          class="relative"
-          :style="{ transform: `rotate(${TILT[i % TILT.length]}deg)` }"
+          class="cartaz relative"
+          :style="{ transform: `rotate(${TILT[i % TILT.length]}deg)`, '--delay': `${delayOf(i)}s` }"
         >
           <!-- Pionés -->
           <span
-            class="absolute -top-2 left-1/2 z-10 size-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#f08a6c,#b8432c)] shadow-[0_2px_3px_rgba(0,0,0,.35)]"
+            class="pione absolute -top-2 left-1/2 z-10 size-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#f08a6c,#b8432c)] shadow-[0_2px_3px_rgba(0,0,0,.35)]"
           />
           <article class="overflow-hidden bg-card shadow-[0_8px_16px_rgba(40,25,10,.3)]">
             <div class="azulejos relative h-16 border-b-[3px] border-primary">
