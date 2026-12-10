@@ -4,6 +4,7 @@ import RegisterPage from '@/pages/auth/RegisterPage.vue'
 import LobbyPage from '@/pages/game/LobbyPage.vue'
 import GamePage from '@/pages/game/GamePage.vue'
 import WalletPage from '@/pages/wallet/WalletPage.vue'
+import ShopPage from '@/pages/shop/ShopPage.vue'
 import ProfilePage from '@/pages/profile/ProfilePage.vue'
 import HistoryPage from '@/pages/history/HistoryPage.vue'
 import ReplayPage from '@/pages/history/ReplayPage.vue'
@@ -86,6 +87,12 @@ const router = createRouter({
       path: '/wallet',
       name: 'wallet',
       component: WalletPage,
+      meta: { requiresAuth: true },
+    },
+    {
+      path: '/shop',
+      name: 'shop',
+      component: ShopPage,
       meta: { requiresAuth: true },
     },
     {

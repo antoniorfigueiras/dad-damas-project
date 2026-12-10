@@ -201,6 +201,7 @@ Todas começam por `/api`.
 | `history/ReplayPage.vue` | replay de um jogo |
 | `wallet/WalletPage.vue` | Carteira |
 | `profile/ProfilePage.vue` | Perfil |
+| `shop/ShopPage.vue` | Loja (a papelaria) |
 | `auth/LoginPage.vue`, `auth/RegisterPage.vue` | Entrar e Criar conta |
 | `NotFoundPage.vue` | Página não encontrada |
 
@@ -230,6 +231,8 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `chat/ChatDock.vue` | as conversas no canto de todas as páginas: barra, lista, janelas, bolhas e, no telemóvel, o ecrã inteiro |
 | `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
 | `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
+| `shop/ShopShelf.vue` | uma prateleira da loja, que se arrasta para o lado |
+| `shop/ShopArticle.vue` | um artigo da montra: caixa, saco, cassete ou embrulho, com a etiqueta do preço |
 | `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos) |
 
 ### Stores (`stores/`)
@@ -240,6 +243,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `game.js` | o jogo atual, o lobby, o nome de convidado, os convites e o chat do jogo |
 | `wallet.js` | saldo e transações; atualiza o saldo da barra de cima |
 | `settings.js` | as regras públicas que vêm da API (moeda, inscrição, prémio) |
+| `shop.js` | a loja: o que há, o que se tem, comprar e escolher o tabuleiro e as peças |
 
 ### Ajudas (`lib/`)
 | Ficheiro | O que faz |
@@ -247,6 +251,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `api.js` | o axios já com o endereço da API e o token |
 | `gameClient.js` | enviar eventos ao servidor WS com resposta, os ritmos, os nomes dos modos, das aberturas e dos motivos de fim |
 | `board.js` | a numeração das casas do tabuleiro |
+| `shop.js` | os nomes e os desenhos (SVG) dos tabuleiros e das peças, e as músicas da loja |
 | `replay.js` | refaz as posições de um jogo a partir dos lances guardados |
 | `countUp.js` | o saldo de Peões a contar até ao valor novo |
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |

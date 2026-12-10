@@ -187,7 +187,7 @@ Decisões que tomámos:
 
 ## 7. Páginas
 
-Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico e Carteira. À direita, a Telefonia (um rádio), o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
 
 Os convites para jogar (revanche ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
 
@@ -299,6 +299,17 @@ Jogos do jogador, 15 por página, com os botões Todos, Competitivos, Casuais e 
   - antes de confirmar mostra quantos Peões se recebem ou quanto sai do saldo.
 - Movimentos num talão, com filtro por tipo e o saldo no fim. As transações pendentes ou falhadas têm o estado por baixo; as falhadas ficam riscadas.
 
+### Loja (`/shop`)
+Uma papelaria portuguesa: toldo às riscas, tabuleta "Papelaria do Clube" e os artigos numa montra de vidro. As regras e os preços estão na secção 5.
+- Separadores: Tudo, Pacotes, Tabuleiros, Peças e Músicas.
+- Em Tudo há uma prateleira por categoria, que se arrasta para o lado (ou com as setas). Nos outros separadores os artigos ficam em prateleiras de 4.
+- Cada artigo tem a etiqueta do preço e um autocolante com o escalão (Básico, Intermédio, Premium). Os tabuleiros vêm numa caixa de jogo, as peças num saco, as músicas numa cassete e os pacotes embrulhados em papel pardo, com o desconto.
+- Só aparece o que ainda não se tem. O que já se comprou está no Perfil, em A minha coleção.
+- Ao escolher um artigo, o balcão mostra o talão e Comprar. Sem saldo, diz quanto falta e leva à Carteira.
+- Depois da compra aparece um aviso; nos tabuleiros e nas peças tem Usar já.
+- Quando já se comprou tudo, a papelaria aparece fechada: estore em baixo, placa "Fechado" e um bilhete do dono.
+- Os administradores não compram.
+
 ### Perfil (`/profile`)
 - Cartão de sócio: número, foto, nome, nickname, rating, Peões e tipo (Jogador ou Administrador).
 - Foto com pré-visualização (JPG, PNG ou GIF até 2 MB).
@@ -323,5 +334,6 @@ Qualquer endereço que não existe mostra "Página não encontrada" e o botão I
 - Lances animados salto a salto, sons do jogo gerados no browser (sem ficheiros de áudio) e peças que se arrastam.
 - Telefonia: guitarra portuguesa e sons de ambiente (jardim, café, rua, elétrico, miradouro) enquanto se navega.
 - Conversas no canto de todas as páginas, com fotos e bolhas.
+- Loja com tabuleiros, peças e músicas, com pacotes e a coleção no Perfil.
 - Cartão de resultado no fim do jogo.
 - Seeder com 30 jogadores, cerca de 140 jogos com lances reais e 5 torneios.

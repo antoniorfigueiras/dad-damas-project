@@ -34,6 +34,7 @@ const links = computed(() => [
     ? [
         { to: '/history', label: 'Histórico' },
         { to: '/wallet', label: 'Carteira' },
+        { to: '/shop', label: 'Loja' },
       ]
     : []),
 ])

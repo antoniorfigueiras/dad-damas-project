@@ -173,6 +173,11 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Preferências | Mudar a faixa, os volumes e os mutes, carregar em F5 | Fica tudo como estava; nada toca até se carregar em Tocar |
 | Telemóvel | DevTools a 390 px: botão redondo, escolher um jogador, Voltar | A lista e a conversa ocupam o ecrã inteiro |
 | Menos movimento | DevTools, Rendering, "prefers-reduced-motion: reduce", e abrir o Histórico | Os carimbos aparecem logo, sem animação |
+| Loja | Jogador com saldo abre a Loja | Aparecem as prateleiras com o que ainda não tem; cada uma arrasta-se para o lado |
+| Comprar | Escolher o pacote Futebol e carregar em Comprar | O saldo desce 205, ouve-se uma moeda, aparece o aviso com Usar já; o Relvado e as Bolas saem da montra; na Carteira aparece um movimento Loja |
+| Sem saldo | Escolher a Coleção completa sem saldo | O balcão diz quantos Peões faltam e leva à Carteira |
+| Pacote com só um em falta | Comprar as Caricas e voltar a Pacotes | O pacote Jardim deixa de aparecer |
+| Papelaria fechada | Comprar tudo | A loja aparece com o estore em baixo e a placa Fechado |
 | Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |
 | Seeder | `php artisan migrate:fresh --seed` e depois `php artisan db:seed` outra vez | Da primeira cria tudo; da segunda avisa que já há jogos e não repete nada |

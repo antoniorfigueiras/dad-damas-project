@@ -1,0 +1,552 @@
+<script setup>
+import { computed, onMounted, ref } from 'vue'
+import { toast } from 'vue-sonner'
+import CoinIcon from '@/components/layout/CoinIcon.vue'
+import ShopArticle from '@/components/shop/ShopArticle.vue'
+import ShopShelf from '@/components/shop/ShopShelf.vue'
+import { Button } from '@/components/ui/button'
+import { BOARDS, PIECES, SONGS } from '@/lib/shop'
+import { useAuthStore } from '@/stores/auth'
+import { useShopStore } from '@/stores/shop'
+
+const authStore = useAuthStore()
+const shop = useShopStore()
+
+const TABS = [
+  { id: 'tudo', label: 'Tudo' },
+  { id: 'pacotes', label: 'Pacotes' },
+  { id: 'tabuleiros', label: 'Tabuleiros' },
+  { id: 'pecas', label: 'Peças' },
+  { id: 'musicas', label: 'Músicas' },
+]
+const tab = ref('tudo')
+const chosen = ref(null)
+const buying = ref(false)
+const error = ref('')
+const loadError = ref('')
+
+const isAdmin = computed(() => authStore.user?.type === 'A')
+const balance = computed(() => authStore.user?.coins_balance ?? 0)
+const priceOf = (id) => shop.items.find((item) => item.id === id)?.price ?? 0
+const byPrice = (list) => [...list].sort((x, y) => x.price - y.price)
+
+// O que ainda não se tem: o que já se comprou fica no Perfil
+const boards = computed(() =>
+  byPrice(
+    BOARDS.filter((b) => b.tier && !shop.has(`board:${b.id}`)).map((b) => ({
+      kind: 'board',
+      id: `board:${b.id}`,
+      key: b.id,
+      name: `Tabuleiro ${b.name}`,
+      tier: b.tier,
+      price: priceOf(`board:${b.id}`),
+    })),
+  ),
+)
+const pieces = computed(() =>
+  byPrice(
+    PIECES.filter((p) => p.tier && !shop.has(`pieces:${p.id}`)).map((p) => ({
+      kind: 'pieces',
+      id: `pieces:${p.id}`,
+      key: p.id,
+      name: `Peças ${p.name}`,
+      tier: p.tier,
+      price: priceOf(`pieces:${p.id}`),
+    })),
+  ),
+)
+const songs = computed(() =>
+  SONGS.filter((s) => !shop.has(`song:${s.id}`)).map((s) => ({
+    kind: 'song',
+    id: `song:${s.id}`,
+    name: s.name,
+    color: s.color,
+    price: priceOf(`song:${s.id}`),
+  })),
+)
+
+const nameOf = (list, id) => list.find((x) => x.id === id)?.name
+
+// Pacotes: só aparecem se faltarem pelo menos 2 artigos; o preço já é só do que falta
+const bundles = computed(() =>
+  byPrice(
+    shop.bundles
+      .filter((b) => b.missing.length >= 2)
+      .map((b) => {
+        // Pacote de um tabuleiro com as peças a condizer (os outros são o Fado e a Coleção completa)
+        const pair = b.items.length === 2
+        const board = pair ? b.items.find((i) => i.startsWith('board:'))?.slice(6) : null
+        const set = pair ? b.items.find((i) => i.startsWith('pieces:'))?.slice(7) : null
+        let description = 'Tudo o que te falta'
+        if (board) description = `Tabuleiro ${nameOf(BOARDS, board)} + peças ${nameOf(PIECES, set)}`
+        else if (b.id === 'fado') {
+          const have = b.items.length - b.missing.length
+          description = `${b.missing.length} músicas${have ? ` (já tens ${have})` : ''}`
+        } else description += ` (${b.missing.length} artigos)`
+        return {
+          kind: 'bundle',
+          id: b.id,
+          name: b.name,
+          price: b.price,
+          fullPrice: b.full_price,
+          discount: b.discount,
+          description,
+          look: board ? { board, pieces: set } : { songs: b.id === 'fado' },
+          use: board ? { board, pieces: set } : null,
+        }
+      }),
+  ),
+)
+
+const shelves = computed(() =>
+  [
+    { id: 'pacotes', label: 'Pacotes', items: bundles.value },
+    { id: 'tabuleiros', label: 'Tabuleiros', items: boards.value },
+    { id: 'pecas', label: 'Peças', items: pieces.value },
+    { id: 'musicas', label: 'Músicas', items: songs.value },
+  ].filter((s) => s.items.length && (tab.value === 'tudo' || tab.value === s.id)),
+)
+
+// Num separador só de uma categoria, os artigos ficam em prateleiras de 4
+function rowsOf(items) {
+  const rows = []
+  for (let i = 0; i < items.length; i += 4) rows.push(items.slice(i, i + 4))
+  return rows
+}
+
+function choose(article) {
+  chosen.value = chosen.value?.id === article.id ? null : article
+  error.value = ''
+}
+
+async function buy() {
+  const article = chosen.value
+  buying.value = true
+  error.value = ''
+  try {
+    await shop.buy(article.kind === 'bundle' ? { bundle: article.id } : { item: article.id })
+    chosen.value = null
+    // Tabuleiro e peças: pode-se passar logo a usar
+    const use =
+      article.kind === 'board'
+        ? { board: article.key }
+        : article.kind === 'pieces'
+          ? { pieces: article.key }
+          : article.use
+    toast.success(`Compraste: ${article.name}.`, {
+      description:
+        article.kind === 'song' || article.id === 'fado'
+          ? 'Já toca na Telefonia.'
+          : 'Fica no teu Perfil, em A minha coleção.',
+      action: use ? { label: 'Usar já', onClick: () => shop.use(use) } : undefined,
+    })
+  } catch (e) {
+    error.value = e.response?.data?.message ?? 'Não foi possível comprar. Tenta outra vez.'
+  } finally {
+    buying.value = false
+  }
+}
+
+onMounted(async () => {
+  if (isAdmin.value) return
+  try {
+    await shop.load()
+  } catch {
+    loadError.value = 'A papelaria não abriu. Tenta outra vez daqui a pouco.'
+  }
+})
+</script>
+
+<template>
+  <div class="loja">
+    <!-- Fachada: toldo, tabuleta e separadores -->
+    <div class="fachada">
+      <div class="toldo" />
+      <div class="tabuleta">
+        <h1>PAPELARIA DO CLUBE</h1>
+        <p>Tabuleiros · Peças · Músicas</p>
+      </div>
+      <div v-if="shop.loaded && !shop.soldOut" class="separadores" role="tablist">
+        <button
+          v-for="t in TABS"
+          :key="t.id"
+          role="tab"
+          :aria-selected="tab === t.id"
+          :class="{ on: tab === t.id }"
+          @click="tab = t.id"
+        >
+          {{ t.label }}
+        </button>
+      </div>
+    </div>
+
+    <div class="montra">
+      <div class="vidro" :class="{ fechada: isAdmin || shop.soldOut }">
+        <p v-if="isAdmin" class="aviso">Os administradores não compram na loja.</p>
+        <p v-else-if="loadError" class="aviso">{{ loadError }}</p>
+        <p v-else-if="!shop.loaded" class="aviso font-hand">a abrir a papelaria…</p>
+
+        <!-- Já se comprou tudo: estore em baixo -->
+        <template v-else-if="shop.soldOut">
+          <div class="estore" />
+          <div class="placa">
+            <h2>FECHADO</h2>
+            <p class="font-hand">Já levaste tudo da papelaria!</p>
+          </div>
+          <div class="bilhete font-hand">
+            Obrigado pela preferência.<br />
+            Voltamos a abrir quando houver novidades.<br />
+            <span class="float-right">— O dono</span>
+          </div>
+        </template>
+
+        <template v-else>
+          <template v-for="shelf in shelves" :key="shelf.id">
+            <ShopShelf
+              v-if="tab === 'tudo'"
+              :label="`${shelf.label} · ${shelf.items.length}`"
+              scroll
+            >
+              <ShopArticle
+                v-for="item in shelf.items"
+                :key="item.id"
+                :article="item"
+                :selected="chosen?.id === item.id"
+                @choose="choose"
+              />
+            </ShopShelf>
+            <template v-else>
+              <ShopShelf
+                v-for="(row, i) in rowsOf(shelf.items)"
+                :key="i"
+                :label="i === 0 ? `${shelf.label} · ${shelf.items.length}` : ''"
+              >
+                <ShopArticle
+                  v-for="item in row"
+                  :key="item.id"
+                  :article="item"
+                  :selected="chosen?.id === item.id"
+                  @choose="choose"
+                />
+              </ShopShelf>
+            </template>
+          </template>
+          <p v-if="!shelves.length" class="aviso font-hand">Já tens tudo desta prateleira.</p>
+        </template>
+      </div>
+    </div>
+
+    <!-- Balcão: saldo e o talão do artigo escolhido -->
+    <div v-if="!isAdmin" class="balcao">
+      <div class="flex items-center gap-2 text-lg">
+        <CoinIcon class="size-5" />
+        No teu porta-moedas: <b class="tabular-nums">{{ balance }} Peões</b>
+      </div>
+
+      <div v-if="chosen" class="flex flex-wrap items-center gap-4">
+        <div class="talao">
+          PAPELARIA DO CLUBE<br />
+          {{ chosen.name }}<br />
+          <b>A PAGAR {{ chosen.price }} P</b>
+        </div>
+        <div class="flex flex-col items-start gap-1">
+          <Button v-if="balance >= chosen.price" :disabled="buying" @click="buy">
+            {{ buying ? 'A comprar…' : `Comprar por ${chosen.price} Peões` }}
+          </Button>
+          <template v-else>
+            <span class="font-hand">Faltam {{ chosen.price - balance }} Peões.</span>
+            <Button as-child size="sm" variant="secondary">
+              <RouterLink to="/wallet">Carregar a carteira</RouterLink>
+            </Button>
+          </template>
+          <span v-if="error" class="text-sm text-[#ffd9d4]">{{ error }}</span>
+        </div>
+      </div>
+      <div v-else class="font-hand text-[17px]">
+        {{
+          shop.soldOut
+            ? 'A tua coleção está toda no Perfil.'
+            : 'Escolhe um artigo da montra. O que já compraste está no teu Perfil.'
+        }}
+      </div>
+    </div>
+  </div>
+</template>
+
+<style scoped>
+.loja {
+  max-width: 1180px;
+  margin: 0 auto;
+}
+.fachada {
+  position: relative;
+  background: #f3ede0;
+  border: 1px solid #d9cdb4;
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  padding-bottom: 18px;
+}
+/* Toldo às riscas verdes e brancas, com a franja recortada */
+.toldo {
+  position: relative;
+  height: 54px;
+  border-radius: 8px 8px 0 0;
+  background: repeating-linear-gradient(90deg, #2f6b4f 0 46px, #f6f1e4 46px 92px);
+  box-shadow: inset 0 -8px 10px rgb(0 0 0 / 0.12);
+}
+.toldo::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 -14px;
+  height: 14px;
+  background:
+    radial-gradient(circle at 23px 0, #2f6b4f 22px, transparent 23px) 0 0 / 92px 14px repeat-x,
+    radial-gradient(circle at 69px 0, #f6f1e4 22px, transparent 23px) 0 0 / 92px 14px repeat-x;
+  filter: drop-shadow(0 3px 2px rgb(0 0 0 / 0.15));
+}
+.tabuleta {
+  margin: 30px auto 0;
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: 10px 40px 12px;
+  background: #1e3b2d;
+  border: 4px solid #b8913f;
+  border-radius: 4px;
+  box-shadow:
+    0 6px 12px rgb(0 0 0 / 0.25),
+    inset 0 0 0 2px #1e3b2d,
+    inset 0 0 0 3px #b8913f;
+  text-align: center;
+}
+.tabuleta h1 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: clamp(20px, 4vw, 34px);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: #e9c874;
+}
+.tabuleta p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: #e9dfc6;
+}
+.separadores {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 20px;
+  padding: 0 12px;
+}
+.separadores button {
+  padding: 6px 18px 7px;
+  background: #fbf8f1;
+  border: 1px solid #cdbf9f;
+  border-radius: 3px;
+  font-family: var(--font-heading);
+  font-size: 16px;
+  color: #55607a;
+  box-shadow: 0 2px 0 #d9cdb4;
+}
+.separadores button.on {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+  box-shadow: 0 2px 0 #163a69;
+}
+.montra {
+  background: #6b4428;
+  padding: 16px;
+  box-shadow: 0 14px 28px rgb(60 35 15 / 0.3);
+}
+/* Vidro da montra, com reflexos */
+.vidro {
+  position: relative;
+  min-height: 300px;
+  padding: 10px 18px 0;
+  background: linear-gradient(180deg, #e6ece9, #dfe6e2);
+  overflow: hidden;
+}
+.vidro::before {
+  content: '';
+  position: absolute;
+  inset: -40% -10%;
+  z-index: 5;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgb(255 255 255 / 0.55) 40%,
+    transparent 46%,
+    transparent 60%,
+    rgb(255 255 255 / 0.35) 61%,
+    transparent 64%
+  );
+  pointer-events: none;
+}
+.vidro.fechada {
+  min-height: 520px;
+}
+.aviso {
+  padding: 80px 0;
+  text-align: center;
+  font-size: 18px;
+  color: #3c4660;
+}
+
+/* Fechada: estore de metal, placa pendurada e bilhete colado */
+.estore {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: repeating-linear-gradient(
+    180deg,
+    #a9adb0 0 22px,
+    #8f9396 22px 24px,
+    #c3c6c8 24px 26px
+  );
+  box-shadow: inset 0 -10px 16px rgb(0 0 0 / 0.25);
+}
+.estore::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0;
+  height: 18px;
+  background: #6f7376;
+}
+.placa {
+  position: absolute;
+  left: 50%;
+  top: 120px;
+  z-index: 8;
+  transform: translateX(-50%) rotate(-3deg);
+  padding: 18px 44px 20px;
+  background: #fffdf6;
+  border: 2px solid #1d2433;
+  text-align: center;
+  white-space: nowrap;
+  box-shadow: 0 8px 16px rgb(0 0 0 / 0.3);
+}
+.placa::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -62px;
+  width: 140px;
+  height: 62px;
+  transform: translateX(-50%);
+  background:
+    linear-gradient(
+        to top left,
+        transparent calc(50% - 1.5px),
+        #4a4a4a calc(50% - 1px),
+        #4a4a4a calc(50% + 1px),
+        transparent calc(50% + 1.5px)
+      )
+      left / 50% 100% no-repeat,
+    linear-gradient(
+        to top right,
+        transparent calc(50% - 1.5px),
+        #4a4a4a calc(50% - 1px),
+        #4a4a4a calc(50% + 1px),
+        transparent calc(50% + 1.5px)
+      )
+      right / 50% 100% no-repeat;
+}
+.placa::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: -68px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  border-radius: 50%;
+  background: #5a5a5a;
+}
+.placa h2 {
+  margin: 0;
+  font-family: var(--font-heading);
+  font-size: 44px;
+  letter-spacing: 0.12em;
+  color: #b0302a;
+}
+.placa p {
+  margin: 6px 0 0;
+  font-size: 20px;
+}
+.bilhete {
+  position: absolute;
+  right: 6%;
+  bottom: 60px;
+  z-index: 8;
+  width: 230px;
+  padding: 14px 16px;
+  background: #fbf3c8;
+  font-size: 17px;
+  line-height: 1.3;
+  transform: rotate(4deg);
+  box-shadow: 0 4px 8px rgb(0 0 0 / 0.25);
+}
+.bilhete::before {
+  content: '';
+  position: absolute;
+  top: -10px;
+  left: 80px;
+  width: 70px;
+  height: 22px;
+  background: rgb(255 255 255 / 0.6);
+  transform: rotate(-4deg);
+}
+
+/* Balcão de madeira com o talão */
+.balcao {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 26px;
+  background: linear-gradient(#8a5a36, #6f4527);
+  color: #f6ecd8;
+  border-radius: 0 0 8px 8px;
+  box-shadow: 0 10px 18px rgb(60 35 15 / 0.3);
+}
+.talao {
+  padding: 8px 14px 14px;
+  background: #fffdf6;
+  color: #1d2433;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  line-height: 1.5;
+  transform: rotate(1.5deg);
+  box-shadow: 0 3px 6px rgb(0 0 0 / 0.25);
+  clip-path: polygon(
+    0 0,
+    100% 0,
+    100% 88%,
+    95% 100%,
+    90% 88%,
+    85% 100%,
+    80% 88%,
+    75% 100%,
+    70% 88%,
+    65% 100%,
+    60% 88%,
+    55% 100%,
+    50% 88%,
+    45% 100%,
+    40% 88%,
+    35% 100%,
+    30% 88%,
+    25% 100%,
+    20% 88%,
+    15% 100%,
+    10% 88%,
+    5% 100%,
+    0 88%
+  );
+}
+</style>
