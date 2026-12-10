@@ -95,7 +95,7 @@ async function savePassword() {
 const deletePassword = ref('')
 
 async function deleteAccount() {
-  if (!confirm('Apagar a conta? Os teus Peões perdem-se e não é possível voltar atrás.')) return
+  if (!confirm('Apagar a conta? As tuas Coroas perdem-se e não é possível voltar atrás.')) return
   const done = await run(deleteState, () => authStore.deleteAccount(deletePassword.value), '')
   if (done) router.push({ name: 'lobby' })
 }
@@ -156,7 +156,7 @@ onUnmounted(() => {
               <template v-if="isPlayer">
                 <dt class="text-xs tracking-wider text-muted-foreground uppercase">Rating</dt>
                 <dd class="font-semibold">{{ user.rating }}</dd>
-                <dt class="text-xs tracking-wider text-muted-foreground uppercase">Peões</dt>
+                <dt class="text-xs tracking-wider text-muted-foreground uppercase">Coroas</dt>
                 <dd class="font-semibold">{{ user.coins_balance }}</dd>
               </template>
             </dl>
@@ -314,7 +314,7 @@ onUnmounted(() => {
         </h2>
         <div class="p-5">
           <p class="text-sm text-ink-soft">
-            Os teus jogos ficam no histórico, mas perdes a conta e os Peões que tiveres.
+            Os teus jogos ficam no histórico, mas perdes a conta e as Coroas que tiveres.
           </p>
           <form class="mt-4 flex flex-wrap items-end gap-3" @submit.prevent="deleteAccount">
             <div class="space-y-2">

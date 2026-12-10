@@ -25,7 +25,7 @@ const error = ref('')
 const busy = ref(false)
 let timer = null
 
-const currency = computed(() => settingsStore.settings?.currency ?? 'Peões')
+const currency = computed(() => settingsStore.settings?.currency ?? 'Coroas')
 const me = computed(() => (authStore.isLoggedIn ? authStore.user : null))
 const isAdmin = computed(() => me.value?.type === 'A')
 const isPlayer = computed(() => me.value?.type === 'P')

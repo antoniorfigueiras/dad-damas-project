@@ -71,7 +71,7 @@ export async function tournamentMatch(matchId) {
 // Devolve { ok, apiGameId } ou { ok: false, error, userId } (userId = jogador sem saldo)
 export async function gameStarted(game) {
   if (!isRegisteredGame(game)) return { ok: true, apiGameId: null };
-  // Competitivos e torneios só começam se ficarem gravados (há Peões e rating em jogo)
+  // Competitivos e torneios só começam se ficarem gravados (há Coroas e rating em jogo)
   const ranked = game.mode !== 'casual';
   if (!hasServiceToken()) return ranked ? { ok: false, error: RANKED_UNAVAILABLE } : { ok: true, apiGameId: null };
 

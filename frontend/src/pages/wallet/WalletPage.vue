@@ -29,7 +29,7 @@ const success = ref('')
 
 const info = computed(() => walletStore.info)
 const balance = useCountUp(() => info.value?.balance)
-const currency = computed(() => info.value?.currency ?? 'Peões')
+const currency = computed(() => info.value?.currency ?? 'Coroas')
 // Valor do saldo em euros, sem contar a taxa
 const euroValue = computed(() =>
   (info.value.balance / info.value.coins_per_euro).toLocaleString('pt-PT', {
@@ -51,7 +51,7 @@ const valueIsValid = computed(
 )
 const referenceIsValid = computed(() => isValidReference(paymentType.value, reference.value))
 
-// Peões recebidos numa compra / custo de um levantamento, já com a taxa
+// Coroas recebidas numa compra / custo de um levantamento, já com a taxa
 const coins = computed(() => {
   if (!info.value || !valueIsValid.value) return null
   const base = value.value * info.value.coins_per_euro

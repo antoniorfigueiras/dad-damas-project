@@ -29,7 +29,7 @@ Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de p
 | Ficheiro | O que confirma |
 |---|---|
 | `ApiTest.php` (5) | registo, login, perfil e logout; uma conta bloqueada não entra; os jogadores não conseguem criar nem alterar jogos; as rotas do servidor WS pedem o token certo; estatísticas e rankings |
-| `WalletTest.php` (15) | a compra credita o valor menos 10%; 9 referências ou valores inválidos são recusados sem chamar o gateway; um pagamento recusado não mexe no saldo; o levantamento debita o valor mais 10%; sem saldo é recusado; levantamento recusado devolve os Peões; cada um só vê a sua carteira; administradores não compram |
+| `WalletTest.php` (15) | a compra credita o valor menos 10%; 9 referências ou valores inválidos são recusados sem chamar o gateway; um pagamento recusado não mexe no saldo; o levantamento debita o valor mais 10%; sem saldo é recusado; levantamento recusado devolve as Coroas; cada um só vê a sua carteira; administradores não compram |
 | `RankedGameTest.php` (11) | prémio e Elo certos; inscrição cobrada aos dois; sem saldo o jogo não começa e ninguém paga; o prémio e o rating só são aplicados uma vez; empate devolve as inscrições; o vencedor tem de ser um dos jogadores; casuais não mexem em nada; reinício do servidor WS interrompe e devolve; contas apagadas continuam a receber; ranking só com quem jogou competitivos |
 | `TournamentTest.php` (12) | só administradores criam; repartição do pote; inscrição paga e arranque com o quadro completo; sem saldo não há inscrição; sair e cancelar devolvem; com 3 jogadores há um isento; torneio jogado até ao fim com prémios; empate repete com cores trocadas e ao segundo passam as Pretas; o jogo só começa com o encontro pronto; jogo interrompido volta a "pronto"; vitória por falta de comparência |
 | `ProfileTest.php` (5) | a foto nova substitui a antiga; só imagens até 2 MB; mudar a password pede a atual; não se apaga a conta a meio de um jogo ou torneio; apagar a conta apaga a foto e um administrador não apaga a sua |
@@ -117,23 +117,23 @@ Com o mesmo `WS_API_TOKEN` na API e no servidor WS.
 
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Inscrição | A e B com pelo menos 10 Peões; A cria um Competitivo e B entra | Os dois ficam com menos 10 Peões |
-| Prémio e rating | A desiste | A desce 16 de rating; B sobe 16 e recebe 18 Peões |
-| Sem saldo | Com uma conta sem Peões, abrir Jogar e escolher Competitivo | O botão fica desativado e aparece "Saldo insuficiente" |
-| Servidor WS reinicia | A meio de um competitivo, parar e voltar a arrancar o servidor WS | O jogo fica interrompido e os dois recebem os 10 Peões |
-| Saldo na barra | Acompanhar o número de Peões na barra de cima | Desce quando o jogo começa e sobe no fim para quem ganha |
+| Inscrição | A e B com pelo menos 10 Coroas; A cria um Competitivo e B entra | Os dois ficam com menos 10 Coroas |
+| Prémio e rating | A desiste | A desce 16 de rating; B sobe 16 e recebe 18 Coroas |
+| Sem saldo | Com uma conta sem Coroas, abrir Jogar e escolher Competitivo | O botão fica desativado e aparece "Saldo insuficiente" |
+| Servidor WS reinicia | A meio de um competitivo, parar e voltar a arrancar o servidor WS | O jogo fica interrompido e os dois recebem as 10 Coroas |
+| Saldo na barra | Acompanhar o número de Coroas na barra de cima | Desce quando o jogo começa e sobe no fim para quem ganha |
 
 ### Carteira
 Com o gateway real da cadeira e a conta `test@example.com`.
 
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Compra | 5 € por MB WAY `915785345` | Mais 45 Peões, com moedas a cair, e a compra aparece nas transações |
+| Compra | 5 € por MB WAY `915785345` | Mais 45 Coroas, com moedas a cair, e a compra aparece nas transações |
 | Conta que não existe | MB WAY `901645932` | Erro, o saldo não muda |
 | Acima do limite | 6 € por MB WAY `915785345` | O gateway recusa (limite de 5 € no MB WAY) |
 | Referência inválida | Escrever `12345` | O botão fica desativado |
-| Levantamento | 2 € para o IBAN `PT50123456781234567812349` | Custa 22 Peões |
-| Levantamento recusado | IBAN `XX50123456781234567812349` | Fica riscado no talão, com "falhada", e os Peões voltam |
+| Levantamento | 2 € para o IBAN `PT50123456781234567812349` | Custa 22 Coroas |
+| Levantamento recusado | IBAN `XX50123456781234567812349` | Fica riscado no talão, com "falhada", e as Coroas voltam |
 | Saldo a mais | Levantar mais do que se tem | "Saldo insuficiente" |
 | Mudar de conta | Abrir a Carteira, sair, entrar com outra conta | Só aparecem os dados da segunda conta |
 
@@ -147,7 +147,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Jogar | Os dois carregam em "Jogar" | O jogo começa quando os dois estão na página; numa terceira janela aparece em "Ao vivo" |
 | Chegarem ao mesmo tempo | Os dois carregam em "Jogar" quase juntos | Os dois ficam a jogar, nenhum fica a assistir |
 | Sair antes de começar | O primeiro volta à página do torneio antes de o segundo entrar | O jogo só começa quando o primeiro voltar a carregar em "Jogar" |
-| Prémios | Um dos jogadores desiste | O torneio termina; o campeão recebe 13 Peões e o finalista 5 |
+| Prémios | Um dos jogadores desiste | O torneio termina; o campeão recebe 13 Coroas e o finalista 5 |
 | Empate | Acabar o jogo empatado | O encontro volta a estar disponível com as cores trocadas |
 
 ### Histórico e replay
@@ -175,7 +175,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Menos movimento | DevTools, Rendering, "prefers-reduced-motion: reduce", e abrir o Histórico | Os carimbos aparecem logo, sem animação |
 | Loja | Jogador com saldo abre a Loja | Aparecem as prateleiras com o que ainda não tem; cada uma arrasta-se para o lado |
 | Comprar | Escolher o pacote Futebol e carregar em Comprar | O saldo desce 205, ouve-se uma moeda, aparece o aviso com Usar já; o Relvado e as Bolas saem da montra; na Carteira aparece um movimento Loja |
-| Sem saldo | Escolher a Coleção completa sem saldo | O balcão diz quantos Peões faltam e leva à Carteira |
+| Sem saldo | Escolher a Coleção completa sem saldo | O balcão diz quantas Coroas faltam e leva à Carteira |
 | Pacote com só um em falta | Comprar as Caricas e voltar a Pacotes | O pacote Jardim deixa de aparecer |
 | Papelaria fechada | Comprar tudo | A loja aparece com o estore em baixo e a placa Fechado |
 | A minha coleção | Depois de comprar o pacote Futebol, ir ao Perfil e escolher o Relvado e as Bolas | Fica "Em uso" em cada um e Como fica mostra o Relvado com as Bolas |

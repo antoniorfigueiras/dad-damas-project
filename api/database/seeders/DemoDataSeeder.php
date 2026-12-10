@@ -15,7 +15,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
-// Dados de exemplo dos últimos 90 dias: jogadores, compras e levantamentos de Peões, jogos
+// Dados de exemplo dos últimos 90 dias: jogadores, compras e levantamentos de Coroas, jogos
 // (casuais, competitivos e interrompidos) e torneios (terminados, cancelado e aberto).
 // Tudo passa pelos serviços da API, com o relógio do Laravel a avançar, por isso saldos,
 // transações, ratings e quadros dos torneios ficam como se os jogos tivessem sido jogados no site.
@@ -160,7 +160,7 @@ class DemoDataSeeder extends Seeder
         $this->purchase($user, [5, 10, 10, 20, 25][random_int(0, 4)], $at->copy()->addMinutes(random_int(2, 90)));
     }
 
-    // Mesmas contas do WalletController: 1 € = 10 Peões, menos a taxa da plataforma
+    // Mesmas contas do WalletController: 1 € = 10 Coroas, menos a taxa da plataforma
     private function purchase(User $user, int $euros, Carbon $at): void
     {
         $this->travel($at);
@@ -176,7 +176,7 @@ class DemoDataSeeder extends Seeder
         ]);
     }
 
-    // Quem tem muitos Peões às vezes levanta uma parte
+    // Quem tem muitas Coroas às vezes levanta uma parte
     private function withdrawal(Carbon $at): void
     {
         $euros = [5, 10, 15][random_int(0, 2)];
@@ -202,7 +202,7 @@ class DemoDataSeeder extends Seeder
         ]);
     }
 
-    // Antes de um jogo competitivo ou de um torneio, quem não tem saldo compra Peões
+    // Antes de um jogo competitivo ou de um torneio, quem não tem saldo compra Coroas
     private function topUp(User $user, int $coins, Carbon $at): void
     {
         $balance = $user->fresh()->coins_balance;

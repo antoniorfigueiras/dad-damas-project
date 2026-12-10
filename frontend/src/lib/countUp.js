@@ -1,6 +1,6 @@
 import { onScopeDispose, ref, watch } from 'vue'
 
-// Número que vai até ao valor novo em 600 ms, em vez de mudar de repente (saldo de Peões)
+// Número que vai até ao valor novo em 600 ms, em vez de mudar de repente (saldo de Coroas)
 export function useCountUp(source, ms = 600) {
   const shown = ref(source())
   let frame = null

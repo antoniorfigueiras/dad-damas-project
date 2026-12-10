@@ -44,7 +44,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/users/me/photo', [UserController::class, 'updatePhoto']);
     Route::delete('/users/me/photo', [UserController::class, 'deletePhoto']);
 
-    // Carteira (Peões)
+    // Carteira (Coroas)
     Route::get('/wallet', [WalletController::class, 'show']);
     Route::get('/wallet/transactions', [WalletController::class, 'transactions']);
     Route::post('/wallet/purchases', [WalletController::class, 'purchase']);

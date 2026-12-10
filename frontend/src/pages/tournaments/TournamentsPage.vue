@@ -24,7 +24,7 @@ const error = ref('')
 const busy = ref(false)
 
 const isAdmin = computed(() => authStore.isLoggedIn && authStore.user?.type === 'A')
-const currency = computed(() => settingsStore.settings?.currency ?? 'Peões')
+const currency = computed(() => settingsStore.settings?.currency ?? 'Coroas')
 
 const form = ref({
   name: '',

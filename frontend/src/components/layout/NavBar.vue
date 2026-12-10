@@ -83,7 +83,7 @@ async function logout() {
           title="Carteira"
         >
           <CoinIcon />
-          <b class="text-foreground tabular-nums">{{ balance }}</b> Peões
+          <b class="text-foreground tabular-nums">{{ balance }}</b> Coroas
         </RouterLink>
         <template v-if="user">
           <RouterLink

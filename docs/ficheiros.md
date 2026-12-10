@@ -52,7 +52,7 @@ Para que serve cada ferramenta que usámos e o que faz cada ficheiro do projeto.
 ### Serviços de fora
 | Serviço | Para que o usamos |
 |---|---|
-| Gateway de pagamentos da cadeira | compras e levantamentos de Peões (`https://dad-payments-api.vercel.app`) |
+| Gateway de pagamentos da cadeira | compras e levantamentos de Coroas (`https://dad-payments-api.vercel.app`) |
 | Google Fonts | as letras Fraunces e Instrument Sans |
 
 ---
@@ -92,7 +92,7 @@ A lógica do dinheiro e dos resultados está aqui, e não nos controllers. O see
 
 | Ficheiro | O que faz |
 |---|---|
-| `Wallet.php` | creditar e debitar Peões. Cada movimento fica registado e o saldo nunca fica negativo, mesmo com dois pedidos ao mesmo tempo |
+| `Wallet.php` | creditar e debitar Coroas. Cada movimento fica registado e o saldo nunca fica negativo, mesmo com dois pedidos ao mesmo tempo |
 | `PaymentGateway.php` | valida as referências (MB WAY, PayPal, IBAN, MB, Visa) e fala com o gateway da cadeira |
 | `GameService.php` | início e fim dos jogos: cobra inscrições, paga prémios, devolve no empate, calcula o Elo. O fim só é tratado uma vez |
 | `TournamentService.php` | inscrições, sorteio do quadro, avanço dos vencedores, repetição nos empates e prémios |
@@ -103,11 +103,11 @@ A lógica do dinheiro e dos resultados está aqui, e não nos controllers. O see
 |---|---|
 | `app/Http/Middleware/EnsureUserIsAdmin.php` | só deixa passar administradores |
 | `app/Http/Middleware/VerifyWsToken.php` | só deixa passar o servidor WS (confirma o `WS_API_TOKEN`) |
-| `app/Exceptions/InsufficientCoinsException.php` | erro "X não tem N Peões para a inscrição." |
+| `app/Exceptions/InsufficientCoinsException.php` | erro "X não tem N Coroas para a inscrição." |
 | `app/Exceptions/PaymentFailedException.php` | erro quando o gateway recusa ou não responde |
 | `app/Models/` | um modelo por tabela: `User`, `Game`, `GameMatch`, `CoinTransaction`, `Tournament`, `TournamentPlayer`, `TournamentMatch`, `UserItem` |
 | `config/games.php` | Elo, rating mínimo, inscrição e prémio dos competitivos, tamanhos e prémios dos torneios |
-| `config/wallet.php` | moeda, Peões por euro, taxa, limites e endereço do gateway |
+| `config/wallet.php` | moeda, Coroas por euro, taxa, limites e endereço do gateway |
 | `config/shop.php` | os artigos da loja com o preço e os pacotes com o desconto |
 | `config/services.php` | onde se lê o `WS_API_TOKEN` |
 | `routes/api.php` | todas as rotas da API |
@@ -135,10 +135,10 @@ Todas começam por `/api`.
 ### Tabelas
 | Tabela | O que guarda |
 |---|---|
-| `users` | contas: tipo (A administrador, P jogador), nickname, foto, bloqueado, saldo de Peões, rating. As contas apagadas ficam marcadas (soft delete), para o histórico dos outros não se estragar |
+| `users` | contas: tipo (A administrador, P jogador), nickname, foto, bloqueado, saldo de Coroas, rating. As contas apagadas ficam marcadas (soft delete), para o histórico dos outros não se estragar |
 | `games` | cada jogo: jogadores (`player1` joga de Brancas), modo, ritmo, abertura, resultado, motivo, lances, capturas, inscrição e variação de rating |
 | `user_items` | o que cada jogador comprou na loja (ex.: `board:azulejo`) e a transação em que pagou |
-| `coin_transactions` | cada movimento de Peões: tipo (inclui `Shop`, as compras na loja), estado, euros, método e referência de pagamento, jogo ou torneio a que se refere |
+| `coin_transactions` | cada movimento de Coroas: tipo (inclui `Shop`, as compras na loja), estado, euros, método e referência de pagamento, jogo ou torneio a que se refere |
 | `tournaments` | torneios: inscrição, tamanho, ritmo, estado, vencedor |
 | `tournament_players` | inscritos em cada torneio: ronda em que saíram, posição final, prémio |
 | `tournament_matches` | encontros do quadro: ronda, posição, jogadores, vencedor, jogo, repetições |
@@ -216,7 +216,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/PageHeader.vue` | o título da página numa placa, com o texto ao lado |
 | `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
 | `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
-| `layout/CoinIcon.vue` | a moeda dos Peões |
+| `layout/CoinIcon.vue` | a moeda das Coroas |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
@@ -254,7 +254,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `board.js` | a numeração das casas do tabuleiro |
 | `shop.js` | os nomes e os desenhos (SVG) dos tabuleiros e das peças, e as músicas da loja |
 | `replay.js` | refaz as posições de um jogo a partir dos lances guardados |
-| `countUp.js` | o saldo de Peões a contar até ao valor novo |
+| `countUp.js` | o saldo de Coroas a contar até ao valor novo |
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
 | `payments.js` | os métodos de pagamento e a validação das referências |
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |

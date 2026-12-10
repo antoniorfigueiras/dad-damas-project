@@ -39,7 +39,7 @@ class WalletController extends Controller
         return response()->json($query->paginate(15));
     }
 
-    // Compra de Peões: o jogador paga X € e recebe X * 10 Peões, menos a taxa da plataforma
+    // Compra de Coroas: o jogador paga X € e recebe X * 10 Coroas, menos a taxa da plataforma
     public function purchase(Request $request)
     {
         $user = $request->user();
@@ -66,7 +66,7 @@ class WalletController extends Controller
         ], 201);
     }
 
-    // Levantamento: o jogador recebe X € e paga X * 10 Peões, mais a taxa da plataforma
+    // Levantamento: o jogador recebe X € e paga X * 10 Coroas, mais a taxa da plataforma
     public function withdraw(Request $request)
     {
         $user = $request->user();

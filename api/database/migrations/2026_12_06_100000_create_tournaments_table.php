@@ -13,7 +13,7 @@ return new class extends Migration
             $table->string('name', 80);
             $table->text('description')->nullable();
 
-            // Inscrição em Peões e número máximo de jogadores (quadro de eliminação direta)
+            // Inscrição em Coroas e número máximo de jogadores (quadro de eliminação direta)
             $table->unsignedInteger('entry_fee')->default(0);
             $table->unsignedTinyInteger('max_players');
 

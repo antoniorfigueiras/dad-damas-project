@@ -69,7 +69,7 @@ function clockOf(color) {
 
 const colorName = (c) => (c === 'w' ? 'Brancas' : 'Pretas')
 
-// Resultado em Peões de um jogo competitivo, do ponto de vista do jogador
+// Resultado em Coroas de um jogo competitivo, do ponto de vista do jogador
 const stakesText = computed(() => {
   const g = game.value
   if (!g?.stakes || g.status !== 'ended' || !isPlayer.value) return ''

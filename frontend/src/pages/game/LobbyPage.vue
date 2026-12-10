@@ -91,7 +91,7 @@ const modeOptions = computed(() => [
     value: 'ranked',
     label: 'Competitivo',
     disabled: !loggedUser.value,
-    title: loggedUser.value ? '' : 'Inicia sessão para jogar a Peões',
+    title: loggedUser.value ? '' : 'Inicia sessão para jogar a Coroas',
   },
   { value: 'bot', label: 'Bot' },
 ])
@@ -187,7 +187,7 @@ const pieceClass = (c) =>
             {{ myName }}
             <template v-if="profile">
               · rating {{ profile.rating }} · {{ profile.coins_balance }}
-              {{ settings?.currency ?? 'Peões' }}
+              {{ settings?.currency ?? 'Coroas' }}
             </template>
           </p>
         </div>

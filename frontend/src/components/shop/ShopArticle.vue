@@ -24,7 +24,7 @@ const bundleArt = computed(() => {
     type="button"
     class="artigo"
     :class="{ escolhido: selected }"
-    :aria-label="`${a.name}, ${a.price} Peões`"
+    :aria-label="`${a.name}, ${a.price} Coroas`"
     :aria-pressed="selected"
     @click="$emit('choose', a)"
   >
@@ -33,7 +33,7 @@ const bundleArt = computed(() => {
 
     <span class="etiqueta font-hand" :class="a.kind">
       <span v-if="a.fullPrice > a.price" class="antes">{{ a.fullPrice }}</span>
-      {{ a.price }} Peões
+      {{ a.price }} Coroas
     </span>
 
     <!-- Tabuleiro: caixa do jogo -->

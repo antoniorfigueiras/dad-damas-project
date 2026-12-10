@@ -1,8 +1,8 @@
 <?php
 
 return [
-    // Nome da moeda virtual e taxa de câmbio (1 € = 10 Peões)
-    'currency' => 'Peões',
+    // Nome da moeda virtual e taxa de câmbio (1 € = 10 Coroas)
+    'currency' => 'Coroas',
     'coins_per_euro' => 10,
 
     // Taxa da plataforma sobre compras e levantamentos (%)

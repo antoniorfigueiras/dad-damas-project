@@ -2,7 +2,7 @@
 
 Plataforma online de Damas Portuguesas, com as regras da Federação Portuguesa de Damas (FPD). Projeto de Desenvolvimento de Aplicações Distribuídas (Engenharia Informática, ESTG/IPLeiria, 2026/27), grupo 37.
 
-Dá para jogar contra outra pessoa, contra o bot ou em torneios, e para assistir a jogos ao vivo. Os jogos competitivos e os torneios pagam-se em Peões, a moeda da plataforma, e contam para o rating.
+Dá para jogar contra outra pessoa, contra o bot ou em torneios, e para assistir a jogos ao vivo. Os jogos competitivos e os torneios pagam-se em Coroas, a moeda da plataforma, e contam para o rating.
 
 Outros documentos desta pasta:
 - [`ficheiros.md`](ficheiros.md): ferramentas usadas e o que faz cada ficheiro;
@@ -22,9 +22,9 @@ Outros documentos desta pasta:
 | Letras | Source Serif 4 nos títulos, Source Sans 3 no resto, JetBrains Mono nos relógios, Kalam (letra de mão) na folha de jogo |
 | Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, damas com coroa |
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
-| Moeda | Peões, com uma moeda dourada ao lado do valor |
+| Moeda | Coroas, com uma moeda dourada ao lado do valor |
 | Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil |
-| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Peões conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
+| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
 | Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:
@@ -36,7 +36,7 @@ Cores, definidas em `frontend/src/index.css`:
 | Tinta | `#1d2433` | texto, rodapé |
 | Azul de azulejo | `#1f4f8f` | botões, links, azulejos, placas |
 | Madeira clara / escura | `#ecd3a6` / `#7b4a28` | casas do tabuleiro |
-| Dourado | `#d9a441` | Peões, último lance, quem tem a vez no relógio |
+| Dourado | `#d9a441` | Coroas, último lance, quem tem a vez no relógio |
 | Verde | `#3f7a55` | vitórias, valores a ganhar |
 | Vermelho tijolo | `#b8432c` | erros, Desistir, derrotas, relógio nos últimos 10 s |
 
@@ -48,7 +48,7 @@ Cores, definidas em `frontend/src/index.css`:
 |---|---|---|---|
 | Como entra | escreve um nome no lobby | regista-se e faz login | conta do seeder (`admin@example.com`) |
 | Casual e contra o bot | sim | sim | sim |
-| Competitivo e torneios | não | sim, paga em Peões | não (não tem Peões nem se inscreve) |
+| Competitivo e torneios | não | sim, paga em Coroas | não (não tem Coroas nem se inscreve) |
 | Assistir a jogos públicos | sim | sim | sim |
 | Chat do jogo | sim | sim | sim |
 | Chat entre jogadores e desafios | não | sim | sim |
@@ -92,7 +92,7 @@ Aberturas sorteadas (Apêndice A): nos jogos casuais e contra o bot pode escolhe
 
 ## 4. Modos de jogo
 
-| Modo | Quem joga | Peões | Rating | Fica guardado |
+| Modo | Quem joga | Coroas | Rating | Fica guardado |
 |---|---|---|---|---|
 | Casual | duas pessoas, com conta ou convidados | não | não | só se os dois tiverem conta |
 | Competitivo | duas pessoas com conta | inscrição de 10, o vencedor recebe 18 | sim | sim |
@@ -113,23 +113,23 @@ Quatro níveis. O 1 joga ao acaso; o 2, o 3 e o 4 veem 2, 4 e 6 meias-jogadas à
 
 ---
 
-## 5. Peões, rating e prémios
+## 5. Coroas, rating e prémios
 
 Valores em `api/config/wallet.php`, `api/config/games.php` e `api/config/shop.php`.
 
 ### Carteira
-- 1 € = 10 Peões. Compra-se e levanta-se de 1 a 99 €, em euros inteiros.
-- Taxa de 10% nas duas operações: comprar 10 € dá 90 Peões, levantar 10 € custa 110 Peões.
+- 1 € = 10 Coroas. Compra-se e levanta-se de 1 a 99 €, em euros inteiros.
+- Taxa de 10% nas duas operações: comprar 10 € dá 90 Coroas, levantar 10 € custa 110 Coroas.
 - Pagamento pelo gateway da cadeira: MB WAY, PayPal, IBAN, Multibanco ou Visa.
 - Fica registado cada movimento (compra, levantamento, inscrição, prémio, reembolso, loja). O saldo não pode ficar negativo.
 
 ### Loja
 - Tabuleiros, peças e músicas. A Madeira e as Clássicas vêm com todas as contas.
 - Cada compra fica na carteira como movimento da loja.
-- Pacotes com 15% de desconto (a Coleção completa tem 25%). Paga-se só o que falta, arredondado aos 5 Peões. Um pacote só se vende se faltarem pelo menos 2 artigos.
+- Pacotes com 15% de desconto (a Coleção completa tem 25%). Paga-se só o que falta, arredondado às 5 Coroas. Um pacote só se vende se faltarem pelo menos 2 artigos.
 - Só se pode usar um tabuleiro ou peças que se tenha. Os administradores não compram.
 
-| Artigo | Preço (Peões) |
+| Artigo | Preço (Coroas) |
 |---|---|
 | Tabuleiros | Cortiça 60, Tasca 80, Mesa de jardim 100, Relvado 120, Azulejo 180, Calçada portuguesa 220, Mármore de Estremoz 250 |
 | Peças | Cortiça 40, Caricas 50, Petiscos 60, Escudos 100, Bolas 120, Faiança 180, Barcelos 200 |
@@ -137,7 +137,7 @@ Valores em `api/config/wallet.php`, `api/config/games.php` e `api/config/shop.ph
 | Pacotes | um tabuleiro com as peças a condizer (7 pacotes), as 8 músicas (Fado) e tudo (Coleção completa) |
 
 ### Competitivos
-- Cada jogador paga 10 Peões quando o jogo começa. Se um não tiver saldo, o jogo não começa e ninguém paga.
+- Cada jogador paga 10 Coroas quando o jogo começa. Se um não tiver saldo, o jogo não começa e ninguém paga.
 - O vencedor recebe 18 (20 do pote menos 10% para a plataforma). No empate, os dois recebem a inscrição de volta.
 - Se o servidor WS for abaixo a meio, ao voltar marca o jogo como interrompido e devolve as inscrições.
 
@@ -149,7 +149,7 @@ Elo, a começar em 1200, com K = 32. Com ratings iguais, quem ganha sobe 16 e qu
 - A inscrição paga-se ao inscrever e é devolvida a quem sai antes do início ou se o torneio for cancelado.
 - O quadro é sorteado no início: quando fica completo, ou antes, se o administrador o começar (com 2 inscritos no mínimo). Se faltarem jogadores, alguns passam a primeira ronda sem jogar.
 - Empate: repete-se com as cores trocadas. Segundo empate: passa quem jogou com as Pretas.
-- Prémios: 10% das inscrições ficam para a plataforma. Do resto, 30% para o finalista, 10% para cada semifinalista derrotado e o que sobra para o campeão. Exemplo com 8 jogadores a 10 Peões: 80 no total, 72 para prémios, campeão 37, finalista 21, semifinalistas 7 cada.
+- Prémios: 10% das inscrições ficam para a plataforma. Do resto, 30% para o finalista, 10% para cada semifinalista derrotado e o que sobra para o campeão. Exemplo com 8 jogadores a 10 Coroas: 80 no total, 72 para prémios, campeão 37, finalista 21, semifinalistas 7 cada.
 
 ---
 
@@ -187,7 +187,7 @@ Decisões que tomámos:
 
 ## 7. Páginas
 
-Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o saldo em Peões, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o saldo em Coroas, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
 
 Os convites para jogar (revanche ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
 
@@ -199,7 +199,7 @@ Os convites para jogar (revanche ou desafio) aparecem no canto superior direito,
   - abertura: Livre, 2 lances ou 3 lances (sorteada; não aparece no competitivo);
   - ritmo (3+2, 5+3, 10+5 ou sem relógio), ou nível do bot (1 a 4);
   - "Pública", só no casual.
-- No competitivo mostra a inscrição e o prémio. Sem Peões suficientes, o botão fica desativado e aparece um link para comprar.
+- No competitivo mostra a inscrição e o prémio. Sem Coroas suficientes, o botão fica desativado e aparece um link para comprar.
 - Mesas livres: quem está à espera, a cor do lugar livre, o modo, o ritmo, a inscrição e a abertura, com o botão Sentar.
 - A decorrer: jogos públicos a decorrer e quantas pessoas estão a ver, com o botão Assistir.
 
@@ -220,7 +220,7 @@ Os convites para jogar (revanche ou desafio) aparecem no canto superior direito,
 - Folha de jogo com os lances escritos à mão e o último marcado.
 - No fim aparece por cima do tabuleiro um cartão com:
   - o resultado ("Ganhaste!", "Perdeste" ou "Empate") e o motivo;
-  - a variação de rating e os Peões ganhos ou perdidos;
+  - a variação de rating e as Coroas ganhas ou perdidas;
   - os botões Revanche, Voltar ao lobby e Ver o tabuleiro.
 
   Quando o jogo fica gravado aparece também Rever jogo.
@@ -270,7 +270,7 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
 
 ### Torneio (`/tournaments/<id>`)
 Atualiza-se a cada 5 segundos.
-- No topo: nome, jogadores, ritmo, inscrição, os Peões no pote e um carimbo com o estado (a decorrer mostra também a ronda).
+- No topo: nome, jogadores, ritmo, inscrição, as Coroas no pote e um carimbo com o estado (a decorrer mostra também a ronda).
 - A tua próxima partida: o adversário e o botão Jogar ou Voltar ao jogo.
 - Inscrição, enquanto está aberto: Inscrever-me ou Sair do torneio. O administrador tem Começar agora e Cancelar torneio.
 - Prémios do campeão, do finalista e dos semifinalistas.
@@ -294,7 +294,7 @@ Jogos do jogador, 15 por página, com os botões Todos, Competitivos, Casuais e 
 - Saldo, com o valor em euros.
 - Comprar ou Levantar:
   - escolhe-se o método, a referência (validada enquanto se escreve) e o valor;
-  - antes de confirmar mostra quantos Peões se recebem ou quanto sai do saldo.
+  - antes de confirmar mostra quantas Coroas se recebem ou quanto sai do saldo.
 - Movimentos num talão, com filtro por tipo e o saldo no fim. As transações pendentes ou falhadas têm o estado por baixo; as falhadas ficam riscadas.
 
 ### Loja (`/shop`)
@@ -309,7 +309,7 @@ Uma papelaria portuguesa: toldo às riscas, tabuleta "Papelaria do Clube" e os a
 - Os administradores não compram.
 
 ### Perfil (`/profile`)
-- Cartão de sócio: número, foto, nome, nickname, rating, Peões e tipo (Jogador ou Administrador).
+- Cartão de sócio: número, foto, nome, nickname, rating, Coroas e tipo (Jogador ou Administrador).
 - Foto com pré-visualização (JPG, PNG ou GIF até 2 MB).
 - Jogos e vitórias.
 - Dados da conta: nome, nickname e email.

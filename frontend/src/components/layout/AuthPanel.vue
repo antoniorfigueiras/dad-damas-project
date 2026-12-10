@@ -29,7 +29,7 @@ const START = initialBoard()
         <ul class="mt-5 space-y-2.5 text-sm">
           <li class="flex gap-2"><span class="text-primary">❦</span> Convidados jogam sem conta</li>
           <li class="flex gap-2">
-            <span class="text-primary">❦</span> Rating e jogos a Peões para quem se regista
+            <span class="text-primary">❦</span> Rating e jogos a Coroas para quem se regista
           </li>
           <li class="flex gap-2">
             <span class="text-primary">❦</span> Revê os teus jogos lance a lance

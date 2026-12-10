@@ -240,7 +240,7 @@ onMounted(async () => {
     <div v-if="!isAdmin" class="balcao">
       <div class="flex items-center gap-2 text-lg">
         <CoinIcon class="size-5" />
-        No teu porta-moedas: <b class="tabular-nums">{{ balance }} Peões</b>
+        No teu porta-moedas: <b class="tabular-nums">{{ balance }} Coroas</b>
       </div>
 
       <div v-if="chosen" class="flex flex-wrap items-center gap-4">
@@ -251,10 +251,10 @@ onMounted(async () => {
         </div>
         <div class="flex flex-col items-start gap-1">
           <Button v-if="balance >= chosen.price" :disabled="buying" @click="buy">
-            {{ buying ? 'A comprar…' : `Comprar por ${chosen.price} Peões` }}
+            {{ buying ? 'A comprar…' : `Comprar por ${chosen.price} Coroas` }}
           </Button>
           <template v-else>
-            <span class="font-hand">Faltam {{ chosen.price - balance }} Peões.</span>
+            <span class="font-hand">Faltam {{ chosen.price - balance }} Coroas.</span>
             <Button as-child size="sm" variant="secondary">
               <RouterLink to="/wallet">Carregar a carteira</RouterLink>
             </Button>

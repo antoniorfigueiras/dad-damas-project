@@ -1,6 +1,6 @@
 <?php
 
-// Loja: tabuleiros, peças e músicas, com o preço em Peões.
+// Loja: tabuleiros, peças e músicas, com o preço em Coroas.
 // Os artigos a 0 vêm com todas as contas.
 return [
     'items' => [
@@ -32,7 +32,7 @@ return [
         'song:povo-que-lavas' => ['name' => 'Música Povo que Lavas no Rio', 'price' => 40],
     ],
 
-    // Pacotes: desconto em % sobre o que falta ao jogador, arredondado aos 5 Peões.
+    // Pacotes: desconto em % sobre o que falta ao jogador, arredondado às 5 Coroas.
     // 'items' => '*' quer dizer todos os artigos pagos.
     'bundles' => [
         'cortica' => ['name' => 'Pacote Cortiça', 'items' => ['board:cortica', 'pieces:cortica'], 'discount' => 15],

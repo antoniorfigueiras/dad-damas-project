@@ -115,7 +115,7 @@ export const useGameStore = defineStore('game', () => {
     if (res.ok) {
       chat.value = res.chat ?? []
       applyState(res.game)
-      // Não conseguiu entrar num jogo à espera (ex.: sem Peões para a inscrição): mostra porquê
+      // Não conseguiu entrar num jogo à espera (ex.: sem Coroas para a inscrição): mostra porquê
       if (!joined.ok && res.game.status === 'waiting') error.value = joined.error
     } else {
       error.value = res.error
@@ -144,7 +144,7 @@ export const useGameStore = defineStore('game', () => {
     game.value = state
     receivedAt.value = Date.now()
 
-    // Peões mudaram (inscrição paga ao começar, prémio quando o resultado fica gravado): atualiza o saldo da barra
+    // As Coroas mudaram (inscrição paga ao começar, prémio quando o resultado fica gravado): atualiza o saldo da barra
     const started = state.status === 'playing' && before?.status !== 'playing'
     const saved = state.ratingChange && !before?.ratingChange
     const authStore = useAuthStore()
