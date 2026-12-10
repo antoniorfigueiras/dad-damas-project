@@ -23,7 +23,7 @@ cd frontend && npm run build                                      # o site compi
 cd frontend && npx eslint src --ignore-pattern "src/components/ui/**"   # o código do site segue as regras
 ```
 
-### API: 52 casos (Pest)
+### API: 50 casos (Pest)
 Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de pagamentos é simulado. Precisam de PHP 8.5.
 
 | Ficheiro | O que confirma |
@@ -34,7 +34,6 @@ Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de p
 | `TournamentTest.php` (12) | só administradores criam; repartição do pote; inscrição paga e arranque com o quadro completo; sem saldo não há inscrição; sair e cancelar devolvem; com 3 jogadores há um isento; torneio jogado até ao fim com prémios; empate repete com cores trocadas e ao segundo passam as Pretas; o jogo só começa com o encontro pronto; jogo interrompido volta a "pronto"; vitória por falta de comparência |
 | `ProfileTest.php` (5) | a foto nova substitui a antiga; só imagens até 2 MB; mudar a password pede a atual; não se apaga a conta a meio de um jogo ou torneio; apagar a conta apaga a foto e um administrador não apaga a sua |
 | `HistoryTest.php` (2) | o histórico mostra só os meus jogos, sem os lances, e filtra por modo; o detalhe traz os lances e um jogo casual só o veem os jogadores |
-| `ExampleTest.php` (1 + 1) | os testes de exemplo do Laravel |
 
 ### Servidor WS: 24 testes (`node --test`)
 Última execução: 24 passam, 0 falham.

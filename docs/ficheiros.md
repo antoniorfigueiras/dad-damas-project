@@ -33,7 +33,7 @@ Para que serve cada ferramenta que usámos e o que faz cada ficheiro do projeto.
 | axios | os pedidos à API |
 | socket.io-client | a ligação ao servidor WS |
 | Tailwind CSS 4 | o estilo das páginas |
-| shadcn-vue (com reka-ui, class-variance-authority e cn) | os componentes base: botões, cartões, tabelas, campos, avatar |
+| shadcn-vue (com reka-ui, class-variance-authority e cn) | os componentes base: botões, cartões, campos, avatar, avisos |
 | tw-animate-css | as animações de entrada das páginas e dos cartões |
 | @lucide/vue | os ícones |
 | @vueuse/core | a janela de escolher ficheiro, na foto de perfil |
@@ -64,7 +64,6 @@ Para que serve cada ferramenta que usámos e o que faz cada ficheiro do projeto.
 | `README.md` | apresentação curta e arranque rápido |
 | `justfile` | atalhos do `just` para build, push e deploy |
 | `database_schema.png` | o esquema da base de dados de que partimos |
-| `UploadKubernet.md` | apontamentos com os comandos de build e push (os mesmos do `justfile`) |
 | `docs/` | esta documentação |
 | `deployment/` | Dockerfiles e ficheiros do Kubernetes (ver a secção 6) |
 
@@ -226,7 +225,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `chat/ChatDock.vue` | as conversas no canto de todas as páginas: barra, lista, janelas, bolhas e, no telemóvel, o ecrã inteiro |
 | `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
 | `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
-| `ui/` | os componentes base do shadcn-vue (botão, cartão, tabela, campo, avatar, …) |
+| `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos) |
 
 ### Stores (`stores/`)
 | Ficheiro | O que guarda |
@@ -236,7 +235,6 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `game.js` | o jogo atual, o lobby, o nome de convidado, os convites e o chat do jogo |
 | `wallet.js` | saldo e transações; atualiza o saldo da barra de cima |
 | `settings.js` | as regras públicas que vêm da API (moeda, inscrição, prémio) |
-| `counter.js` | exemplo que veio com o Vite; não é usado |
 
 ### Ajudas (`lib/`)
 | Ficheiro | O que faz |
@@ -282,6 +280,5 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `kubernetes-ws.yml` | o servidor WS, que vai buscar o `WS_API_TOKEN` ao secret |
 | `kubernetes-vue.yml` | o site |
 | `kubernetes-ingress.yml` | os endereços `web-`, `api-` e `ws-dad-group-37-172.22.21.253.sslip.io` |
-| `extra_examples/kubernetes-mysql.yml` | exemplo com MySQL que veio no projeto de partida; não é usado |
 
 Os passos de deploy estão no [`guia.md`](guia.md), secção 3.
