@@ -73,10 +73,7 @@ onMounted(() => load(1))
 </script>
 
 <template>
-  <PageHeader title="Histórico" subtitle="Os teus jogos">
-    Os jogos que fizeste com outros jogadores, com o resultado e o que ganhaste ou perdeste no
-    rating. Os jogos contra o bot e entre convidados não ficam guardados.
-  </PageHeader>
+  <PageHeader title="Histórico" subtitle="Os teus jogos" />
 
   <ChoiceGroup v-model="mode" :options="MODE_FILTERS" label="Modo" class="mb-4 w-full max-w-md" />
 

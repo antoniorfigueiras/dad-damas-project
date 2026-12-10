@@ -117,7 +117,6 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
 
 <template>
   <PageHeader title="Carteira" :subtitle="`${currency} do clube`">
-    Compra {{ currency }} para jogos competitivos e torneios, ou levanta os teus prémios.
     <template v-if="info">
       1 € = {{ info.coins_per_euro }} {{ currency }}; o clube fica com {{ info.fee_percent }}% em
       compras e levantamentos.

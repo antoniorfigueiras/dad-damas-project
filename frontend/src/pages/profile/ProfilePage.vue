@@ -113,9 +113,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <PageHeader title="Perfil" subtitle="Ficha de sócio">
-    A tua foto e o teu nickname são o que os outros jogadores veem no lobby, no chat e nos torneios.
-  </PageHeader>
+  <PageHeader title="Perfil" subtitle="Ficha de sócio" />
 
   <div
     v-if="user"

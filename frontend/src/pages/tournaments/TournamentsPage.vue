@@ -103,10 +103,7 @@ function kicker(t) {
 </script>
 
 <template>
-  <PageHeader title="Torneios" subtitle="Eliminação direta">
-    Inscreve-te com {{ currency }} e joga a eliminar. O campeão, o finalista e os semifinalistas
-    dividem o pote. Os jogos são públicos.
-  </PageHeader>
+  <PageHeader title="Torneios" subtitle="Eliminação direta" />
 
   <p
     v-if="error"

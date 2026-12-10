@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { BotIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
@@ -140,7 +139,6 @@ const pieceClass = (c) =>
 
 <template>
   <PageHeader title="Sala de jogo" subtitle="Damas portuguesas">
-    Senta-te numa mesa livre, abre uma mesa nova ou fica a ver os jogos que estão a decorrer.
     <template #actions>
       <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
         <span
@@ -234,9 +232,6 @@ const pieceClass = (c) =>
               {{ c.label }}
             </button>
           </div>
-          <p v-if="color === 'w'" class="text-xs text-muted-foreground">
-            As brancas jogam primeiro.
-          </p>
         </div>
 
         <div v-if="mode !== 'ranked'" class="space-y-1.5">
@@ -380,9 +375,6 @@ const pieceClass = (c) =>
             </li>
           </TransitionGroup>
         </Card>
-        <p class="mt-3 flex items-center gap-2 text-xs text-muted-foreground">
-          <BotIcon class="size-3" /> Os jogos contra o bot são privados e não aparecem aqui.
-        </p>
       </section>
     </div>
   </div>
