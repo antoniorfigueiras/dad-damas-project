@@ -79,6 +79,7 @@ Recebem os pedidos, validam os dados e respondem. O trabalho mais pesado está n
 | `AuthController.php` | registo, login e logout. Uma conta bloqueada não entra |
 | `UserController.php` | o próprio perfil: ver, mudar dados e password, foto, apagar a conta |
 | `WalletController.php` | saldo, transações, compras e levantamentos |
+| `ShopController.php` | a loja: catálogo, compras e o tabuleiro e as peças em uso |
 | `GameController.php` | lista de jogos (com filtros) e detalhe de um jogo com os lances, para o replay. Os jogos casuais só os veem os dois jogadores |
 | `MatchController.php` | consulta da tabela `matches` (vinha do esquema inicial) |
 | `TournamentController.php` | lista, detalhe, inscrição e, para o administrador, criar, começar, cancelar e dar vitória por falta de comparência |
@@ -95,6 +96,7 @@ A lógica do dinheiro e dos resultados está aqui, e não nos controllers. O see
 | `PaymentGateway.php` | valida as referências (MB WAY, PayPal, IBAN, MB, Visa) e fala com o gateway da cadeira |
 | `GameService.php` | início e fim dos jogos: cobra inscrições, paga prémios, devolve no empate, calcula o Elo. O fim só é tratado uma vez |
 | `TournamentService.php` | inscrições, sorteio do quadro, avanço dos vencedores, repetição nos empates e prémios |
+| `Shop.php` | o que cada jogador tem, o preço dos pacotes e as compras (débito e artigos na mesma transação) |
 
 ### Outros ficheiros da API
 | Ficheiro | O que faz |
@@ -103,9 +105,10 @@ A lógica do dinheiro e dos resultados está aqui, e não nos controllers. O see
 | `app/Http/Middleware/VerifyWsToken.php` | só deixa passar o servidor WS (confirma o `WS_API_TOKEN`) |
 | `app/Exceptions/InsufficientCoinsException.php` | erro "X não tem N Peões para a inscrição." |
 | `app/Exceptions/PaymentFailedException.php` | erro quando o gateway recusa ou não responde |
-| `app/Models/` | um modelo por tabela: `User`, `Game`, `GameMatch`, `CoinTransaction`, `Tournament`, `TournamentPlayer`, `TournamentMatch` |
+| `app/Models/` | um modelo por tabela: `User`, `Game`, `GameMatch`, `CoinTransaction`, `Tournament`, `TournamentPlayer`, `TournamentMatch`, `UserItem` |
 | `config/games.php` | Elo, rating mínimo, inscrição e prémio dos competitivos, tamanhos e prémios dos torneios |
 | `config/wallet.php` | moeda, Peões por euro, taxa, limites e endereço do gateway |
+| `config/shop.php` | os artigos da loja com o preço e os pacotes com o desconto |
 | `config/services.php` | onde se lê o `WS_API_TOKEN` |
 | `routes/api.php` | todas as rotas da API |
 | `database/migrations/` | as tabelas (ver abaixo) |
@@ -125,6 +128,7 @@ Todas começam por `/api`.
 | Com sessão (carteira) | `GET /wallet`, `GET /wallet/transactions`, `POST /wallet/purchases`, `POST /wallet/withdrawals` |
 | Com sessão (jogos) | `GET /games`, `GET /games/{id}`, `GET /matches`, `GET /matches/{id}` |
 | Com sessão (torneios) | `POST` e `DELETE /tournaments/{id}/registration` |
+| Com sessão (loja) | `GET /shop`, `POST /shop/purchases`, `PUT /users/me/collection` |
 | Administrador | `POST /tournaments`, `POST /tournaments/{id}/start`, `POST /tournaments/{id}/cancel`, `POST /tournament-matches/{id}/walkover` |
 | Só o servidor WS | `GET /ws/users/{id}`, `GET /ws/tournament-matches/{id}`, `POST /ws/games`, `POST /ws/games/{id}/end`, `POST /ws/games/interrupt` |
 
@@ -133,7 +137,8 @@ Todas começam por `/api`.
 |---|---|
 | `users` | contas: tipo (A administrador, P jogador), nickname, foto, bloqueado, saldo de Peões, rating. As contas apagadas ficam marcadas (soft delete), para o histórico dos outros não se estragar |
 | `games` | cada jogo: jogadores (`player1` joga de Brancas), modo, ritmo, abertura, resultado, motivo, lances, capturas, inscrição e variação de rating |
-| `coin_transactions` | cada movimento de Peões: tipo, estado, euros, método e referência de pagamento, jogo ou torneio a que se refere |
+| `user_items` | o que cada jogador comprou na loja (ex.: `board:azulejo`) e a transação em que pagou |
+| `coin_transactions` | cada movimento de Peões: tipo (inclui `Shop`, as compras na loja), estado, euros, método e referência de pagamento, jogo ou torneio a que se refere |
 | `tournaments` | torneios: inscrição, tamanho, ritmo, estado, vencedor |
 | `tournament_players` | inscritos em cada torneio: ronda em que saíram, posição final, prémio |
 | `tournament_matches` | encontros do quadro: ronda, posição, jogadores, vencedor, jogo, repetições |

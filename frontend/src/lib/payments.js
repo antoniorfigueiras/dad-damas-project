@@ -40,6 +40,7 @@ export const TRANSACTION_LABELS = {
   Prize: 'Prémio',
   Refund: 'Reembolso',
   Bonus: 'Bónus',
+  Shop: 'Loja',
 }
 
 export const STATUS_LABELS = {

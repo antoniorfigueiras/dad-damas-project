@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\ShopController;
 use App\Http\Controllers\StatisticsController;
 use App\Http\Controllers\TournamentController;
 use App\Http\Controllers\UserController;
@@ -48,6 +49,11 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/wallet/transactions', [WalletController::class, 'transactions']);
     Route::post('/wallet/purchases', [WalletController::class, 'purchase']);
     Route::post('/wallet/withdrawals', [WalletController::class, 'withdraw']);
+
+    // Loja: tabuleiros, peças e músicas
+    Route::get('/shop', [ShopController::class, 'index']);
+    Route::post('/shop/purchases', [ShopController::class, 'purchase']);
+    Route::put('/users/me/collection', [ShopController::class, 'collection']);
 
     // Jogos e partidas: só leitura, os resultados são gravados pelo servidor WS
     Route::get('/games', [GameController::class, 'index']);

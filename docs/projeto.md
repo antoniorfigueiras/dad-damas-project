@@ -115,13 +115,26 @@ Quatro níveis. O 1 joga ao acaso; o 2, o 3 e o 4 veem 2, 4 e 6 meias-jogadas à
 
 ## 5. Peões, rating e prémios
 
-Valores em `api/config/wallet.php` e `api/config/games.php`.
+Valores em `api/config/wallet.php`, `api/config/games.php` e `api/config/shop.php`.
 
 ### Carteira
 - 1 € = 10 Peões. Compra-se e levanta-se de 1 a 99 €, em euros inteiros.
 - Taxa de 10% nas duas operações: comprar 10 € dá 90 Peões, levantar 10 € custa 110 Peões.
 - Pagamento pelo gateway da cadeira: MB WAY, PayPal, IBAN, Multibanco ou Visa.
-- Fica registado cada movimento (compra, levantamento, inscrição, prémio, reembolso). O saldo não pode ficar negativo.
+- Fica registado cada movimento (compra, levantamento, inscrição, prémio, reembolso, loja). O saldo não pode ficar negativo.
+
+### Loja
+- Tabuleiros, peças e músicas. A Madeira e as Clássicas vêm com todas as contas.
+- Cada compra fica na carteira como movimento da loja.
+- Pacotes com 15% de desconto (a Coleção completa tem 25%). Paga-se só o que falta, arredondado aos 5 Peões. Um pacote só se vende se faltarem pelo menos 2 artigos.
+- Só se pode usar um tabuleiro ou peças que se tenha. Os administradores não compram.
+
+| Artigo | Preço (Peões) |
+|---|---|
+| Tabuleiros | Cortiça 60, Tasca 80, Mesa de jardim 100, Relvado 120, Azulejo 180, Calçada portuguesa 220, Mármore de Estremoz 250 |
+| Peças | Cortiça 40, Caricas 50, Petiscos 60, Escudos 100, Bolas 120, Faiança 180, Barcelos 200 |
+| Músicas | 8 de guitarra portuguesa, 40 cada |
+| Pacotes | um tabuleiro com as peças a condizer (7 pacotes), as 8 músicas (Fado) e tudo (Coleção completa) |
 
 ### Competitivos
 - Cada jogador paga 10 Peões quando o jogo começa. Se um não tiver saldo, o jogo não começa e ninguém paga.

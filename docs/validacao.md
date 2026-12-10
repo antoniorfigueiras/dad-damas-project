@@ -23,7 +23,7 @@ cd frontend && npm run build                                      # o site compi
 cd frontend && npx eslint src --ignore-pattern "src/components/ui/**"   # o código do site segue as regras
 ```
 
-### API: 50 casos (Pest)
+### API: 65 casos (Pest)
 Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de pagamentos é simulado. Precisam de PHP 8.5.
 
 | Ficheiro | O que confirma |
@@ -33,6 +33,7 @@ Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de p
 | `RankedGameTest.php` (11) | prémio e Elo certos; inscrição cobrada aos dois; sem saldo o jogo não começa e ninguém paga; o prémio e o rating só são aplicados uma vez; empate devolve as inscrições; o vencedor tem de ser um dos jogadores; casuais não mexem em nada; reinício do servidor WS interrompe e devolve; contas apagadas continuam a receber; ranking só com quem jogou competitivos |
 | `TournamentTest.php` (12) | só administradores criam; repartição do pote; inscrição paga e arranque com o quadro completo; sem saldo não há inscrição; sair e cancelar devolvem; com 3 jogadores há um isento; torneio jogado até ao fim com prémios; empate repete com cores trocadas e ao segundo passam as Pretas; o jogo só começa com o encontro pronto; jogo interrompido volta a "pronto"; vitória por falta de comparência |
 | `ProfileTest.php` (5) | a foto nova substitui a antiga; só imagens até 2 MB; mudar a password pede a atual; não se apaga a conta a meio de um jogo ou torneio; apagar a conta apaga a foto e um administrador não apaga a sua |
+| `ShopTest.php` (15) | os artigos gratuitos já vêm com a conta; comprar debita e fica na carteira como Loja; não se compra o que já se tem nem o que é gratuito; sem saldo nada muda; artigos e pacotes que não existem são recusados; o pacote cobra só o que falta, com desconto arredondado aos 5; pacote com só um artigo em falta não se vende; a Coleção completa tem 25%; só se usa o que se tem; administradores não compram; a loja pede sessão |
 | `HistoryTest.php` (2) | o histórico mostra só os meus jogos, sem os lances, e filtra por modo; o detalhe traz os lances e um jogo casual só o veem os jogadores |
 
 ### Servidor WS: 24 testes (`node --test`)

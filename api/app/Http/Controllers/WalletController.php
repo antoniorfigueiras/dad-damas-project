@@ -27,7 +27,7 @@ class WalletController extends Controller
     public function transactions(Request $request)
     {
         $request->validate([
-            'type' => 'sometimes|in:Purchase,Withdrawal,EntryFee,Prize,Refund,Bonus',
+            'type' => 'sometimes|in:Purchase,Withdrawal,EntryFee,Prize,Refund,Bonus,Shop',
         ]);
 
         $query = $request->user()->coinTransactions()->latest('id');
