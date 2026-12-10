@@ -1,8 +1,9 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { CrownIcon } from '@lucide/vue'
 import { COORDS, squareAt } from '@/lib/board'
+import { FRAME_PERCENT, boardById, boardSvg, pieceSvg } from '@/lib/shop'
 import { playSound } from '@/lib/sounds'
+import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps({
   board: { type: Array, required: true },
@@ -13,6 +14,14 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['move'])
+
+// Tabuleiro e peças escolhidos no Perfil (cada um vê os seus); sem sessão, os de sempre
+const authStore = useAuthStore()
+const boardId = computed(() => authStore.user?.custom?.board ?? 'madeira')
+const piecesId = computed(() => authStore.user?.custom?.pieces ?? 'classicas')
+const background = computed(() => boardSvg(boardId.value))
+const numberColor = computed(() => boardById(boardId.value).num)
+const pieceArt = (p) => pieceSvg(piecesId.value, p)
 
 const selected = ref(null)
 const partialPath = ref([])
@@ -287,16 +296,9 @@ function onPointerCancel() {
   drag.value = null
 }
 
-function pieceClass(p) {
-  const white = p === 'w' || p === 'W'
-  return white
-    ? 'bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#e6d8b8)] border-black/10 text-amber-600 shadow-[0_3px_0_#b39d73]'
-    : 'bg-[radial-gradient(circle_at_35%_30%,#4b4642,#161412)] border-white/10 text-amber-400 shadow-[0_3px_0_#0b0a09]'
-}
-
 function squareClass(cell) {
-  if (!cell.sq) return 'bg-wood-light'
-  const classes = ['wood-dark']
+  if (!cell.sq) return ''
+  const classes = []
   if (selected.value === cell.sq) classes.push('shadow-[inset_0_0_0_3px_#7fb6e6]')
   else if (lastMoveSquares.value.has(cell.sq))
     classes.push('shadow-[inset_0_0_0_3px_rgba(240,200,90,.65)]')
@@ -309,13 +311,15 @@ function squareClass(cell) {
 </script>
 
 <template>
-  <!-- Moldura de madeira à volta das casas -->
+  <!-- O desenho do tabuleiro (moldura e casas) por baixo; as casas do jogo, transparentes, por cima -->
   <div
-    class="board-frame aspect-square w-full rounded-[5px] p-[2.2%] shadow-[0_14px_28px_rgba(60,35,15,.3)] select-none"
+    class="relative aspect-square w-full rounded-[5px] shadow-[0_14px_28px_rgba(60,35,15,.3)] select-none"
   >
+    <div class="absolute inset-0" aria-hidden="true" v-html="background" />
     <div
       ref="grid"
-      class="relative grid h-full w-full grid-cols-8 grid-rows-8 overflow-hidden"
+      class="absolute grid grid-cols-8 grid-rows-8 overflow-hidden"
+      :style="{ inset: `${FRAME_PERCENT}%` }"
       :class="drag ? 'cursor-grabbing' : ''"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -331,32 +335,28 @@ function squareClass(cell) {
         >
           <span
             v-if="cell.sq"
-            class="pointer-events-none absolute top-px left-1 text-[9px] text-wood-light/55"
+            class="pointer-events-none absolute top-px left-1 text-[9px]"
+            :style="{ color: numberColor }"
           >
             {{ cell.sq }}
           </span>
 
           <div
             v-if="cell.sq && shown[cell.sq]"
-            class="flex size-[78%] items-center justify-center rounded-full border-2 transition duration-200"
+            class="size-[78%] rounded-full transition duration-200"
             :class="[
-              pieceClass(shown[cell.sq]),
               selected === cell.sq && !drag ? '-translate-y-1 scale-110' : '',
               drag?.sq === cell.sq ? 'opacity-30' : '',
               pendingCaptures.has(cell.sq) ? 'opacity-40' : '',
               taken.has(cell.sq) ? 'piece-taken' : '',
               landed === cell.sq ? 'piece-landed' : '',
+              promoted === cell.sq ? 'piece-promoted' : '',
               interactive && movablePieces.has(cell.sq) && !selected
                 ? 'ring-2 ring-sky-300 hover:-translate-y-0.5'
                 : '',
             ]"
-          >
-            <CrownIcon
-              v-if="isKing(shown[cell.sq])"
-              class="size-1/2"
-              :class="promoted === cell.sq ? 'crown-pop' : ''"
-            />
-          </div>
+            v-html="pieceArt(shown[cell.sq])"
+          />
 
           <div
             v-else-if="nextTargets.has(cell.sq)"
@@ -385,12 +385,11 @@ function squareClass(cell) {
       >
         <div
           :key="flying.hop"
-          class="flex size-[78%] items-center justify-center rounded-full border-2"
-          :class="[pieceClass(flying.piece), flying.hop ? 'piece-hop' : '']"
+          class="size-[78%] rounded-full"
+          :class="flying.hop ? 'piece-hop' : ''"
           :style="{ animationDuration: `${flying.ms}ms` }"
-        >
-          <CrownIcon v-if="isKing(flying.piece)" class="size-1/2" />
-        </div>
+          v-html="pieceArt(flying.piece)"
+        />
       </div>
 
       <!-- Peça a ser arrastada -->
@@ -399,27 +398,13 @@ function squareClass(cell) {
         class="pointer-events-none absolute z-20 flex size-[12.5%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
         :style="{ left: `${drag.x}%`, top: `${drag.y}%` }"
       >
-        <div
-          class="flex size-[86%] items-center justify-center rounded-full border-2 drop-shadow-xl"
-          :class="pieceClass(drag.piece)"
-        >
-          <CrownIcon v-if="isKing(drag.piece)" class="size-1/2" />
-        </div>
+        <div class="size-[86%] rounded-full drop-shadow-xl" v-html="pieceArt(drag.piece)" />
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Madeira: moldura com veios e casas escuras com riscas finas */
-.board-frame {
-  background: repeating-linear-gradient(90deg, #4a2a16 0 9px, #55311a 9px 13px, #43260f 13px 22px);
-}
-.wood-dark {
-  background-color: var(--wood-dark);
-  background-image: repeating-linear-gradient(100deg, rgb(0 0 0 / 0.05) 0 3px, transparent 3px 9px);
-}
-
 /* Salto: a peça sobe a meio do caminho e volta a pousar */
 .piece-hop {
   animation: hop ease-in-out both;
@@ -461,16 +446,14 @@ function squareClass(cell) {
   }
 }
 
-/* Promoção: a coroa aparece a rodar */
-.crown-pop {
-  animation: crown 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+/* Promoção: a peça cresce com um brilho dourado e volta ao tamanho */
+.piece-promoted {
+  animation: promoted 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-@keyframes crown {
-  0% {
-    transform: scale(0) rotate(-90deg);
-  }
-  100% {
-    transform: scale(1) rotate(0);
+@keyframes promoted {
+  40% {
+    transform: scale(1.25);
+    filter: drop-shadow(0 0 10px rgb(240 200 90 / 0.9));
   }
 }
 
@@ -478,7 +461,7 @@ function squareClass(cell) {
   .piece-hop,
   .piece-taken,
   .piece-landed,
-  .crown-pop {
+  .piece-promoted {
     animation: none;
   }
 }

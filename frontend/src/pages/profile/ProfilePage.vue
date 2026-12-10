@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
+import MyCollection from '@/components/shop/MyCollection.vue'
 import { api } from '@/lib/api'
 import { useAuthStore } from '@/stores/auth'
 
@@ -337,4 +338,7 @@ onUnmounted(() => {
       </Card>
     </div>
   </div>
+
+  <!-- O que se comprou na papelaria -->
+  <MyCollection v-if="user && isPlayer" class="mt-8" />
 </template>

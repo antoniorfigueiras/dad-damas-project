@@ -178,6 +178,9 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Sem saldo | Escolher a Coleção completa sem saldo | O balcão diz quantos Peões faltam e leva à Carteira |
 | Pacote com só um em falta | Comprar as Caricas e voltar a Pacotes | O pacote Jardim deixa de aparecer |
 | Papelaria fechada | Comprar tudo | A loja aparece com o estore em baixo e a placa Fechado |
+| A minha coleção | Depois de comprar o pacote Futebol, ir ao Perfil e escolher o Relvado e as Bolas | Fica "Em uso" em cada um e Como fica mostra o Relvado com as Bolas |
+| Jogo com a coleção | Com o Relvado e as Bolas em uso, abrir um replay e jogar contra o bot | O tabuleiro e as peças são os escolhidos; noutra conta sem compras vê-se a Madeira com as Clássicas |
+| Música comprada | Comprar a Gaivota, abrir a Telefonia e carregar em Seguinte até ao fim da lista | Depois da Faixa 9 aparece Gaivota, com "Da tua coleção" |
 | Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |
 | Seeder | `php artisan migrate:fresh --seed` e depois `php artisan db:seed` outra vez | Da primeira cria tudo; da segunda avisa que já há jogos e não repete nada |

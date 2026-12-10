@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import {
   PauseIcon,
   PlayIcon,
@@ -9,12 +9,30 @@ import {
   VolumeXIcon,
 } from '@lucide/vue'
 import { AMBIENCES, ambience, setAmbience } from '@/lib/ambience'
-import { currentTrack, music, nextTrack, pauseMusic, playMusic } from '@/lib/radio'
+import { currentTrack, music, nextTrack, pauseMusic, playMusic, setBoughtSongs } from '@/lib/radio'
+import { SONGS } from '@/lib/shop'
 import { playSound, soundOn, soundVolume, toggleSound } from '@/lib/sounds'
+import { useAuthStore } from '@/stores/auth'
+import { useShopStore } from '@/stores/shop'
 
 // Telefonia: música, sons de ambiente e volumes, num painel aberto a partir da barra de cima
 const open = ref(false)
 const panel = ref(null)
+
+// As músicas compradas na loja tocam aqui, junto com as outras
+const authStore = useAuthStore()
+const shop = useShopStore()
+watch(
+  () => authStore.user?.type === 'P' && authStore.user.id,
+  (player) => {
+    if (player && !shop.loaded) shop.load().catch(() => {})
+  },
+  { immediate: true },
+)
+watch(
+  () => shop.owned,
+  (owned) => setBoughtSongs(SONGS.filter((s) => owned.includes(`song:${s.id}`))),
+)
 
 const OPTIONS = [
   { value: '', label: 'Desligado' },
@@ -107,7 +125,9 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
           </button>
           <div class="min-w-0 flex-1">
             <p class="truncate font-semibold">{{ currentTrack().title }}</p>
-            <p class="text-xs text-muted-foreground">Instrumental</p>
+            <p class="text-xs text-muted-foreground">
+              {{ currentTrack().bought ? 'Da tua coleção' : 'Instrumental' }}
+            </p>
           </div>
           <button
             type="button"

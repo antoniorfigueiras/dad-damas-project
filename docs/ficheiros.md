@@ -220,7 +220,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
-| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto |
+| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
 | `game/ChessClock.vue` | o relógio de xadrez com os dois tempos |
 | `game/PlayerBar.vue` | nome, rating e peças capturadas de cada jogador (e o relógio, no telemóvel) |
@@ -232,6 +232,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
 | `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
 | `shop/ShopShelf.vue` | uma prateleira da loja, que se arrasta para o lado |
+| `shop/MyCollection.vue` | A minha coleção, no Perfil: escolher o tabuleiro e as peças, e ver como fica |
 | `shop/ShopArticle.vue` | um artigo da montra: caixa, saco, cassete ou embrulho, com a etiqueta do preço |
 | `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos) |
 
@@ -259,7 +260,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |
 | `sounds.js` | os sons do jogo, da mensagem nova, das moedas e dos pionés, o volume e o botão para os desligar |
 | `title.js` | o título do separador: mensagens por ler e "A tua vez" |
-| `radio.js` | a música da Telefonia: lista de faixas, um só leitor para o site todo, volume, baixar durante o jogo |
+| `radio.js` | a música da Telefonia: lista de faixas (mais as compradas na loja), um só leitor para o site todo, volume, baixar durante o jogo |
 | `ambience.js` | os sons de ambiente: fundo em troços ao acaso, sons soltos, filtro e eco comuns (Web Audio) |
 | `ambienceScenes.js` | o que tem cada ambiente (fundo, sons soltos, de quanto em quanto tempo, volumes) |
 | `avatar.js` | o endereço da foto de cada jogador |
@@ -271,7 +272,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `main.js` | arranca o site; primeiro recupera a sessão, depois mostra as páginas |
 | `App.vue` | a moldura: barra de cima, página atual e os avisos |
 | `index.css` | as cores, as letras e o padrão de azulejo |
-| `../public/audio/musica/` | as faixas de guitarra portuguesa (AAC, 64 kbps) |
+| `../public/audio/musica/` | as faixas de guitarra portuguesa e as 8 músicas da loja, `loja-01` a `loja-08` (AAC, 64 kbps) |
 | `../public/audio/ambiente/` | os fundos (AAC, 48 kbps) e os sons soltos (AAC, 64 kbps) dos ambientes, todos a -26 LUFS |
 | `router/index.js` | as rotas e quais pedem sessão |
 | `../.env.development`, `../.env.production` | os endereços da API e do servidor WS, no PC e no cluster |
