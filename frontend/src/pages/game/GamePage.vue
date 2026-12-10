@@ -144,6 +144,12 @@ function capturedBy(color) {
 watchEffect(() => setStatusTitle(myTurn.value ? 'A tua vez' : ''))
 
 const playing = computed(() => game.value?.status === 'playing' && isPlayer.value)
+
+// Contas de teste: botões para acabar já, contra outra conta de teste ou contra o bot
+const canTestFinish = computed(() => {
+  const other = game.value?.players[opp.value]
+  return playing.value && !!authStore.user?.tester && (other?.bot || other?.tester)
+})
 // A meio de um jogo nosso, a música da Telefonia fica mais baixa
 watchEffect(() => (music.ducked = playing.value))
 const LEAVE_WARNING =
@@ -423,6 +429,16 @@ async function copyLink() {
           <Button variant="destructive" size="sm" @click="handleResign">
             <FlagIcon /> Desistir
           </Button>
+        </div>
+
+        <div
+          v-if="canTestFinish"
+          class="flex flex-wrap items-center gap-2 rounded-md border border-dashed px-3 py-2"
+        >
+          <span class="text-sm text-muted-foreground">Conta de teste:</span>
+          <Button size="sm" variant="outline" @click="gameStore.testFinish('win')">Ganhar</Button>
+          <Button size="sm" variant="outline" @click="gameStore.testFinish('loss')">Perder</Button>
+          <Button size="sm" variant="outline" @click="gameStore.testFinish('draw')">Empatar</Button>
         </div>
 
         <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>

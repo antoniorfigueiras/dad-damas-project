@@ -33,13 +33,14 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | `game:resign` | `{ gameId }` |
 | `game:draw-offer` | `{ gameId }` (com ≤ 8 peças e pelo menos uma dama em cada lado) |
 | `game:draw-answer` | `{ gameId, accept: true\|false }` |
+| `game:test-finish` | `{ gameId, result: 'win'\|'loss'\|'draw' }` – só contas de teste (`config/games.php`), contra outra conta de teste ou contra o bot: acaba o jogo já, como desistência ou empate por acordo |
 | `game:chat` | `{ gameId, text }` – jogadores e espectadores com nome (conta ou convidado); até 200 caracteres, no máximo uma mensagem a cada 0,7 s; não existe nos jogos contra o bot |
 
 ## Servidor → Cliente
 | Evento | Payload |
 |---|---|
 | `game:lobby` | lista de jogos abertos e em curso (públicos) |
-| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, replayId (id do jogo na API, depois de o resultado ficar gravado) ou null, tournament: { id, name, round, rounds, matchId } ou null, opening: { type: '2-move'\|'3-move', number } ou null, invited: { name } ou null (convite à espera do convidado), ... }` (nos competitivos e de torneio cada jogador tem `rating`) |
+| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, replayId (id do jogo na API, depois de o resultado ficar gravado) ou null, tournament: { id, name, round, rounds, matchId } ou null, opening: { type: '2-move'\|'3-move', number } ou null, invited: { name } ou null (convite à espera do convidado), ... }` (nos competitivos e de torneio cada jogador tem `rating`; `tester` diz se é uma conta de teste) |
 | `game:ended` | `{ gameId, result: { winner: 'w'\|'b'\|null, reason } }` |
 | `game:player-away` | `{ gameId, color, graceMs }` |
 | `game:player-back` | `{ gameId, color }` |

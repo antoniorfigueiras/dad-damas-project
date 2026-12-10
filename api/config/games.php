@@ -15,4 +15,8 @@ return [
     'tournament_finalist_percent' => 30,
     'tournament_semifinalist_percent' => 10,
     'tournament_sizes' => [4, 8, 16],
+
+    // Contas de teste: no jogo têm botões para acabar logo com vitória, derrota ou empate
+    // (só contra outra conta de teste ou contra o bot; 4 contas chegam para um torneio)
+    'test_accounts' => ['teste1@example.com', 'teste2@example.com', 'teste3@example.com', 'teste4@example.com'],
 ];

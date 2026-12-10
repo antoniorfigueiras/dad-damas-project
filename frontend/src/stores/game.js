@@ -175,6 +175,14 @@ export const useGameStore = defineStore('game', () => {
     return res
   }
 
+  // Contas de teste: acaba o jogo já ('win' | 'loss' | 'draw')
+  async function testFinish(result) {
+    error.value = ''
+    const res = await emitAck('game:test-finish', { gameId: activeGameId.value, result })
+    if (!res.ok) error.value = res.error
+    return res
+  }
+
   async function answerDraw(accept) {
     error.value = ''
     const res = await emitAck('game:draw-answer', { gameId: activeGameId.value, accept })
@@ -298,6 +306,7 @@ export const useGameStore = defineStore('game', () => {
     resign,
     offerDraw,
     answerDraw,
+    testFinish,
     cancelGame,
     sendChat,
     rematch,

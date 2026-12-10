@@ -38,6 +38,14 @@ test('registo, login, perfil e logout funcionam corretamente', function () {
         ->assertJsonPath('message', 'Sessão terminada com sucesso.');
 });
 
+test('só as contas de teste vêm marcadas como tester', function () {
+    $tester = User::factory()->create(['email' => 'teste1@example.com']);
+    $player = User::factory()->create();
+
+    $this->actingAs($tester)->getJson('/api/users/me')->assertOk()->assertJsonPath('tester', true);
+    $this->actingAs($player)->getJson('/api/users/me')->assertOk()->assertJsonPath('tester', false);
+});
+
 test('utilizador bloqueado não consegue fazer login', function () {
     User::factory()->create([
         'email' => 'bloqueado@example.com',

@@ -9,6 +9,7 @@ Para pôr tudo a correr antes de testar, ver o [`guia.md`](guia.md). As contas d
 | `admin@example.com` | administrador (torneios) |
 | `test@example.com` | jogador com histórico, carteira e torneios já jogados (a melhor para ver dados) |
 | `second@example.com`, `player1@example.com`, `player2@example.com` | outros jogadores |
+| `teste1@example.com` a `teste4@example.com` | contas de teste: começam com 1000 Coroas e no jogo têm os botões Ganhar, Perder e Empatar, para acabar logo um jogo contra outra conta de teste ou contra o bot (também nos torneios) |
 
 Para testar com dois jogadores no mesmo PC: uma janela normal e outra anónima, cada uma com a sua conta.
 
@@ -149,6 +150,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Sair antes de começar | O primeiro volta à página do torneio antes de o segundo entrar | O jogo só começa quando o primeiro voltar a carregar em "Jogar" |
 | Prémios | Um dos jogadores desiste | O torneio termina; o campeão recebe 13 Coroas e o finalista 5 |
 | Empate | Acabar o jogo empatado | O encontro volta a estar disponível com as cores trocadas |
+| Torneio rápido | Torneio de 4 só com `teste1` a `teste4`; em cada encontro um deles carrega em Ganhar | O quadro avança a cada jogo e no fim os prémios são pagos |
 
 ### Histórico e replay
 | O que testar | Como | O que deve acontecer |

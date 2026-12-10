@@ -74,6 +74,7 @@ Todas com a password `password`:
 | `second@example.com` | jogador |
 | `player1@example.com` | jogador |
 | `player2@example.com` | jogador |
+| `teste1@example.com` a `teste4@example.com` | contas de teste: começam com 1000 Coroas e no jogo têm os botões Ganhar, Perder e Empatar, para acabar logo um jogo contra outra conta de teste ou contra o bot (também nos torneios) |
 
 O seeder cria também 30 jogadores de exemplo, com a mesma password e o email `nome.apelido@example.com` (por exemplo `rui.mendes@example.com`). Há ainda cerca de 140 jogos dos últimos 90 dias, compras e levantamentos de Coroas e cinco torneios: três terminados, um cancelado e um com inscrições abertas. A conta `test@example.com` aparece em muitos desses jogos e jogou os torneios terminados, por isso é a melhor para ver o histórico e a carteira.
 

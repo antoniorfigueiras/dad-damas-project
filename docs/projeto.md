@@ -215,6 +215,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
 - Por cima e por baixo do tabuleiro: nome, rating e peças capturadas de cada jogador.
 - Relógio de xadrez com os dois tempos e o incremento. No telemóvel, cada tempo aparece ao lado do nome do jogador.
 - Estado: "A tua vez" ou "Vez de X", o número do lance e, quando há, "Captura obrigatória"; botões Propor empate e Desistir.
+- Contas de teste (`teste1` a `teste4@example.com`): botões Ganhar, Perder e Empatar, contra outra conta de teste ou contra o bot.
 - À espera de adversário: Copiar ligação e Cancelar jogo. Num convite: "À espera que X aceite o convite."
 - Conversa do jogo para jogadores e espectadores, com mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot.
 - Folha de jogo com os lances escritos à mão e o último marcado.

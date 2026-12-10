@@ -5,7 +5,7 @@
 // O servidor é autoritativo: os clientes apenas enviam intenções, cada lance é
 // validado pelo motor de regras FPD e o relógio corre aqui.
 // =============================================================================
-import { getUser, getUsers, isOnline } from '../state/connection.js';
+import { getUser, getUsers, isOnline, isTester } from '../state/connection.js';
 import { userRoom } from './connection.js';
 import { createGame, getGame, allGames, gamesOfPlayer, scheduleCleanup, removeGame } from '../state/games.js';
 import { initialState, play, applyMove, legalMoves, resign, timeout, forfeit, agreeDraw, canOfferDraw, opponent } from '../game/engine.js';
@@ -48,6 +48,7 @@ function publicPlayer(p) {
     guest: !!p.guest,
     bot: !!p.bot,
     rating: p.rating ?? null,
+    tester: !!p.id && isTester(p.id),
     connected: p.bot || p.sockets.size > 0,
   };
 }
@@ -720,6 +721,25 @@ export const handleGameEvents = (ioServer, socket) => {
       game.drawOffer = null;
       broadcastState(game);
     }
+    reply(ack, { ok: true });
+  });
+
+  // Só para as contas de teste: acaba o jogo já, com o resultado escolhido
+  socket.on('game:test-finish', ({ gameId, result } = {}, ack) => {
+    const me = identity(socket);
+    const game = getGame(gameId);
+    const color = game && me && colorOf(game, me.key);
+    if (!color) return fail(ack, 'Não estás a jogar esta partida.');
+    if (!isTester(me.id)) return fail(ack, 'Só as contas de teste podem fazer isto.');
+    if (game.status !== 'playing') return fail(ack, 'O jogo não está a decorrer.');
+    const other = game.players[opponent(color)];
+    if (!other.bot && !(other.id && isTester(other.id))) {
+      return fail(ack, 'Só funciona contra outra conta de teste ou contra o bot.');
+    }
+    if (result === 'win') finish(game, resign(game.state, opponent(color)));
+    else if (result === 'loss') finish(game, resign(game.state, color));
+    else if (result === 'draw') finish(game, agreeDraw(game.state));
+    else return fail(ack, 'Resultado inválido.');
     reply(ack, { ok: true });
   });
 

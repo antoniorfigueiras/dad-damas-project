@@ -14,6 +14,7 @@ async function fetchUser(token) {
     id: user.id,
     name: user.nickname || user.name,
     photo_avatar_filename: user.photo_avatar_filename ?? null,
+    tester: !!user.tester,
   };
 }
 
