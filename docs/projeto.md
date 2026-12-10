@@ -244,24 +244,21 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
 - O botão do rádio abre um painel. Quando há música ou ambiente a tocar, o rádio fica azul com um ponto dourado.
 - Guitarra portuguesa: 9 faixas instrumentais (Faixa 1 a Faixa 9), com Tocar/Pausa e Seguinte. No fim de uma faixa passa à seguinte.
 - As músicas compradas na Loja tocam a seguir às 9 faixas, com o nome e "Da tua coleção" por baixo.
-- Som de ambiente: Desligado, Jardim, Café, Rua, Elétrico ou Miradouro. Todos gravados em Portugal:
+- Som de ambiente: Desligado, Lisboa, Porto, Nazaré, Sintra ou Alentejo. São gravações de 2 horas feitas nesses sítios, sem música:
 
-  | Ambiente | Fundo | Sons soltos por cima |
-  |---|---|---|
-  | Jardim | Jardim da Estrela, Lisboa | pardais, pombos, gaivotas, carrinha da Family Frost, amolador |
-  | Café | quatro cafés, um no Porto e três em Lisboa | chávenas, colheres, máquina de café, um rádio ao longe com o relato da Antena 1 do golo do Éder (Euro 2016) |
-  | Rua | um cruzamento calmo em Lisboa | campainha do elétrico, gaivotas, pombos, sino, amolador, carrinha da Family Frost |
-  | Elétrico | dentro do elétrico 28 | campainha, gaivotas |
-  | Miradouro | Miradouro de Santa Luzia, sobre Alfama | gaivotas, campainha do elétrico, sino, pombos, amolador |
+  | Ambiente | O que se ouve |
+  |---|---|
+  | Lisboa | um passeio a pé pelas ruas da cidade |
+  | Porto | um passeio a pé pelas ruas da cidade |
+  | Nazaré | o mar |
+  | Sintra | um ribeiro na serra, com pássaros |
+  | Alentejo | grilos, à noite |
 
-  - O amolador, a Family Frost e o relato são raros: o amolador passa a cada 4 a 9 minutos, a Family Frost a cada 5 a 12 e o relato toca a cada 7 a 15.
-  - Cada fundo tem cerca de 10 minutos (o do Miradouro, 5) e toca em troços ao acaso de 50 a 110 s, com transições de 5 s.
-  - Os sons soltos tocam em momentos ao acaso, com volume, velocidade e lado (esquerda ou direita) também ao acaso.
-  - Todos passam pelo mesmo filtro e pelo mesmo eco, para parecer que foram gravados no mesmo sítio.
+  - Cada vez que se escolhe um ambiente começa num ponto ao acaso da gravação. No fim volta ao princípio.
 - Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com mute e volume. O mute guarda o volume que lá estava; mexer no volume tira o mute. O mute dos Efeitos é o mesmo que o botão do altifalante no jogo. Ao largar o volume dos Efeitos ouve-se um lance.
 - A música continua ao mudar de página. Durante um jogo nosso baixa para metade, para se ouvirem os lances.
 - O browser não deixa tocar som sem um clique, por isso nada começa sozinho. Ficam guardados no browser a faixa, os três volumes e os mutes.
-- Ficheiros em `frontend/public/audio`: a música em AAC a 64 kbps e os sons de ambiente em AAC, todos ao mesmo volume (-26 LUFS).
+- Ficheiros em `frontend/public/audio`: a música em AAC a 64 kbps; os ambientes em AAC mono a 32 kbps (cerca de 30 MB cada), todos ao mesmo volume (-26 LUFS).
 
 ### Torneios (`/tournaments`)
 - Os torneios aparecem como cartazes num quadro de cortiça. Ao abrir a página caem um a um (os primeiros 8) e cada pionés entra com um toque. Cada cartaz tem:
@@ -338,7 +335,7 @@ Qualquer endereço que não existe mostra "Página não encontrada" e o botão I
 - Aberturas sorteadas da lista da FPD.
 - Revanche no fim do jogo, com cores trocadas, e desafios a partir do chat.
 - Lances animados salto a salto, sons do jogo gerados no browser (sem ficheiros de áudio) e peças que se arrastam.
-- Telefonia: guitarra portuguesa e sons de ambiente (jardim, café, rua, elétrico, miradouro) enquanto se navega.
+- Telefonia: guitarra portuguesa e sons de ambiente (Lisboa, Porto, Nazaré, Sintra, Alentejo) enquanto se navega.
 - Conversas no canto de todas as páginas, com fotos e bolhas.
 - Loja com tabuleiros, peças e músicas, com pacotes e a coleção no Perfil.
 - Cartão de resultado no fim do jogo.

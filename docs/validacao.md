@@ -167,7 +167,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Telefonia: música | Rádio da barra de cima, Tocar, depois Seguinte | Toca a faixa mostrada; Seguinte muda de faixa; o rádio fica azul com o ponto dourado |
 | Música entre páginas | Com música a tocar, ir a Torneios e depois a Carteira | A música não pára nem recomeça |
 | Música no jogo | Com música a tocar, começar um jogo | A música baixa para metade; ao sair do jogo volta ao volume escolhido |
-| Ambientes | Escolher Jardim, Café, Rua, Elétrico e Miradouro, um de cada vez, e ouvir 2 minutos | Os sons mudam com uma transição suave; os sons soltos não se repetem sempre iguais |
+| Ambientes | Escolher Lisboa, Porto, Nazaré, Sintra e Alentejo, um de cada vez | Cada um começa logo e sem música; ao voltar a escolher o mesmo, começa noutro ponto da gravação |
 | Desligar | Escolher Desligado e carregar em Pausa | Deixa de haver som e o rádio volta ao normal |
 | Volumes | Música baixa, Ambiente sem som (mute), Efeitos no máximo; fazer um lance | A música ouve-se baixa, o ambiente não se ouve e o lance ouve-se alto |
 | Preferências | Mudar a faixa, os volumes e os mutes, carregar em F5 | Fica tudo como estava; nada toca até se carregar em Tocar |

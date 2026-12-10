@@ -261,8 +261,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `sounds.js` | os sons do jogo, da mensagem nova, das moedas e dos pionés, o volume e o botão para os desligar |
 | `title.js` | o título do separador: mensagens por ler e "A tua vez" |
 | `radio.js` | a música da Telefonia: lista de faixas (mais as compradas na loja), um só leitor para o site todo, volume, baixar durante o jogo |
-| `ambience.js` | os sons de ambiente: fundo em troços ao acaso, sons soltos, filtro e eco comuns (Web Audio) |
-| `ambienceScenes.js` | o que tem cada ambiente (fundo, sons soltos, de quanto em quanto tempo, volumes) |
+| `ambience.js` | os sons de ambiente: a lista, um só leitor que começa num ponto ao acaso da gravação, volume |
 | `avatar.js` | o endereço da foto de cada jogador |
 | `utils.js` | juntar classes CSS |
 
@@ -273,7 +272,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `App.vue` | a moldura: barra de cima, página atual e os avisos |
 | `index.css` | as cores, as letras e o padrão de azulejo |
 | `../public/audio/musica/` | as faixas de guitarra portuguesa e as 8 músicas da loja, `loja-01` a `loja-08` (AAC, 64 kbps) |
-| `../public/audio/ambiente/` | os fundos (AAC, 48 kbps) e os sons soltos (AAC, 64 kbps) dos ambientes, todos a -26 LUFS |
+| `../public/audio/ambiente/` | os 5 ambientes, 2 horas cada (AAC mono, 32 kbps, -26 LUFS) |
 | `router/index.js` | as rotas e quais pedem sessão |
 | `../.env.development`, `../.env.production` | os endereços da API e do servidor WS, no PC e no cluster |
 | `../nginx.conf` | o servidor web dentro da imagem do site |
