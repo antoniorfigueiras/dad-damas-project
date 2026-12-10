@@ -170,7 +170,7 @@ onUnmounted(() => {
   gameStore.leaveGame()
 })
 
-// Revanche ou convite aceite: muda de jogo sem sair da página
+// Desforra ou convite aceite: muda de jogo sem sair da página
 watch(gameId, (id) => {
   if (!id) return
   gameStore.leaveGame()
@@ -441,7 +441,7 @@ async function copyLink() {
             :disabled="rematchBusy"
             @click="handleRematch"
           >
-            <RotateCcwIcon /> Revanche
+            <RotateCcwIcon /> Desforra
           </Button>
           <Button
             v-if="game.replayId && isPlayer && authStore.isLoggedIn"

@@ -181,7 +181,7 @@ Decisões que tomámos:
 - Se o fim de um jogo chegar duas vezes à API, a segunda é ignorada, para o prémio não ser pago duas vezes.
 - No cluster, a base de dados e as fotos ficam num volume próprio, que não se perde quando o pod reinicia.
 - O token fica guardado no browser, por isso um F5 não termina a sessão. Se a API não responder quando o site abre, o site tenta outra vez de 10 em 10 segundos.
-- Jogos a decorrer, lobby, chat privado e chat dos jogos existem só na memória do servidor WS. Um jogo terminado fica lá 5 minutos (para mostrar o resultado e permitir a revanche) e depois só existe na API.
+- Jogos a decorrer, lobby, chat privado e chat dos jogos existem só na memória do servidor WS. Um jogo terminado fica lá 5 minutos (para mostrar o resultado e permitir a desforra) e depois só existe na API.
 
 ---
 
@@ -189,7 +189,7 @@ Decisões que tomámos:
 
 Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o saldo em Coroas, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
 
-Os convites para jogar (revanche ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
+Os convites para jogar (desforra ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
 
 ### Jogar (`/lobby`, ou `/`)
 - Sem sessão nem nome: pede um nome de convidado, ou para iniciar sessão.
@@ -221,7 +221,7 @@ Os convites para jogar (revanche ou desafio) aparecem no canto superior direito,
 - No fim aparece por cima do tabuleiro um cartão com:
   - o resultado ("Ganhaste!", "Perdeste" ou "Empate") e o motivo;
   - a variação de rating e as Coroas ganhas ou perdidas;
-  - os botões Revanche, Voltar ao lobby e Ver o tabuleiro.
+  - os botões Desforra, Voltar ao lobby e Ver o tabuleiro.
 
   Quando o jogo fica gravado aparece também Rever jogo.
 - O título do separador passa a "A tua vez" quando estamos noutra aba. Sair a meio do jogo pede confirmação.
@@ -332,11 +332,13 @@ Qualquer endereço que não existe mostra "Página não encontrada" e o botão I
 ## 8. Extras (além do enunciado)
 
 - Chat dentro do jogo, para jogadores e espectadores.
-- Aberturas sorteadas da lista da FPD.
-- Revanche no fim do jogo, com cores trocadas, e desafios a partir do chat.
+- Conversas no canto de todas as páginas, com fotos, bolhas e mensagens por ler.
+- Aberturas sorteadas da lista da FPD (43 a 2 lances e 301 a 3 lances), no casual e contra o bot.
+- Desforra no fim do jogo, com cores trocadas e a mesma abertura, e desafios a partir do chat.
+- Bot com 4 níveis.
+- Replay dos jogos lance a lance.
+- 60 s para voltar a um jogo depois de perder a ligação; depois disso perde por abandono.
 - Lances animados salto a salto, sons do jogo gerados no browser (sem ficheiros de áudio) e peças que se arrastam.
+- Cartão de resultado no fim do jogo, com o rating e as Coroas ganhas ou perdidas.
 - Telefonia: guitarra portuguesa e sons de ambiente (Lisboa, Porto, Nazaré, Sintra, Alentejo) enquanto se navega.
-- Conversas no canto de todas as páginas, com fotos e bolhas.
 - Loja com tabuleiros, peças e músicas, com pacotes e a coleção no Perfil.
-- Cartão de resultado no fim do jogo.
-- Seeder com 30 jogadores, cerca de 140 jogos com lances reais e 5 torneios.

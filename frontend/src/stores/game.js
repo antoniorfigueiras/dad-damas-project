@@ -186,7 +186,7 @@ export const useGameStore = defineStore('game', () => {
     return emitAck('game:chat', { gameId: activeGameId.value, text })
   }
 
-  // Revanche no fim do jogo: devolve o id do jogo novo (ou do que o adversário já criou)
+  // Desforra no fim do jogo: devolve o id do jogo novo (ou do que o adversário já criou)
   async function rematch() {
     error.value = ''
     const res = await emitAck('game:rematch', { gameId: activeGameId.value })
@@ -244,11 +244,11 @@ export const useGameStore = defineStore('game', () => {
     cancelledGameId.value = gameId
   })
 
-  // Convite para uma revanche ou um desafio: fica no ecrã até se responder
+  // Convite para uma desforra ou um desafio: fica no ecrã até se responder
   socket.on('game:invite', (invite) => {
     const details = [MODE_LABELS[invite.mode], timeLabel(invite.timeControl)]
     if (invite.opening) details.push(openingLabel(invite.opening.type, invite.opening.number))
-    toast(`${invite.from} ${invite.kind === 'rematch' ? 'pede uma revanche' : 'desafia-te para um jogo'}`, {
+    toast(`${invite.from} ${invite.kind === 'rematch' ? 'pede uma desforra' : 'desafia-te para um jogo'}`, {
       id: invite.gameId,
       description: details.join(' · '),
       duration: Infinity,

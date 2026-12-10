@@ -156,7 +156,7 @@ Todas começam por `/api`.
 | `api.js` | faz os pedidos à API. Nunca lança erro, devolve sempre `{ ok, status, data }` |
 | `events/connection.js` | quando alguém se liga: confirma o token na API, mantém a lista de quem está online |
 | `events/chat.js` | o chat privado entre jogadores |
-| `events/game.js` | tudo o que é jogo: lobby, criar e entrar, lances, relógios, empates, desistências, abandono, espectadores, chat do jogo, revanche, desafios e torneios |
+| `events/game.js` | tudo o que é jogo: lobby, criar e entrar, lances, relógios, empates, desistências, abandono, espectadores, chat do jogo, desforra, desafios e torneios |
 | `game/engine.js` | o motor das regras da FPD. Não depende de nada: recebe uma posição e devolve os lances legais e a posição seguinte |
 | `game/bot.js` | o bot (minimax com cortes alfa-beta, 4 níveis) |
 | `game/openings.js` | as 43 aberturas a 2 lances e as 301 a 3 lances da FPD, e o código que as joga |
@@ -180,7 +180,7 @@ Todas começam por `/api`.
 | `game:move` | jogar um lance |
 | `game:resign`, `game:draw-offer`, `game:draw-answer` | desistir e propor ou responder a empate |
 | `game:chat` | mensagem no chat do jogo |
-| `game:rematch`, `game:challenge`, `game:decline` | revanche, desafio e recusar um convite |
+| `game:rematch`, `game:challenge`, `game:decline` | desforra, desafio e recusar um convite |
 | `game:tournament`, `game:leave` | abrir o jogo de um encontro do torneio e largar o lugar |
 | `game:state`, `game:ended` | o servidor manda o estado do jogo e o resultado |
 | `game:player-away`, `game:player-back` | um jogador saiu ou voltou |

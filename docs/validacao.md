@@ -59,7 +59,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | O replay do site chega às mesmas posições que o motor do servidor | 300 jogos, mais de 22 000 lances, comparados posição a posição |
 | O bot nunca escolhe um lance pior por causa dos cortes na pesquisa | 780 escolhas comparadas com uma pesquisa completa; antes da correção falhava 102 vezes, agora nenhuma |
 | Os 180 jogos do seeder são todos válidos | cada lance passado pelo motor, e o replay comparado com o motor |
-| Aberturas, convites, revanches e chat do jogo funcionam de ponta a ponta | vários clientes Socket.IO ligados ao servidor WS, com uma API simulada |
+| Aberturas, convites, desforras e chat do jogo funcionam de ponta a ponta | vários clientes Socket.IO ligados ao servidor WS, com uma API simulada |
 | As animações correm e desligam-se com "reduzir movimento" | no Chrome: o carimbo e a entrada da página aparecem no histórico, o saldo passa de 245 para 345 em cerca de 600 ms, e com `prefers-reduced-motion: reduce` a duração fica a 0 |
 | Nenhuma página sai para fora do ecrã no telemóvel | capturas a 390 px de largura das páginas Jogar, jogo, Carteira e torneio |
 
@@ -97,7 +97,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Captura em cadeia | Contra o bot, fazer uma captura dupla | A peça salta casa a casa, com som, e as capturadas desaparecem |
 | Som | Botão do altifalante | Os sons param, e continuam desligados depois de recarregar |
 | Proposta de empate | Com muitas peças no tabuleiro | O botão está desativado (só com 8 peças ou menos e uma dama de cada lado) |
-| Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Revanche e Voltar ao lobby |
+| Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Desforra e Voltar ao lobby |
 | Rever jogo | No fim de um jogo entre duas contas | Aparece "Rever jogo" e abre o replay |
 | Sair a meio | Durante um jogo, carregar em "Torneios" | Pede confirmação |
 | Abandono | Fechar a janela de um jogador a meio | O outro vê a contagem e passado 60 s ganha |
@@ -108,7 +108,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Chat do jogo | Escrever nas duas janelas e na do espectador | As mensagens aparecem em todas, com Brancas, Pretas ou espectador; recarregar não as apaga |
 | Bot | Modo Bot, níveis 1 a 4 | O bot joga sozinho |
 | Abertura sorteada | Contra o bot, Abertura "3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
-| Revanche | No fim de um jogo entre duas contas, A carrega em "Revanche" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
+| Desforra | No fim de um jogo entre duas contas, A carrega em "Desforra" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
 | Desafio | A: Conversas, escolher B, espadas (Desafiar), "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
 | Telemóvel | DevTools em modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai do ecrã |
 

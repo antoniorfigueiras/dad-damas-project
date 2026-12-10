@@ -20,7 +20,7 @@ import { Toaster } from '@/components/ui/sonner'
     <AppFooter />
     <!-- Conversas com outros jogadores, no canto de todas as páginas -->
     <ChatDock />
-    <!-- Avisos: convites para revanches e desafios -->
+    <!-- Avisos: convites para desforras e desafios -->
     <Toaster position="top-right" :toast-options="{ style: { fontFamily: 'var(--font-sans)' } }" />
   </div>
 </template>

@@ -98,7 +98,7 @@ function broadcastLobby() {
     .filter((g) => g.status !== 'ended' && g.mode !== 'bot' && (g.isPublic || g.status === 'waiting'))
     // Um jogo de torneio à espera está reservado aos dois jogadores do encontro
     .filter((g) => !(g.tournament && g.status === 'waiting'))
-    // Um convite (revanche ou desafio) só é para o convidado
+    // Um convite (desforra ou desafio) só é para o convidado
     .filter((g) => !(g.invited && g.status === 'waiting'))
     .map(summary);
   io.to(LOBBY_ROOM).emit('game:lobby', list);
@@ -353,7 +353,7 @@ function parseTimeControl(tc) {
   return { base, increment };
 }
 
-// Cria um jogo (criar no lobby, revanche ou desafio). Contra o bot começa logo; os outros ficam à espera
+// Cria um jogo (criar no lobby, desforra ou desafio). Contra o bot começa logo; os outros ficam à espera
 // do adversário (num convite, só o convidado pode entrar).
 async function setupGame(socket, me, opts) {
   const mode = MODES.includes(opts.mode) ? opts.mode : 'casual';
@@ -438,16 +438,16 @@ export const handleGameEvents = (ioServer, socket) => {
     reply(ack, { ok: true, gameId: res.game.id, color: res.color });
   });
 
-  // Revanche: jogo novo com o mesmo adversário, as cores trocadas e a mesma abertura
+  // Desforra: jogo novo com o mesmo adversário, as cores trocadas e a mesma abertura
   socket.on('game:rematch', async ({ gameId } = {}, ack) => {
     const me = identity(socket);
     const old = getGame(gameId);
     const color = old && me && colorOf(old, me.key);
     if (!color) return fail(ack, 'Não jogaste esta partida.');
     if (old.status !== 'ended') return fail(ack, 'O jogo ainda não terminou.');
-    if (old.tournament) return fail(ack, 'Nos torneios não há revanche.');
+    if (old.tournament) return fail(ack, 'Nos torneios não há desforra.');
 
-    // Os dois carregaram em "Revanche": o segundo entra no jogo que o primeiro criou
+    // Os dois carregaram em "Desforra": o segundo entra no jogo que o primeiro criou
     const pending = old.rematchId && getGame(old.rematchId);
     if (pending && pending.status !== 'ended') return reply(ack, { ok: true, gameId: pending.id });
 
@@ -497,7 +497,7 @@ export const handleGameEvents = (ioServer, socket) => {
     reply(ack, { ok: true, gameId: res.game.id, color: res.color });
   });
 
-  // O convidado recusa a revanche ou o desafio
+  // O convidado recusa a desforra ou o desafio
   socket.on('game:decline', ({ gameId } = {}, ack) => {
     const me = identity(socket);
     const game = getGame(gameId);

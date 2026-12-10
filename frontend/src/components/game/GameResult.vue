@@ -74,7 +74,7 @@ const ratingText = computed(() => {
 
       <div class="mt-5 flex flex-col gap-2">
         <Button v-if="canRematch" :disabled="rematchBusy" @click="emit('rematch')">
-          <RotateCcwIcon /> Revanche
+          <RotateCcwIcon /> Desforra
         </Button>
         <Button variant="outline" as-child>
           <RouterLink :to="backLink">
