@@ -31,7 +31,7 @@ export const gameRoom = (id) => `game:${id}`;
 
 function identity(socket) {
   const user = getUser(socket.id);
-  if (user) return { key: `u:${user.id}`, id: user.id, name: user.name, guest: false };
+  if (user) return { key: `u:${user.id}`, id: user.id, name: user.name, guest: false, photo: user.photo_avatar_filename };
   const g = socket.data.guest;
   if (g) return { key: `g:${g.id}`, id: null, name: g.name, guest: true };
   return null;
@@ -47,6 +47,8 @@ function publicPlayer(p) {
     name: p.name,
     guest: !!p.guest,
     bot: !!p.bot,
+    // Foto de perfil (nome do ficheiro na API), para aparecer ao lado do tabuleiro
+    photo_avatar_filename: p.photo ?? null,
     rating: p.rating ?? null,
     tester: !!p.id && isTester(p.id),
     connected: p.bot || p.sockets.size > 0,
@@ -85,6 +87,7 @@ function view(game) {
       : [],
     clocks: currentClocks(game),
     serverTime: Date.now(),
+    startedAt: game.startedAt ?? null,
     drawOffer: game.drawOffer,
     canOfferDraw: game.status === 'playing' && canOfferDraw(s),
     ratingChange: game.ratingChange ?? null,
@@ -286,7 +289,7 @@ const reply = (ack, data) => typeof ack === 'function' && ack(data);
 const fail = (ack, error) => reply(ack, { ok: false, error });
 
 function newPlayer(me, rating = null) {
-  return { key: me.key, id: me.id, name: me.name, guest: me.guest, rating, sockets: new Set(), leaveTimer: null };
+  return { key: me.key, id: me.id, name: me.name, guest: me.guest, photo: me.photo ?? null, rating, sockets: new Set(), leaveTimer: null };
 }
 
 // Encontros de torneio cujo jogo está a ser criado (evita dois jogos se os dois jogadores entrarem ao mesmo tempo)
@@ -301,7 +304,7 @@ async function createTournamentGame(matchId, me) {
   if (m.white.id !== me.id && m.black.id !== me.id) return { ok: false, error: 'Não és jogador deste encontro.' };
 
   // Os dois lugares ficam reservados; as cores são as do quadro (player1 = brancas)
-  const reserved = (p) => newPlayer({ key: `u:${p.id}`, id: p.id, name: p.name, guest: false }, p.rating);
+  const reserved = (p) => newPlayer({ key: `u:${p.id}`, id: p.id, name: p.name, guest: false, photo: p.photo_avatar_filename }, p.rating);
   const game = createGame({
     mode: 'tournament',
     isPublic: true,

@@ -229,6 +229,7 @@ test('jogo de torneio só começa com o encontro pronto e as cores do quadro', f
     $this->withToken('segredo-teste-ws')->getJson("/api/ws/tournament-matches/{$match->id}")
         ->assertOk()
         ->assertJsonPath('white.id', $match->player1_user_id)
+        ->assertJsonPath('white.photo_avatar_filename', null)
         ->assertJsonPath('time_control.base', 300000);
 });
 

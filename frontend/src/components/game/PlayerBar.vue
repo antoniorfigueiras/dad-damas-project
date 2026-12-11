@@ -1,6 +1,8 @@
 <script setup>
 import { computed } from 'vue'
+import { BotIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
+import { avatarUrl } from '@/lib/avatar'
 import { formatClock } from '@/lib/gameClient'
 
 const props = defineProps({
@@ -14,13 +16,17 @@ const props = defineProps({
   captured: { type: Number, default: 0 },
 })
 
+// Só as palavras que começam por letra ("Bot (nível 2)" não dá "B(")
 const initials = computed(() =>
   (props.player?.name ?? '?')
     .split(/\s+/)
+    .filter((w) => /^\p{L}/u.test(w))
     .slice(0, 2)
     .map((w) => w.charAt(0).toUpperCase())
     .join(''),
 )
+
+const photo = computed(() => avatarUrl(props.player))
 
 const pieceClass = (c) =>
   c === 'w'
@@ -31,9 +37,11 @@ const pieceClass = (c) =>
 <template>
   <div class="flex items-center gap-2.5 py-1">
     <span
-      class="flex size-9 shrink-0 items-center justify-center rounded-[3px] border border-input bg-secondary text-sm font-bold text-ink-soft"
+      class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-[3px] border border-input bg-secondary text-sm font-bold text-ink-soft"
     >
-      {{ initials }}
+      <img v-if="photo" :src="photo" :alt="player.name" class="size-full object-cover" />
+      <BotIcon v-else-if="player?.bot" class="size-5" />
+      <template v-else>{{ initials || '?' }}</template>
     </span>
     <span class="size-4 shrink-0 rounded-full" :class="pieceClass(color)" />
     <span class="truncate font-semibold">{{ player?.name ?? 'À espera…' }}</span>
