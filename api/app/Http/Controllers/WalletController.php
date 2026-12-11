@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Exceptions\PaymentFailedException;
+use App\Models\CoinTransaction;
 use App\Services\PaymentGateway;
 use App\Services\Wallet;
 use Illuminate\Http\Request;
@@ -49,7 +50,23 @@ class WalletController extends Controller
         $euros = (int) $data['value'];
         $coins = intdiv($euros * config('wallet.coins_per_euro') * (100 - config('wallet.fee_percent')), 100);
 
-        $this->gateway->payment($data['type'], $data['reference'], $euros);
+        try {
+            $this->gateway->payment($data['type'], $data['reference'], $euros);
+        } catch (PaymentFailedException $e) {
+            // Ponto 20: a tentativa recusada fica no livro-razão como Failed, sem mexer no saldo
+            CoinTransaction::create([
+                'user_id' => $user->id,
+                'type' => 'Purchase',
+                'status' => 'Failed',
+                'coins' => $coins,
+                'euros' => $euros,
+                'fee_euros' => $this->fee($euros),
+                'payment_type' => $data['type'],
+                'payment_reference' => $data['reference'],
+                'description' => mb_substr($e->getMessage(), 0, 255),
+            ]);
+            throw $e;
+        }
 
         $transaction = $this->wallet->credit($user, $coins, [
             'type' => 'Purchase',

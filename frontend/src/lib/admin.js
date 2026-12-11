@@ -1,4 +1,4 @@
-// Textos da área de administração (ponto 17)
+// Textos da área de administração (pontos 17 a 20)
 
 // Ações gravadas em admin_logs
 export const ADMIN_ACTIONS = {
@@ -6,6 +6,7 @@ export const ADMIN_ACTIONS = {
   unblock: 'Desbloqueio',
   delete_user: 'Conta apagada',
   create_admin: 'Novo administrador',
+  export_ledger: 'Exportação financeira',
 }
 
 export const USER_TYPES = { A: 'Administrador', P: 'Jogador' }

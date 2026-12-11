@@ -14,6 +14,7 @@ import NotFoundPage from '@/pages/NotFoundPage.vue'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage.vue'
 import AdminUserPage from '@/pages/admin/AdminUserPage.vue'
 import AdminLogsPage from '@/pages/admin/AdminLogsPage.vue'
+import AdminFinancePage from '@/pages/admin/AdminFinancePage.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 
@@ -107,6 +108,13 @@ const router = createRouter({
       path: '/admin/users/:id',
       name: 'admin-user',
       component: AdminUserPage,
+      meta: { requiresAdmin: true },
+    },
+    {
+      // Ponto 20: ?vista=resumo|movimentos|reconciliacao|falhas
+      path: '/admin/finance',
+      name: 'admin-finance',
+      component: AdminFinancePage,
       meta: { requiresAdmin: true },
     },
     {

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\AdminLogController;
+use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
@@ -83,6 +84,15 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::delete('/users/{id}', [UserAdminController::class, 'destroy'])->whereNumber('id');
             Route::post('/admins', [UserAdminController::class, 'storeAdmin']);
             Route::get('/logs', [AdminLogController::class, 'index']);
+
+            // Ponto 20: análise financeira e auditoria (só leitura)
+            Route::prefix('finance')->controller(FinanceController::class)->group(function () {
+                Route::get('/summary', 'summary');
+                Route::get('/transactions', 'transactions');
+                Route::get('/transactions/export', 'export');
+                Route::get('/reconciliation', 'reconciliation');
+                Route::get('/issues', 'issues');
+            });
         });
     });
 });
