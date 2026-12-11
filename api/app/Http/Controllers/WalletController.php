@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\MaintenanceException;
 use App\Exceptions\PaymentFailedException;
 use App\Models\CoinTransaction;
 use App\Services\PaymentGateway;
+use App\Services\Settings;
 use App\Services\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,6 +47,11 @@ class WalletController extends Controller
     {
         $user = $request->user();
         abort_if($user->isAdmin(), 403, 'Os administradores não têm carteira.');
+
+        // Ponto 18: o administrador pode suspender as compras (ex.: problemas no gateway)
+        if (! app(Settings::class)->get('purchases_enabled')) {
+            throw new MaintenanceException('As compras de '.config('wallet.currency').' estão suspensas de momento.');
+        }
 
         $data = $this->validatePayment($request);
         $euros = (int) $data['value'];
@@ -88,6 +95,11 @@ class WalletController extends Controller
     {
         $user = $request->user();
         abort_if($user->isAdmin(), 403, 'Os administradores não têm carteira.');
+
+        // Ponto 18: o administrador pode suspender os levantamentos (ex.: durante uma auditoria)
+        if (! app(Settings::class)->get('withdrawals_enabled')) {
+            throw new MaintenanceException('Os levantamentos estão suspensos de momento.');
+        }
 
         $data = $this->validatePayment($request);
         $euros = (int) $data['value'];

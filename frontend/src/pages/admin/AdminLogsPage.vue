@@ -15,7 +15,7 @@ import {
   TableRow,
 } from '@/components/ui/table'
 import { api } from '@/lib/api'
-import { ADMIN_ACTIONS, apiError, formatDateTime } from '@/lib/admin'
+import { ADMIN_ACTIONS, apiError, describeSettingChanges, formatDateTime } from '@/lib/admin'
 import { playerName } from '@/lib/history'
 
 const logs = ref([])
@@ -55,7 +55,9 @@ onMounted(() => load(1))
   <div class="mb-4 flex justify-end">
     <select v-model="action" :class="selectClass" aria-label="Ação">
       <option value="">Todas as ações</option>
-      <option v-for="(label, value) in ADMIN_ACTIONS" :key="value" :value="value">{{ label }}</option>
+      <option v-for="(label, value) in ADMIN_ACTIONS" :key="value" :value="value">
+        {{ label }}
+      </option>
     </select>
   </div>
 
@@ -79,11 +81,19 @@ onMounted(() => load(1))
           </TableRow>
         </TableHeader>
         <TableBody>
-          <TableEmpty v-if="!loading && !logs.length" :colspan="5">Ainda não há ações registadas.</TableEmpty>
+          <TableEmpty v-if="!loading && !logs.length" :colspan="5"
+            >Ainda não há ações registadas.</TableEmpty
+          >
           <TableRow v-for="log in logs" :key="log.id">
-            <TableCell class="text-sm whitespace-nowrap">{{ formatDateTime(log.created_at) }}</TableCell>
+            <TableCell class="text-sm whitespace-nowrap">{{
+              formatDateTime(log.created_at)
+            }}</TableCell>
             <TableCell>{{ playerName(log.admin) }}</TableCell>
-            <TableCell><Badge variant="outline">{{ ADMIN_ACTIONS[log.action] ?? log.action }}</Badge></TableCell>
+            <TableCell
+              ><Badge variant="outline">{{
+                ADMIN_ACTIONS[log.action] ?? log.action
+              }}</Badge></TableCell
+            >
             <TableCell>
               <RouterLink
                 v-if="log.target"
@@ -94,15 +104,25 @@ onMounted(() => load(1))
               </RouterLink>
               <span v-else class="text-muted-foreground">—</span>
             </TableCell>
-            <TableCell class="max-w-72 text-sm text-muted-foreground">{{ log.reason ?? '—' }}</TableCell>
+            <TableCell class="max-w-72 text-sm text-muted-foreground">
+              {{ log.reason ?? '—' }}
+              <!-- Ponto 18: valores antes → depois -->
+              <span v-if="log.data?.changes" class="mt-1 block text-xs text-foreground">
+                {{ describeSettingChanges(log.data.changes) }}
+              </span>
+            </TableCell>
           </TableRow>
         </TableBody>
       </Table>
 
       <div class="mt-4 flex items-center justify-end gap-2 text-sm text-muted-foreground">
-        <Button size="sm" variant="outline" :disabled="page <= 1" @click="load(page - 1)">Anterior</Button>
+        <Button size="sm" variant="outline" :disabled="page <= 1" @click="load(page - 1)"
+          >Anterior</Button
+        >
         <span>{{ page }} / {{ lastPage }}</span>
-        <Button size="sm" variant="outline" :disabled="page >= lastPage" @click="load(page + 1)">Seguinte</Button>
+        <Button size="sm" variant="outline" :disabled="page >= lastPage" @click="load(page + 1)"
+          >Seguinte</Button
+        >
       </div>
     </CardContent>
   </Card>

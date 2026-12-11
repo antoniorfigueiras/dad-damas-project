@@ -1,4 +1,4 @@
-// Testes do endpoint interno API → WS (desligar um utilizador bloqueado)
+// Testes do endpoint interno API → WS (desligar um utilizador bloqueado; enviar definições a todos)
 import { test } from "node:test";
 import assert from "node:assert/strict";
 
@@ -14,6 +14,7 @@ function fakeIo(socketCount) {
       disconnectSockets: () => calls.disconnected.push(room),
     }),
     to: (room) => ({ emit: (event, data) => calls.emitted.push({ room, event, data }) }),
+    emit: (event, data) => calls.emitted.push({ room: "*", event, data }),
   };
   return { io, calls };
 }
@@ -61,4 +62,22 @@ test("outros caminhos dão 404", async () => {
   const { io } = fakeIo(0);
   const res = await call(createInternalHandler(() => io), { method: "GET", url: "/qualquer", token: "segredo-teste" });
   assert.equal(res.status, 404);
+});
+
+test("as definições novas são enviadas a todos os clientes (ponto 18)", async () => {
+  const { io, calls } = fakeIo(0);
+  const res = await call(createInternalHandler(() => io), {
+    url: "/internal/settings", token: "segredo-teste", body: { maintenance: true, announcement: "Manutenção às 22h" },
+  });
+  assert.equal(res.status, 200);
+  assert.deepEqual(calls.emitted, [
+    { room: "*", event: "settings:updated", data: { maintenance: true, announcement: "Manutenção às 22h" } },
+  ]);
+});
+
+test("enviar definições também exige o token de serviço", async () => {
+  const { io, calls } = fakeIo(0);
+  const res = await call(createInternalHandler(() => io), { url: "/internal/settings", token: "errado" });
+  assert.equal(res.status, 401);
+  assert.equal(calls.emitted.length, 0);
 });

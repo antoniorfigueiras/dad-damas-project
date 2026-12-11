@@ -11,8 +11,19 @@ use Throwable;
 // a operação na API continua válida e o método devolve false.
 class WsNotifier
 {
-    // Desliga todos os sockets (todas as abas) de um utilizador. Devolve true se o WS confirmou.
+    // Desliga todos os sockets (todas as abas) de um utilizador. Devolve true se o WS confirmou. (ponto 17)
     public function disconnectUser(int $userId, string $reason = 'blocked'): bool
+    {
+        return $this->post("/internal/users/{$userId}/disconnect", ['reason' => $reason], "desligar o utilizador {$userId}");
+    }
+
+    // Envia as definições públicas novas a todos os clientes ligados (aviso global, manutenção…). (ponto 18)
+    public function broadcastSettings(array $settings): bool
+    {
+        return $this->post('/internal/settings', $settings, 'enviar as definições');
+    }
+
+    private function post(string $path, array $body, string $what): bool
     {
         $url = rtrim((string) config('services.ws.url'), '/');
         $token = (string) config('services.ws.token');
@@ -25,10 +36,10 @@ class WsNotifier
             return Http::withToken($token)
                 ->acceptJson()
                 ->timeout(3)
-                ->post("{$url}/internal/users/{$userId}/disconnect", ['reason' => $reason])
+                ->post($url.$path, $body)
                 ->successful();
         } catch (Throwable $e) {
-            Log::warning("Não foi possível avisar o servidor WS para desligar o utilizador {$userId}: {$e->getMessage()}");
+            Log::warning("Não foi possível avisar o servidor WS para {$what}: {$e->getMessage()}");
 
             return false;
         }

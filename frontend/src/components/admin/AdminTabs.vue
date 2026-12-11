@@ -7,6 +7,7 @@ const route = useRoute()
 const tabs = [
   { to: '/admin/users', label: 'Utilizadores' },
   { to: '/admin/finance', label: 'Finanças' },
+  { to: '/admin/settings', label: 'Configuração' },
   { to: '/admin/logs', label: 'Registo de ações' },
 ]
 

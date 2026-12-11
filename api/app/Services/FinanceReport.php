@@ -6,7 +6,6 @@ use App\Models\CoinTransaction;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 
 // Ponto 20 — análise financeira e auditoria.
 // Só lê dados: todas as contas saem da tabela coin_transactions (o livro-razão da plataforma).

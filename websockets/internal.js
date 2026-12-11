@@ -5,13 +5,15 @@
 // na hora, a API precisa de avisar o WS, porque é o WS que tem as ligações abertas.
 // Protegido pelo mesmo segredo de serviço (WS_API_TOKEN), que nunca vai para o browser.
 //
-//   POST /internal/users/{id}/disconnect   { reason: 'blocked' | 'deleted' }
+//   POST /internal/users/{id}/disconnect   { reason: 'blocked' | 'deleted' }   (ponto 17)
+//   POST /internal/settings                definições públicas novas → todos  (ponto 18)
 // =============================================================================
 import { timingSafeEqual } from "node:crypto";
 import { userRoom } from "./events/connection.js";
 
 const SERVICE_TOKEN = process.env.WS_API_TOKEN;
 const DISCONNECT_PATH = /^\/internal\/users\/(\d+)\/disconnect$/;
+const SETTINGS_PATH = "/internal/settings";
 
 // Compara o token em tempo constante (não dá pistas por quanto tempo demora a falhar)
 function isServiceToken(header) {
@@ -48,9 +50,18 @@ function readJson(req) {
 // todos os outros pedidos chegam aqui.
 export function createInternalHandler(getIo) {
   return async (req, res) => {
-    const match = req.method === "POST" && req.url ? req.url.split("?")[0].match(DISCONNECT_PATH) : null;
-    if (!match) return sendJson(res, 404, { ok: false, error: "Not found" });
+    const path = req.method === "POST" && req.url ? req.url.split("?")[0] : null;
+    const match = path?.match(DISCONNECT_PATH);
+    if (!match && path !== SETTINGS_PATH) return sendJson(res, 404, { ok: false, error: "Not found" });
     if (!isServiceToken(req.headers.authorization)) return sendJson(res, 401, { ok: false, error: "Não autorizado." });
+
+    // Ponto 18: o administrador mudou as definições (aviso global, manutenção…) → avisa todos os ligados
+    if (path === SETTINGS_PATH) {
+      const settings = await readJson(req);
+      getIo().emit("settings:updated", settings);
+      console.log("[interno] definições atualizadas enviadas a todos os clientes");
+      return sendJson(res, 200, { ok: true });
+    }
 
     const userId = Number(match[1]);
     const { reason } = await readJson(req);

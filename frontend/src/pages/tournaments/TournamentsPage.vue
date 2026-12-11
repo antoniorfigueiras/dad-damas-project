@@ -25,6 +25,8 @@ const busy = ref(false)
 
 const isAdmin = computed(() => authStore.isLoggedIn && authStore.user?.type === 'A')
 const currency = computed(() => settingsStore.settings?.currency ?? 'Coroas')
+// Ponto 18: o administrador escolhe os tamanhos permitidos
+const sizes = computed(() => settingsStore.settings?.tournament_sizes ?? TOURNAMENT_SIZES)
 
 const form = ref({
   name: '',
@@ -139,7 +141,7 @@ function kicker(t) {
             <div class="space-y-2">
               <Label for="size">Jogadores</Label>
               <select id="size" v-model="form.max_players" :class="selectClass">
-                <option v-for="n in TOURNAMENT_SIZES" :key="n" :value="n">{{ n }}</option>
+                <option v-for="n in sizes" :key="n" :value="n">{{ n }}</option>
               </select>
             </div>
             <div class="space-y-2">

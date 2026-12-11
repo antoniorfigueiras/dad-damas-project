@@ -93,6 +93,8 @@ export async function gameStarted(game) {
   if (res.status === 422 && res.data?.user_id) {
     return { ok: false, error: res.data.message, userId: res.data.user_id };
   }
+  // Ponto 18: a plataforma está em manutenção (a API explica porquê)
+  if (res.status === 503 && res.data?.maintenance) return { ok: false, error: res.data.message };
   if (game.mode === 'tournament' && res.data?.message) return { ok: false, error: res.data.message };
   if (ranked) return { ok: false, error: RANKED_UNAVAILABLE };
 

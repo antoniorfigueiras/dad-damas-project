@@ -8,6 +8,7 @@ import CoinIcon from '@/components/layout/CoinIcon.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import { useCountUp } from '@/lib/countUp'
 import { useAuthStore } from '@/stores/auth'
+import { useSettingsStore } from '@/stores/settings'
 import { useWalletStore } from '@/stores/wallet'
 import { PAYMENT_TYPES, STATUS_LABELS, TRANSACTION_LABELS, isValidReference } from '@/lib/payments'
 
@@ -64,8 +65,23 @@ const notEnoughCoins = computed(
   () => operation.value === 'withdraw' && coins.value !== null && coins.value > info.value.balance,
 )
 
+// Ponto 18: o administrador pode suspender as compras ou os levantamentos
+const settingsStore = useSettingsStore()
+const suspended = computed(() => {
+  const s = settingsStore.settings
+  if (!s) return false
+  return operation.value === 'purchase'
+    ? s.purchases_enabled === false
+    : s.withdrawals_enabled === false
+})
+
 const canSubmit = computed(
-  () => !busy.value && valueIsValid.value && referenceIsValid.value && !notEnoughCoins.value,
+  () =>
+    !busy.value &&
+    !suspended.value &&
+    valueIsValid.value &&
+    referenceIsValid.value &&
+    !notEnoughCoins.value,
 )
 
 watch(paymentType, () => {
@@ -78,6 +94,7 @@ watch(operation, () => {
 })
 
 onMounted(() => {
+  settingsStore.load().catch(() => {})
   walletStore.fetchWallet()
   walletStore.fetchTransactions(1)
 })
@@ -231,6 +248,10 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
             <span class="flex items-center gap-1.5 font-bold">
               <CoinIcon /> {{ coins }} {{ currency }}
             </span>
+          </p>
+          <p v-if="suspended" class="text-sm text-destructive">
+            {{ operation === 'purchase' ? 'As compras' : 'Os levantamentos' }} estão suspensos de
+            momento.
           </p>
           <p v-if="notEnoughCoins" class="text-sm text-destructive">Saldo insuficiente.</p>
           <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
