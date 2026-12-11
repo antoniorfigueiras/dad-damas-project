@@ -58,6 +58,9 @@ spec:
                 secretKeyRef:
                   name: app-secrets
                   key: WS_API_TOKEN
+            # Servidor WS dentro do cluster (avisos da API, ex.: desligar utilizadores bloqueados)
+            - name: WS_URL
+              value: "http://websocket-server:3000"
           volumeMounts:
             - name: laravel-db
               mountPath: /data

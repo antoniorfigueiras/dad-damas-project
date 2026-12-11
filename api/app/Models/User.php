@@ -45,6 +45,23 @@ class User extends Authenticatable
         return $this->hasMany(CoinTransaction::class);
     }
 
+    // Está a jogar um jogo gravado que ainda não terminou? (usado ao apagar contas)
+    public function isPlaying(): bool
+    {
+        return Game::where('status', 'Playing')
+            ->where(fn ($q) => $q->where('player1_user_id', $this->id)->orWhere('player2_user_id', $this->id))
+            ->exists();
+    }
+
+    // Inscrito num torneio por começar, ou ainda em prova num torneio a decorrer
+    public function isInActiveTournament(): bool
+    {
+        return TournamentPlayer::where('user_id', $this->id)
+            ->whereNull('eliminated_round')
+            ->whereHas('tournament', fn ($q) => $q->whereIn('status', ['Open', 'Running']))
+            ->exists();
+    }
+
     public function isAdmin(): bool
     {
         return $this->type === 'A';

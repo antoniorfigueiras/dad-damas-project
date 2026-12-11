@@ -23,6 +23,8 @@ const links = computed(() => [
         { to: '/wallet', label: 'Carteira' },
       ]
     : []),
+  // Administração: só para administradores (pontos 17–20)
+  ...(user.value?.type === 'A' ? [{ to: '/admin', label: 'Administração' }] : []),
 ])
 
 const isActive = (link) => route.path.startsWith(link.to)
