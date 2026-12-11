@@ -1,6 +1,7 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { TrophyIcon } from '@lucide/vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
 import TelefoniaPanel from '@/components/layout/TelefoniaPanel.vue'
@@ -76,6 +77,15 @@ async function logout() {
 
       <div class="ml-auto flex items-center gap-4 text-ink-soft">
         <TelefoniaPanel />
+        <RouterLink
+          v-if="user?.type === 'P'"
+          to="/profile"
+          class="hidden items-center gap-1.5 hover:text-foreground sm:flex"
+          title="Rating"
+        >
+          <TrophyIcon class="size-4 text-gold" />
+          <b class="text-foreground tabular-nums">{{ user.rating }}</b>
+        </RouterLink>
         <RouterLink
           v-if="user?.type === 'P'"
           to="/wallet"

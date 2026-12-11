@@ -22,6 +22,8 @@ function savedWindows() {
 
 export const useSocketStore = defineStore('socket', () => {
   const isConnected = ref(socket.connected)
+  // A ligação caiu ou não foi possível ligar (não conta o arranque nem a troca de conta)
+  const connectionLost = ref(false)
   const currentUser = ref(null)
   const users = ref([])
   const messages = ref([])
@@ -52,10 +54,16 @@ export const useSocketStore = defineStore('socket', () => {
 
   socket.on('connect', () => {
     isConnected.value = true
+    connectionLost.value = false
   })
 
-  socket.on('disconnect', () => {
+  socket.on('connect_error', () => {
+    connectionLost.value = true
+  })
+
+  socket.on('disconnect', (reason) => {
     isConnected.value = false
+    if (reason !== 'io client disconnect') connectionLost.value = true
     users.value = []
   })
 
@@ -137,6 +145,7 @@ export const useSocketStore = defineStore('socket', () => {
 
   return {
     isConnected,
+    connectionLost,
     currentUser,
     otherUsers,
     userById,

@@ -138,20 +138,16 @@ const pieceClass = (c) =>
 </script>
 
 <template>
-  <PageHeader title="Sala de jogo" subtitle="Damas portuguesas">
-    <template #actions>
-      <span class="flex items-center gap-1.5 text-sm text-muted-foreground">
-        <span
-          class="size-2 rounded-full"
-          :class="socketStore.isConnected ? 'bg-moss' : 'bg-brick'"
-        />
-        {{ socketStore.isConnected ? 'Ligado' : 'Desligado' }}
-      </span>
-    </template>
-  </PageHeader>
+  <PageHeader title="Sala de jogo" subtitle="Damas portuguesas" />
 
   <p
-    v-if="gameStore.error"
+    v-if="socketStore.connectionLost"
+    class="mb-4 rounded-md border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick"
+  >
+    Sem ligação ao servidor de jogo. A tentar outra vez…
+  </p>
+  <p
+    v-else-if="gameStore.error"
     class="mb-4 rounded-md border border-destructive/40 bg-destructive/10 px-3 py-2 text-sm text-destructive"
   >
     {{ gameStore.error }}
@@ -181,13 +177,8 @@ const pieceClass = (c) =>
             Abrir mesa
             <Badge v-if="!loggedUser" variant="secondary">Convidado</Badge>
           </h2>
-          <p class="text-sm text-muted-foreground">
-            {{ myName }}
-            <template v-if="profile">
-              · rating {{ profile.rating }} · {{ profile.coins_balance }}
-              {{ settings?.currency ?? 'Coroas' }}
-            </template>
-          </p>
+          <!-- O convidado não tem o nome na barra de cima -->
+          <p v-if="!loggedUser" class="text-sm text-muted-foreground">{{ myName }}</p>
         </div>
 
         <div class="space-y-1.5">
@@ -237,12 +228,8 @@ const pieceClass = (c) =>
         <div v-if="mode !== 'ranked'" class="space-y-1.5">
           <p class="text-[13px] font-semibold text-ink-soft">Abertura</p>
           <ChoiceGroup v-model="opening" :options="openingOptions" label="Abertura" />
-          <p class="text-xs text-muted-foreground">
-            {{
-              opening === 'free'
-                ? 'Começa da posição inicial.'
-                : 'Os primeiros lances são sorteados da lista oficial da FPD.'
-            }}
+          <p v-if="opening !== 'free'" class="text-xs text-muted-foreground">
+            Os primeiros lances são sorteados da lista oficial da FPD.
           </p>
         </div>
 
@@ -281,7 +268,10 @@ const pieceClass = (c) =>
       <section>
         <h2 class="mb-3 text-2xl font-bold">
           Mesas livres
-          <span class="ml-1 font-sans text-sm font-normal text-muted-foreground">
+          <span
+            v-if="gameStore.waitingGames.length"
+            class="ml-1 font-sans text-sm font-normal text-muted-foreground"
+          >
             {{ gameStore.waitingGames.length }}
             {{ gameStore.waitingGames.length === 1 ? 'jogador à espera' : 'jogadores à espera' }}
           </span>

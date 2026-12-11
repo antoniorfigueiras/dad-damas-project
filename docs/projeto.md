@@ -187,7 +187,7 @@ Decisões que tomámos:
 
 ## 7. Páginas
 
-Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o saldo em Coroas, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o rating (leva ao Perfil), o saldo em Coroas, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
 
 Os convites para jogar (desforra ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
 
@@ -202,6 +202,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
 - No competitivo mostra a inscrição e o prémio. Sem Coroas suficientes, o botão fica desativado e aparece um link para comprar.
 - Mesas livres: quem está à espera, a cor do lugar livre, o modo, o ritmo, a inscrição e a abertura, com o botão Sentar.
 - A decorrer: jogos públicos a decorrer e quantas pessoas estão a ver, com o botão Assistir.
+- Se a ligação ao servidor de jogo cair, aparece um aviso por cima.
 
 ### Jogo (`/game/<id>`)
 - Tabuleiro:
