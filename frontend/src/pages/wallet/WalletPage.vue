@@ -17,8 +17,10 @@ import {
 } from '@/components/ui/table'
 import { useWalletStore } from '@/stores/wallet'
 import { PAYMENT_TYPES, STATUS_LABELS, TRANSACTION_LABELS, isValidReference } from '@/lib/payments'
+import { useAuthStore } from '@/stores/auth'
 
 const walletStore = useWalletStore()
+const authStore = useAuthStore()
 
 const selectClass =
   'h-9 w-full rounded-md border border-input bg-background px-3 text-sm shadow-xs outline-none focus-visible:ring-3 focus-visible:ring-ring/50'
@@ -88,6 +90,7 @@ async function submit() {
       success.value = `Levantamento de ${value.value} € concluído.`
     }
     reference.value = ''
+    authStore.fetchUser().catch(() => {})
   } catch (e) {
     const data = e.response?.data
     error.value = data?.errors
