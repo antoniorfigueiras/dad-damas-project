@@ -244,8 +244,8 @@ Precisa de sessão. As mensagens não ficam guardadas.
 ### Telefonia (na barra de cima)
 Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem sessão.
 - O botão do rádio abre um painel. Quando há música ou ambiente a tocar, o rádio fica azul com um ponto dourado.
-- Guitarra portuguesa: 9 faixas instrumentais (Faixa 1 a Faixa 9), com Tocar/Pausa e Seguinte. No fim de uma faixa passa à seguinte.
-- As músicas compradas na Loja tocam a seguir às 9 faixas, com o nome e "Da tua coleção" por baixo.
+- Guitarra portuguesa: 9 faixas instrumentais com o nome de cada música, com Tocar/Pausa e Seguinte. A seguinte é escolhida ao acaso (também no fim de uma faixa), fora das que tocaram há pouco: com 9 faixas, uma faixa só volta depois de tocarem pelo menos 4 outras.
+- As músicas compradas na Loja entram no mesmo sorteio, com "Da tua coleção" por baixo do nome.
 - Som de ambiente: Desligado, Lisboa, Porto, Nazaré, Sintra ou Alentejo. São gravações de 2 horas feitas nesses sítios, sem música:
 
   | Ambiente | O que se ouve |

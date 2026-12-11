@@ -60,7 +60,7 @@ onMounted(() => {
 
         <section>
           <h3 class="mb-2 font-heading font-bold">Tabuleiro</h3>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-5 pt-2">
             <button
               v-for="b in boards"
               :key="b.id"
@@ -78,7 +78,7 @@ onMounted(() => {
 
         <section>
           <h3 class="mb-2 font-heading font-bold">Peças</h3>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-5 pt-2">
             <button
               v-for="p in sets"
               :key="p.id"
@@ -153,6 +153,7 @@ onMounted(() => {
   border-color: var(--primary);
   box-shadow: 0 0 0 3px rgb(31 79 143 / 0.15);
 }
+/* A etiqueta sobe acima do cartão: a grelha tem espaço por cima e entre as linhas */
 .escolha.on::after {
   content: '✓ Em uso';
   position: absolute;

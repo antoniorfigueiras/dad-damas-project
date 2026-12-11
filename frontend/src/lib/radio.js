@@ -3,10 +3,17 @@
 import { reactive, ref, watch } from 'vue'
 
 // Faixas de guitarra portuguesa instrumental, em AAC a 64 kbps
-export const TRACKS = Array.from({ length: 9 }, (_, i) => ({
-  file: `faixa-0${i + 1}.m4a`,
-  title: `Faixa ${i + 1}`,
-}))
+export const TRACKS = [
+  'Porto Largo',
+  'Canção de Alvito',
+  'Dança das Estevas',
+  'Bolorina',
+  'Canção da Ribeira',
+  'Variações Sobre um Tema Melancólico',
+  'Tributo',
+  'O Regresso',
+  'Valsa em Fá# Menor',
+].map((title, i) => ({ file: `faixa-0${i + 1}.m4a`, title }))
 
 // Músicas compradas na loja: juntam-se às faixas, depois delas
 const bought = ref([])
@@ -66,8 +73,18 @@ export function pauseMusic() {
   music.playing = false
 }
 
+// A seguinte é ao acaso, fora das que tocaram há pouco (metade da lista)
+const recent = []
+function randomIndex() {
+  const n = playlist().length
+  recent.push(music.index)
+  while (recent.length > Math.floor(n / 2)) recent.shift()
+  const free = [...Array(n).keys()].filter((i) => !recent.includes(i))
+  return free.length ? free[Math.floor(Math.random() * free.length)] : music.index
+}
+
 export function nextTrack() {
-  music.index = (music.index + 1) % playlist().length
+  music.index = randomIndex()
   if (audio) audio.src = src(music.index)
   if (music.playing) playMusic()
 }

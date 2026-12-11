@@ -80,7 +80,7 @@ async function logout() {
         <RouterLink
           v-if="user?.type === 'P'"
           to="/profile"
-          class="hidden items-center gap-1.5 hover:text-foreground sm:flex"
+          class="flex items-center gap-1.5 hover:text-foreground"
           title="Rating"
         >
           <TrophyIcon class="size-4 text-gold" />
