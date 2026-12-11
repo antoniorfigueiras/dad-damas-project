@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ArrowLeftIcon } from '@lucide/vue'
+import { ArrowLeftIcon, CrownIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
@@ -135,6 +135,13 @@ function slotName(match, slot) {
 }
 
 const isWinner = (match, slot) => match[slot] && match.winner_user_id === match[slot].id
+
+// Torneio terminado: o campeão fica no fim do quadro, com coroa e fita
+const champion = computed(() =>
+  tournament.value?.status === 'Finished'
+    ? tournament.value.players.find((p) => p.final_position === 1)
+    : null,
+)
 
 const opponentIn = (match) =>
   match.player1?.id === me.value?.id ? slotName(match, 'player2') : slotName(match, 'player1')
@@ -320,9 +327,14 @@ onUnmounted(() => clearInterval(timer))
               v-for="p in tournament.players"
               :key="p.id"
               class="flex items-center justify-between gap-3 px-5 py-2.5"
+              :class="p.final_position === 1 ? 'bg-gold/15 font-semibold' : ''"
             >
-              <span :class="p.eliminated_round ? 'text-muted-foreground line-through' : ''">
-                {{ p.name }} <span class="text-muted-foreground">{{ p.rating }}</span>
+              <span
+                class="flex items-center gap-1.5"
+                :class="p.eliminated_round ? 'text-muted-foreground line-through' : ''"
+              >
+                <CrownIcon v-if="p.final_position === 1" class="size-4 text-gold" />
+                {{ p.name }} <span class="font-normal text-muted-foreground">{{ p.rating }}</span>
               </span>
               <span class="text-right text-xs text-ink-soft">
                 {{ playerResult(p, tournament) }}
@@ -405,9 +417,55 @@ onUnmounted(() => clearInterval(timer))
                 </div>
               </div>
             </div>
+            <!-- Campeão: no fim do quadro, com coroa e fita -->
+            <div v-if="champion" class="flex min-w-40 flex-col">
+              <p class="mb-3 text-[13px] font-semibold text-muted-foreground">Campeão</p>
+              <div class="flex flex-1 flex-col justify-around">
+                <div
+                  class="campeao relative border-2 border-gold bg-[#fbf3df] px-3 pt-3 pb-4 text-center"
+                >
+                  <CrownIcon class="mx-auto size-7 text-gold" />
+                  <p class="mt-1 truncate font-heading text-lg font-bold">{{ champion.name }}</p>
+                  <p v-if="champion.prize_coins" class="text-xs text-ink-soft">
+                    +{{ champion.prize_coins }} {{ currency }}
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </Card>
     </div>
   </template>
 </template>
+
+<style scoped>
+/* Fita de medalha por baixo do cartão do campeão */
+.campeao {
+  animation: carimbo 350ms ease-out backwards;
+}
+.campeao::before,
+.campeao::after {
+  content: '';
+  position: absolute;
+  bottom: -18px;
+  width: 16px;
+  height: 22px;
+  background: var(--primary);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 75%, 0 100%);
+}
+.campeao::before {
+  left: calc(50% - 18px);
+  transform: rotate(8deg);
+}
+.campeao::after {
+  left: calc(50% + 2px);
+  transform: rotate(-8deg);
+  background: var(--brick);
+}
+@media (prefers-reduced-motion: reduce) {
+  .campeao {
+    animation: none;
+  }
+}
+</style>
