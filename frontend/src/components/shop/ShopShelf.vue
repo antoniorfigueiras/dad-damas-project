@@ -86,8 +86,15 @@ onMounted(() => nextTick(update))
   gap: 48px;
   padding: 48px 40px 14px;
 }
+/* As etiquetas dos preços descem um pouco abaixo dos artigos: mais espaço em baixo,
+   por cima da tábua, para não ficarem cortadas nem a fila andar na vertical */
 .fila-scroll {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 34px;
+  margin-bottom: -20px;
   overflow-x: auto;
+  overflow-y: hidden;
   scroll-snap-type: x mandatory;
   scroll-padding: 0 40px;
   scrollbar-width: none;

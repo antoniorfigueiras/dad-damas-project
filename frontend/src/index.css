@@ -142,6 +142,10 @@
   * {
     @apply border-border outline-ring/50;
   }
+  /* Sem o "elástico" no fim da página (o rodapé subia) */
+  html {
+    overscroll-behavior-y: none;
+  }
   body {
     @apply bg-background font-sans text-foreground;
   }
