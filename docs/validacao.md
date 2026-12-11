@@ -24,13 +24,13 @@ cd frontend && npm run build                                      # o site compi
 cd frontend && npx eslint src --ignore-pattern "src/components/ui/**"   # o código do site segue as regras
 ```
 
-### API: 65 casos (Pest)
+### API: 67 casos (Pest)
 Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de pagamentos é simulado. Precisam de PHP 8.5.
 
 | Ficheiro | O que confirma |
 |---|---|
-| `ApiTest.php` (5) | registo, login, perfil e logout; uma conta bloqueada não entra; os jogadores não conseguem criar nem alterar jogos; as rotas do servidor WS pedem o token certo; estatísticas e rankings |
-| `WalletTest.php` (15) | a compra credita o valor menos 10%; 9 referências ou valores inválidos são recusados sem chamar o gateway; um pagamento recusado não mexe no saldo; o levantamento debita o valor mais 10%; sem saldo é recusado; levantamento recusado devolve as Coroas; cada um só vê a sua carteira; administradores não compram |
+| `ApiTest.php` (6) | registo, login, perfil e logout; só as contas de teste vêm marcadas como tal; uma conta bloqueada não entra; os jogadores não conseguem criar nem alterar jogos; as rotas do servidor WS pedem o token certo; estatísticas e rankings |
+| `WalletTest.php` (16) | a compra credita o valor menos 10%; 9 referências ou valores inválidos são recusados sem chamar o gateway; um pagamento recusado não mexe no saldo; o levantamento debita o valor mais 10%; sem saldo é recusado; levantamento recusado devolve as Coroas; cada um só vê a sua carteira; administradores não compram |
 | `RankedGameTest.php` (11) | prémio e Elo certos; inscrição cobrada aos dois; sem saldo o jogo não começa e ninguém paga; o prémio e o rating só são aplicados uma vez; empate devolve as inscrições; o vencedor tem de ser um dos jogadores; casuais não mexem em nada; reinício do servidor WS interrompe e devolve; contas apagadas continuam a receber; ranking só com quem jogou competitivos |
 | `TournamentTest.php` (12) | só administradores criam; repartição do pote; inscrição paga e arranque com o quadro completo; sem saldo não há inscrição; sair e cancelar devolvem; com 3 jogadores há um isento; torneio jogado até ao fim com prémios; empate repete com cores trocadas e ao segundo passam as Pretas; o jogo só começa com o encontro pronto; jogo interrompido volta a "pronto"; vitória por falta de comparência |
 | `ProfileTest.php` (5) | a foto nova substitui a antiga; só imagens até 2 MB; mudar a password pede a atual; não se apaga a conta a meio de um jogo ou torneio; apagar a conta apaga a foto e um administrador não apaga a sua |
@@ -97,6 +97,13 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Arrastar e clicar | Arrastar uma peça para uma casa marcada; depois clicar na peça e no destino | Os dois funcionam; largada fora de uma casa válida, a peça volta |
 | Captura em cadeia | Contra o bot, fazer uma captura dupla | A peça salta casa a casa, com som, e as capturadas desaparecem |
 | Som | Botão do altifalante | Os sons param, e continuam desligados depois de recarregar |
+| Peças arrumadas | Abrir um jogo contra o bot, ou esperar que alguém se sente | As peças caem nas casas, da última fila de cada lado para a frente, com toques de madeira. Ao recarregar a meio do jogo não volta a acontecer |
+| Relógio | Jogar um lance num jogo com relógio | Depois do toque do lance ouve-se o botão do relógio (também no lance do adversário) |
+| Tic-tac | Deixar o nosso relógio descer abaixo dos 10 s | Um tic ou tac por segundo, enquanto o relógio pisca |
+| Promoção | Levar uma peça à última fila (ou rever um jogo com promoção) | Cai outra peça por cima e as duas ficam dama, com a coroa |
+| Carimbo | Acabar um jogo | O carimbo Vitória, Derrota ou Empate bate no cartão com um baque |
+| Sineta | B pede uma desforra a A | O aviso aparece a A com uma sineta |
+| Foto | Jogar com uma conta que tenha foto | A foto aparece ao lado do tabuleiro, no lugar das iniciais; o bot tem um robô |
 | Proposta de empate | Com muitas peças no tabuleiro | O botão está desativado (só com 8 peças ou menos e uma dama de cada lado) |
 | Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Desforra e Voltar ao lobby |
 | Rever jogo | No fim de um jogo entre duas contas | Aparece "Rever jogo" e abre o replay |
@@ -150,6 +157,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Sair antes de começar | O primeiro volta à página do torneio antes de o segundo entrar | O jogo só começa quando o primeiro voltar a carregar em "Jogar" |
 | Prémios | Um dos jogadores desiste | O torneio termina; o campeão recebe 13 Coroas e o finalista 5 |
 | Empate | Acabar o jogo empatado | O encontro volta a estar disponível com as cores trocadas |
+| Campeão | Abrir um torneio terminado | O campeão aparece no fim do quadro, com coroa e fita, e com coroa na lista de jogadores |
 | Torneio rápido | Torneio de 4 só com `teste1` a `teste4`; em cada encontro um deles carrega em Ganhar | O quadro avança a cada jogo e no fim os prémios são pagos |
 
 ### Histórico e replay

@@ -24,7 +24,7 @@ Outros documentos desta pasta:
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Coroas, com uma moeda dourada ao lado do valor |
 | Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil |
-| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
+| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, as peças caem nas casas quando o jogo começa, na promoção cai uma segunda peça por cima, o cartão do campeão bate como um carimbo, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
 | Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:
@@ -212,8 +212,12 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - vira-se para quem joga com as Pretas.
 - Animações e som:
   - o lance do adversário anda salto a salto e as peças capturadas desaparecem;
-  - há sons para mover, capturar, promover e para o fim do jogo, e um botão para os desligar.
-- Por cima e por baixo do tabuleiro: nome, rating e peças capturadas de cada jogador.
+  - quando o jogo começa, as peças caem nas casas, da última fila de cada lado para a frente;
+  - na promoção cai outra peça por cima, como se faz a dama no tabuleiro a sério;
+  - há sons para mover, capturar, promover e para o fim do jogo, e um botão para os desligar;
+  - nos jogos com relógio ouve-se o botão do relógio depois de cada lance e, nos nossos últimos 10 s, um tic-tac;
+  - no cartão do fim, o carimbo bate com um baque.
+- Por cima e por baixo do tabuleiro: foto (ou iniciais; o bot tem um robô), nome, rating e peças capturadas de cada jogador.
 - Relógio de xadrez com os dois tempos e o incremento. No telemóvel, cada tempo aparece ao lado do nome do jogador.
 - Estado: "A tua vez" ou "Vez de X", o número do lance e, quando há, "Captura obrigatória"; botões Propor empate e Desistir.
 - Contas de teste (`teste1` a `teste4@example.com`): botões Ganhar, Perder e Empatar, contra outra conta de teste ou contra o bot.
@@ -276,8 +280,8 @@ Atualiza-se a cada 5 segundos.
 - A tua próxima partida: o adversário e o botão Jogar ou Voltar ao jogo.
 - Inscrição, enquanto está aberto: Inscrever-me ou Sair do torneio. O administrador tem Começar agora e Cancelar torneio.
 - Prémios do campeão, do finalista e dos semifinalistas.
-- Jogadores: situação de cada um (Inscrito, Em prova, Eliminado, Campeão, …) e prémio; os eliminados ficam riscados.
-- Quadro: encontros por ronda, vencedor a negrito com ✓, marca "Repetição", carimbo "Ao vivo" e botão Assistir nos jogos a decorrer. O administrador tem um botão WO para dar a vitória por falta de comparência.
+- Jogadores: situação de cada um (Inscrito, Em prova, Eliminado, Campeão, …) e prémio; os eliminados ficam riscados e o campeão tem uma coroa.
+- Quadro: encontros por ronda, vencedor a negrito com ✓, marca "Repetição", carimbo "Ao vivo" e botão Assistir nos jogos a decorrer. O administrador tem um botão WO para dar a vitória por falta de comparência. Num torneio terminado, o campeão fica no fim do quadro, com coroa e fita.
 
 ### Histórico (`/history`)
 Jogos do jogador, 15 por página, com os botões Todos, Competitivos, Casuais e Torneios. Cada linha tem:

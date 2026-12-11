@@ -220,10 +220,10 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
-| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
+| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início e a segunda peça na promoção. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
 | `game/ChessClock.vue` | o relógio de xadrez com os dois tempos |
-| `game/PlayerBar.vue` | nome, rating e peças capturadas de cada jogador (e o relógio, no telemóvel) |
+| `game/PlayerBar.vue` | foto, nome, rating e peças capturadas de cada jogador (e o relógio, no telemóvel) |
 | `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay) |
 | `game/GameChat.vue` | a conversa do jogo |
 | `game/GameResult.vue` | o cartão de resultado no fim do jogo |
@@ -258,7 +258,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
 | `payments.js` | os métodos de pagamento e a validação das referências |
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |
-| `sounds.js` | os sons do jogo, da mensagem nova, das moedas e dos pionés, o volume e o botão para os desligar |
+| `sounds.js` | os sons do jogo, da mensagem nova, das moedas, dos pionés, do relógio, da sineta e do carimbo, o volume e o botão para os desligar |
 | `title.js` | o título do separador: mensagens por ler e "A tua vez" |
 | `radio.js` | a música da Telefonia: lista de faixas (mais as compradas na loja), um só leitor para o site todo, volume, baixar durante o jogo |
 | `ambience.js` | os sons de ambiente: a lista, um só leitor que começa num ponto ao acaso da gravação, volume |
