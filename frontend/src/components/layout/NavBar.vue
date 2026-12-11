@@ -37,6 +37,8 @@ const links = computed(() => [
         { to: '/shop', label: 'Loja' },
       ]
     : []),
+  // Administração: só para administradores (pontos 17–20)
+  ...(user.value?.type === 'A' ? [{ to: '/admin', label: 'Administração' }] : []),
 ])
 
 // Dentro de um jogo, o separador ativo é o Jogar

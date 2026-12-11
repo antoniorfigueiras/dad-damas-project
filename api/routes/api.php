@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminLogController;
+use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchController;
@@ -71,5 +73,16 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/tournaments/{tournament}/start', [TournamentController::class, 'start']);
         Route::post('/tournaments/{tournament}/cancel', [TournamentController::class, 'cancel']);
         Route::post('/tournament-matches/{match}/walkover', [TournamentController::class, 'walkover']);
+
+        // Administração — ponto 17: gestão de utilizadores e moderação
+        Route::prefix('admin')->group(function () {
+            Route::get('/users', [UserAdminController::class, 'index']);
+            Route::get('/users/{id}', [UserAdminController::class, 'show'])->whereNumber('id');
+            Route::post('/users/{id}/block', [UserAdminController::class, 'block'])->whereNumber('id');
+            Route::post('/users/{id}/unblock', [UserAdminController::class, 'unblock'])->whereNumber('id');
+            Route::delete('/users/{id}', [UserAdminController::class, 'destroy'])->whereNumber('id');
+            Route::post('/admins', [UserAdminController::class, 'storeAdmin']);
+            Route::get('/logs', [AdminLogController::class, 'index']);
+        });
     });
 });

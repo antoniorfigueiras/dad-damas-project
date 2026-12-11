@@ -11,6 +11,9 @@ import ReplayPage from '@/pages/history/ReplayPage.vue'
 import TournamentsPage from '@/pages/tournaments/TournamentsPage.vue'
 import TournamentPage from '@/pages/tournaments/TournamentPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
+import AdminUsersPage from '@/pages/admin/AdminUsersPage.vue'
+import AdminUserPage from '@/pages/admin/AdminUserPage.vue'
+import AdminLogsPage from '@/pages/admin/AdminLogsPage.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 
@@ -89,6 +92,29 @@ const router = createRouter({
       component: WalletPage,
       meta: { requiresAuth: true },
     },
+    // Administração (só administradores: ver guarda abaixo)
+    {
+      path: '/admin',
+      redirect: '/admin/users',
+    },
+    {
+      path: '/admin/users',
+      name: 'admin-users',
+      component: AdminUsersPage,
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: '/admin/users/:id',
+      name: 'admin-user',
+      component: AdminUserPage,
+      meta: { requiresAdmin: true },
+    },
+    {
+      path: '/admin/logs',
+      name: 'admin-logs',
+      component: AdminLogsPage,
+      meta: { requiresAdmin: true },
+    },
     {
       path: '/shop',
       name: 'shop',
@@ -107,6 +133,13 @@ router.beforeEach((to) => {
   const authStore = useAuthStore()
   if (to.meta.requiresAuth && !authStore.isLoggedIn) {
     return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  // Área de administração: sem sessão vai ao login; jogadores voltam ao lobby
+  if (to.meta.requiresAdmin && !authStore.isLoggedIn) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+  if (to.meta.requiresAdmin && authStore.user?.type !== 'A') {
+    return { name: 'lobby' }
   }
   if (to.meta.guestOnly && authStore.isLoggedIn) {
     return { name: 'lobby' }

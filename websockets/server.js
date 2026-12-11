@@ -1,14 +1,20 @@
+import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { handleChatEvents } from "./events/chat.js";
 import { authenticate, handleConnectionEvents } from "./events/connection.js";
 import { handleGameEvents } from "./events/game.js";
+import { createInternalHandler } from "./internal.js";
 
 export const server = {
   io: null,
 };
 
 export const serverStart = (port) => {
-  server.io = new Server(port, {
+  // Servidor HTTP próprio: o Socket.IO usa /socket.io/ e os pedidos internos da API
+  // (ex.: desligar um utilizador bloqueado) usam /internal/... — ver internal.js
+  const httpServer = createServer(createInternalHandler(() => server.io));
+
+  server.io = new Server(httpServer, {
     cors: {
       origin: "*",
     },
@@ -21,4 +27,6 @@ export const serverStart = (port) => {
     handleChatEvents(server.io, socket);
     handleGameEvents(server.io, socket);
   });
+
+  httpServer.listen(port);
 };
