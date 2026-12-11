@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'created_by',
     'started_at',
     'ended_at',
+    'prize_rules',
 ])]
 class Tournament extends Model
 {
@@ -35,6 +36,7 @@ class Tournament extends Model
             'rounds' => 'integer',
             'started_at' => 'datetime',
             'ended_at' => 'datetime',
+            'prize_rules' => 'array',
         ];
     }
 

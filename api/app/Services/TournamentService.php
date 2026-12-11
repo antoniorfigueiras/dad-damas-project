@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\InsufficientCoinsException;
+use App\Exceptions\MaintenanceException;
 use App\Models\Game;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
@@ -18,12 +19,14 @@ class TournamentService
 
     // Repartição do pote: a plataforma fica com a taxa, o finalista e cada semifinalista vencido
     // recebem a sua parte e o campeão fica com o resto
-    public static function prizes(int $entryFee, int $players): array
+    // $rules = percentagens gravadas no torneio quando foi criado (ponto 18); sem elas, as que estão em vigor
+    public static function prizes(int $entryFee, int $players, ?array $rules = null): array
     {
+        $rules ??= app(Settings::class)->tournamentRules();
         $pot = $entryFee * $players;
-        $pool = $pot - intdiv($pot * config('games.tournament_platform_fee_percent'), 100);
-        $finalist = $players >= 2 ? intdiv($pool * config('games.tournament_finalist_percent'), 100) : 0;
-        $semifinalist = intdiv($pool * config('games.tournament_semifinalist_percent'), 100);
+        $pool = $pot - intdiv($pot * $rules['platform_fee_percent'], 100);
+        $finalist = $players >= 2 ? intdiv($pool * $rules['finalist_percent'], 100) : 0;
+        $semifinalist = intdiv($pool * $rules['semifinalist_percent'], 100);
 
         // Com 3 jogadores uma das meias-finais é uma isenção, por isso só há um semifinalista vencido
         $semifinalists = $players >= 4 ? 2 : ($players === 3 ? 1 : 0);
@@ -38,6 +41,11 @@ class TournamentService
 
     public function register(Tournament $tournament, User $user): Tournament
     {
+        // Ponto 18: em manutenção não há inscrições novas
+        if (app(Settings::class)->get('maintenance')) {
+            throw new MaintenanceException;
+        }
+
         DB::transaction(function () use ($tournament, $user) {
             if (TournamentPlayer::where('tournament_id', $tournament->id)->where('user_id', $user->id)->exists()) {
                 abort(422, 'Já estás inscrito neste torneio.');
@@ -300,7 +308,7 @@ class TournamentService
     {
         $tournament->update(['status' => 'Finished', 'winner_user_id' => $championId, 'ended_at' => now()]);
 
-        $prizes = self::prizes($tournament->entry_fee, $tournament->players_count);
+        $prizes = self::prizes($tournament->entry_fee, $tournament->players_count, $tournament->prize_rules);
         $rounds = $tournament->rounds;
 
         $this->award($tournament, $championId, 1, $prizes['champion'], 'Campeão');

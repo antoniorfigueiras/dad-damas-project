@@ -36,6 +36,8 @@ const opening = ref('free')
 
 const settings = computed(() => settingsStore.settings)
 const profile = computed(() => (authStore.isLoggedIn ? authStore.user : null))
+// Ponto 18: em manutenção não se começam jogos competitivos
+const rankedBlocked = computed(() => mode.value === 'ranked' && !!settings.value?.maintenance)
 const cannotPayRanked = computed(
   () =>
     mode.value === 'ranked' &&
@@ -203,6 +205,9 @@ const pieceClass = (c) =>
               {{ settings.ranked_prize }}; no empate a inscrição é devolvida. Conta para o rating.
             </span>
           </p>
+          <p v-if="rankedBlocked" class="text-sm text-destructive">
+            A plataforma está em manutenção: os jogos competitivos voltam em breve.
+          </p>
           <p v-if="cannotPayRanked" class="text-sm text-destructive">
             Saldo insuficiente.
             <RouterLink to="/wallet" class="font-semibold underline"
@@ -269,7 +274,7 @@ const pieceClass = (c) =>
           type="submit"
           size="lg"
           class="w-full"
-          :disabled="busy || !socketStore.isConnected || cannotPayRanked"
+          :disabled="busy || !socketStore.isConnected || cannotPayRanked || rankedBlocked"
         >
           Abrir mesa
         </Button>
