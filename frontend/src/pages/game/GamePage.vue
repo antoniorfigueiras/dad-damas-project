@@ -16,6 +16,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Input } from '@/components/ui/input'
 import DamasBoard from '@/components/game/DamasBoard.vue'
 import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
@@ -196,6 +197,34 @@ async function handleResign() {
   if (confirm('Tens a certeza que queres desistir deste jogo?')) {
     await gameStore.resign()
   }
+}
+
+// Quem abre a ligação de um jogo à espera sem sessão nem nome de convidado
+// vê uma janela para entrar (conta ou convidado) antes de se juntar
+const guestNameInput = ref('')
+const guestBusy = ref(false)
+const joinPromptDismissed = ref(false)
+const showJoinPrompt = computed(() => {
+  const g = game.value
+  return (
+    !!g &&
+    !joinPromptDismissed.value &&
+    g.status === 'waiting' &&
+    !isPlayer.value &&
+    !g.tournament &&
+    !authStore.isLoggedIn &&
+    !gameStore.guestName
+  )
+})
+
+async function joinAsGuest() {
+  guestBusy.value = true
+  const res = await gameStore.becomeGuest(guestNameInput.value)
+  if (res?.ok !== false) {
+    gameStore.leaveGame()
+    await gameStore.enterGame(gameId.value)
+  }
+  guestBusy.value = false
 }
 
 async function copyLink() {
@@ -419,5 +448,40 @@ async function copyLink() {
 
       <MoveHistory :history="game.history" />
     </div>
+  </div>
+  <div
+    v-if="showJoinPrompt"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    role="dialog"
+    aria-modal="true"
+  >
+    <Card class="w-full max-w-sm">
+      <CardHeader>
+        <CardTitle class="text-lg">Entrar no jogo</CardTitle>
+      </CardHeader>
+      <CardContent class="space-y-4">
+        <p class="text-sm text-muted-foreground">
+          {{ game.players.w?.name ?? game.players.b?.name ?? 'Alguém' }} convidou-te para um jogo.
+          Inicia sessão ou entra como convidado para jogar.
+        </p>
+        <Button class="w-full" as-child>
+          <RouterLink :to="{ name: 'login', query: { redirect: route.fullPath } }">
+            Iniciar sessão
+          </RouterLink>
+        </Button>
+        <template v-if="!game.invited && game.mode === 'casual'">
+          <div class="flex items-center gap-2 text-xs text-muted-foreground">
+            <span class="h-px flex-1 bg-border" /> ou <span class="h-px flex-1 bg-border" />
+          </div>
+          <form class="flex gap-2" @submit.prevent="joinAsGuest">
+            <Input v-model="guestNameInput" placeholder="Nome de convidado" maxlength="20" />
+            <Button type="submit" variant="outline" :disabled="guestBusy">Convidado</Button>
+          </form>
+        </template>
+        <Button variant="ghost" size="sm" class="w-full" @click="joinPromptDismissed = true">
+          Só assistir
+        </Button>
+      </CardContent>
+    </Card>
   </div>
 </template>
