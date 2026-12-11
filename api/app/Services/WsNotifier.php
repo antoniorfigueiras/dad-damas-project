@@ -23,6 +23,27 @@ class WsNotifier
         return $this->post('/internal/settings', $settings, 'enviar as definições');
     }
 
+    // Métricas "agora" (jogos a decorrer, ligados…), que só o WS conhece. null se o WS não responder. (ponto 19)
+    public function liveStats(): ?array
+    {
+        $url = rtrim((string) config('services.ws.url'), '/');
+        $token = (string) config('services.ws.token');
+
+        if ($url === '' || $token === '') {
+            return null;
+        }
+
+        try {
+            $response = Http::withToken($token)->acceptJson()->timeout(3)->get("{$url}/internal/stats");
+
+            return $response->successful() ? $response->json() : null;
+        } catch (Throwable $e) {
+            Log::warning("Não foi possível obter as métricas do servidor WS: {$e->getMessage()}");
+
+            return null;
+        }
+    }
+
     private function post(string $path, array $body, string $what): bool
     {
         $url = rtrim((string) config('services.ws.url'), '/');

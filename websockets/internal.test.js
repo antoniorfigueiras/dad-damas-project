@@ -81,3 +81,16 @@ test("enviar definições também exige o token de serviço", async () => {
   assert.equal(res.status, 401);
   assert.equal(calls.emitted.length, 0);
 });
+
+test("as métricas \"agora\" exigem o token e respondem a GET (ponto 19)", async () => {
+  const { io } = fakeIo(0);
+  io.engine = { clientsCount: 3 };
+  const handler = createInternalHandler(() => io);
+  assert.equal((await call(handler, { method: "GET", url: "/internal/stats", token: "errado" })).status, 401);
+
+  const res = await call(handler, { method: "GET", url: "/internal/stats", token: "segredo-teste" });
+  assert.equal(res.status, 200);
+  assert.equal(res.body.ok, true);
+  assert.equal(res.body.sockets, 3);
+  assert.equal(typeof res.body.games_playing, "number");
+});

@@ -67,12 +67,23 @@ class FinanceReport
         ];
     }
 
+    // Somas por dia ou por mês (formato do strftime), para os gráficos das estatísticas (ponto 19)
+    public function series(CarbonImmutable $from, CarbonImmutable $to, bool $includeTests, string $format): array
+    {
+        return $this->transactions($from, $to, $includeTests)
+            ->selectRaw("strftime('{$format}', coin_transactions.created_at) AS bucket, ".self::TOTALS_SQL)
+            ->groupBy('bucket')
+            ->get()
+            ->mapWithKeys(fn ($row) => [$row->bucket => $this->totals($row)])
+            ->all();
+    }
+
     // Converte uma linha de somas em números e calcula a receita da plataforma
     private function totals(object $row): array
     {
         $t = [];
         foreach ((array) $row->getAttributes() as $key => $value) {
-            if ($key !== 'month') {
+            if ($key !== 'month' && $key !== 'bucket') {
                 $t[$key] = $key === 'fees_euros' ? round((float) $value, 2) : (int) $value;
             }
         }

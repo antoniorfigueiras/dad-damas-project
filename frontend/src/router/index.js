@@ -16,6 +16,7 @@ import AdminUserPage from '@/pages/admin/AdminUserPage.vue'
 import AdminLogsPage from '@/pages/admin/AdminLogsPage.vue'
 import AdminFinancePage from '@/pages/admin/AdminFinancePage.vue'
 import AdminSettingsPage from '@/pages/admin/AdminSettingsPage.vue'
+import AdminStatsPage from '@/pages/admin/AdminStatsPage.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 
@@ -109,6 +110,13 @@ const router = createRouter({
       path: '/admin/users/:id',
       name: 'admin-user',
       component: AdminUserPage,
+      meta: { requiresAdmin: true },
+    },
+    {
+      // Ponto 19: estatísticas e métricas
+      path: '/admin/stats',
+      name: 'admin-stats',
+      component: AdminStatsPage,
       meta: { requiresAdmin: true },
     },
     {

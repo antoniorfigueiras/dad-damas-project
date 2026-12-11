@@ -7,13 +7,16 @@
 //
 //   POST /internal/users/{id}/disconnect   { reason: 'blocked' | 'deleted' }   (ponto 17)
 //   POST /internal/settings                definições públicas novas → todos  (ponto 18)
+//   GET  /internal/stats                   métricas "agora" para o painel     (ponto 19)
 // =============================================================================
 import { timingSafeEqual } from "node:crypto";
 import { userRoom } from "./events/connection.js";
+import { currentStats } from "./stats.js";
 
 const SERVICE_TOKEN = process.env.WS_API_TOKEN;
 const DISCONNECT_PATH = /^\/internal\/users\/(\d+)\/disconnect$/;
 const SETTINGS_PATH = "/internal/settings";
+const STATS_PATH = "/internal/stats";
 
 // Compara o token em tempo constante (não dá pistas por quanto tempo demora a falhar)
 function isServiceToken(header) {
@@ -50,10 +53,15 @@ function readJson(req) {
 // todos os outros pedidos chegam aqui.
 export function createInternalHandler(getIo) {
   return async (req, res) => {
-    const path = req.method === "POST" && req.url ? req.url.split("?")[0] : null;
+    const url = req.url ? req.url.split("?")[0] : "";
+    const path = req.method === "POST" ? url : null;
     const match = path?.match(DISCONNECT_PATH);
-    if (!match && path !== SETTINGS_PATH) return sendJson(res, 404, { ok: false, error: "Not found" });
+    const isStats = req.method === "GET" && url === STATS_PATH;
+    if (!match && path !== SETTINGS_PATH && !isStats) return sendJson(res, 404, { ok: false, error: "Not found" });
     if (!isServiceToken(req.headers.authorization)) return sendJson(res, 401, { ok: false, error: "Não autorizado." });
+
+    // Ponto 19: a API pede as métricas "agora" (jogos a decorrer, ligados…), que só existem aqui
+    if (isStats) return sendJson(res, 200, { ok: true, ...currentStats(getIo()) });
 
     // Ponto 18: o administrador mudou as definições (aviso global, manutenção…) → avisa todos os ligados
     if (path === SETTINGS_PATH) {

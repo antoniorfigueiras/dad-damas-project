@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Admin\Concerns\ReadsPeriod;
 use App\Http\Controllers\Controller;
 use App\Models\AdminLog;
 use App\Services\FinanceReport;
 use App\Services\PaymentGateway;
-use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,6 +14,8 @@ use Illuminate\Validation\Rule;
 // Ponto 20 — análise financeira e auditoria (só leitura; só administradores)
 class FinanceController extends Controller
 {
+    use ReadsPeriod;
+
     private const TYPES = ['Purchase', 'Withdrawal', 'EntryFee', 'Prize', 'Refund', 'Bonus', 'Shop'];
 
     private const STATUSES = ['Pending', 'Completed', 'Failed'];
@@ -108,20 +110,5 @@ class FinanceController extends Controller
                     ->orWhere('nickname', 'like', "%{$term}%")));
             })
             ->latest('id');
-    }
-
-    // Período comum a todos os ecrãs: por omissão, os últimos 30 dias, sem contas de teste
-    private function period(Request $request): array
-    {
-        $request->validate([
-            'from' => 'sometimes|nullable|date',
-            'to' => ['sometimes', 'nullable', 'date', ...($request->filled('from') ? ['after_or_equal:from'] : [])],
-            'include_tests' => 'sometimes|boolean',
-        ]);
-
-        $to = $request->filled('to') ? CarbonImmutable::parse($request->to) : CarbonImmutable::today();
-        $from = $request->filled('from') ? CarbonImmutable::parse($request->from) : $to->subDays(29);
-
-        return [$from, $to, $request->boolean('include_tests')];
     }
 }

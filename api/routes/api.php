@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminLogController;
 use App\Http\Controllers\Admin\FinanceController;
 use App\Http\Controllers\Admin\SettingsAdminController;
+use App\Http\Controllers\Admin\StatsController;
 use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
@@ -90,6 +91,10 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/settings', [SettingsAdminController::class, 'index']);
             Route::put('/settings', [SettingsAdminController::class, 'update']);
             Route::post('/settings/reset', [SettingsAdminController::class, 'reset']);
+
+            // Ponto 19: estatísticas e métricas (o "agora" vem do servidor WS)
+            Route::get('/stats', [StatsController::class, 'index']);
+            Route::get('/stats/live', [StatsController::class, 'live']);
 
             // Ponto 20: análise financeira e auditoria (só leitura)
             Route::prefix('finance')->controller(FinanceController::class)->group(function () {
