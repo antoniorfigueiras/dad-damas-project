@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { RotateCcwIcon, XIcon } from '@lucide/vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { Button } from '@/components/ui/button'
 import { REASONS } from '@/lib/gameClient'
+import { playSound } from '@/lib/sounds'
 
 // Resultado por cima do tabuleiro, quando o jogo acaba
 const props = defineProps({
@@ -25,8 +26,11 @@ const lost = computed(() => props.myColor && result.value.winner && !won.value)
 const stamp = computed(() => {
   if (won.value) return { kind: 'win', text: 'Vitória' }
   if (lost.value) return { kind: 'loss', text: 'Derrota' }
+  if (props.myColor && !result.value.winner) return { kind: 'draw', text: 'Empate' }
   return null
 })
+// O baque do carimbo quando ele bate no cartão (a animação dura 250 ms)
+onMounted(() => stamp.value && playSound('stamp', 0.2))
 
 const title = computed(() => {
   const winner = result.value.winner

@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { toast } from 'vue-sonner'
 import router from '@/router'
 import { emitAck, socket, MODE_LABELS, timeLabel, openingLabel } from '@/lib/gameClient'
+import { playSound } from '@/lib/sounds'
 import { useAuthStore } from '@/stores/auth'
 
 const GUEST_STORAGE_KEY = 'damas-guest'
@@ -248,27 +249,32 @@ export const useGameStore = defineStore('game', () => {
 
   socket.on('game:cancelled', ({ gameId, reason }) => {
     if (gameId !== activeGameId.value) return
-    if (reason === 'declined') toast(`${game.value?.invited?.name ?? 'O adversário'} recusou o convite.`)
+    if (reason === 'declined')
+      toast(`${game.value?.invited?.name ?? 'O adversário'} recusou o convite.`)
     cancelledGameId.value = gameId
   })
 
-  // Convite para uma desforra ou um desafio: fica no ecrã até se responder
+  // Convite para uma desforra ou um desafio: toca a sineta e fica no ecrã até se responder
   socket.on('game:invite', (invite) => {
+    playSound('bell')
     const details = [MODE_LABELS[invite.mode], timeLabel(invite.timeControl)]
     if (invite.opening) details.push(openingLabel(invite.opening.type, invite.opening.number))
-    toast(`${invite.from} ${invite.kind === 'rematch' ? 'pede uma desforra' : 'desafia-te para um jogo'}`, {
-      id: invite.gameId,
-      description: details.join(' · '),
-      duration: Infinity,
-      action: {
-        label: 'Aceitar',
-        onClick: () => router.push({ name: 'game', params: { id: invite.gameId } }),
+    toast(
+      `${invite.from} ${invite.kind === 'rematch' ? 'pede uma desforra' : 'desafia-te para um jogo'}`,
+      {
+        id: invite.gameId,
+        description: details.join(' · '),
+        duration: Infinity,
+        action: {
+          label: 'Aceitar',
+          onClick: () => router.push({ name: 'game', params: { id: invite.gameId } }),
+        },
+        cancel: {
+          label: 'Recusar',
+          onClick: () => emitAck('game:decline', { gameId: invite.gameId }),
+        },
       },
-      cancel: {
-        label: 'Recusar',
-        onClick: () => emitAck('game:decline', { gameId: invite.gameId }),
-      },
-    })
+    )
   })
 
   socket.on('game:invite-closed', ({ gameId }) => toast.dismiss(gameId))

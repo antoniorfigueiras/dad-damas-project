@@ -11,6 +11,8 @@ const props = defineProps({
   lastMove: { type: Object, default: null },
   flipped: { type: Boolean, default: false },
   interactive: { type: Boolean, default: false },
+  // Jogo com relógio: depois de cada lance ouve-se o botão do relógio
+  clock: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['move'])
@@ -96,6 +98,8 @@ const flying = ref(null) // { piece, sq, hop, ms }: a peça em movimento
 const taken = ref(new Set()) // capturadas a desaparecer
 const landed = ref(null) // casa onde a peça acabou de pousar
 const promoted = ref(null) // casa onde a peça passou a dama
+const crowning = ref(null) // casa onde está a cair a segunda peça que faz a dama
+const arriving = ref(null) // Map casa -> atraso (ms) das peças a serem arrumadas no início
 let run = 0
 let held = null // lance arrastado à espera da confirmação do servidor
 let heldTimer = null
@@ -117,14 +121,41 @@ function showNow(board) {
   shown.value = [...board]
 }
 
+const CROWN_MS = 420 // a segunda peça a cair, na promoção
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 function settle(sq, prevPiece, nextPiece) {
   landed.value = sq
   setTimeout(() => landed.value === sq && (landed.value = null), 250)
+  if (props.clock) playSound('clock', 0.15)
   if (!isKing(prevPiece) && isKing(nextPiece)) {
-    promoted.value = sq
-    playSound('promote')
-    setTimeout(() => promoted.value === sq && (promoted.value = null), 700)
+    if (reducedMotion()) return playSound('promote')
+    // Como no tabuleiro a sério: cai outra peça por cima e as duas fazem a dama
+    crowning.value = sq
+    setTimeout(() => {
+      if (crowning.value !== sq) return
+      crowning.value = null
+      playSound('move')
+      playSound('promote', 0.05)
+      promoted.value = sq
+      setTimeout(() => promoted.value === sq && (promoted.value = null), 700)
+    }, CROWN_MS)
   }
+}
+
+// Início do jogo: as peças vão sendo postas nas casas, da última fila de cada lado para a frente
+function arrange() {
+  if (reducedMotion()) return
+  const delays = new Map()
+  shown.value.forEach((piece, sq) => {
+    if (!piece) return
+    const [r, c] = COORDS[sq]
+    const row = piece.toLowerCase() === 'w' ? r : 7 - r
+    delays.set(sq, row * 150 + c * 18)
+  })
+  arriving.value = delays
+  playSound('setup')
+  setTimeout(() => arriving.value === delays && (arriving.value = null), 1400)
 }
 
 watch(
@@ -150,7 +181,7 @@ watch(
     if (!prev || !followsFrom(prev, next, move)) return showNow(next)
     const piece = prev[move.from]
     const capture = move.captured?.length > 0
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotion()) {
       playSound(capture ? 'capture' : 'move')
       showNow(next)
       return settle(move.to, piece, next[move.to])
@@ -210,7 +241,7 @@ function cancelPending() {
   clearTimeout(heldTimer)
   showNow(props.board)
 }
-defineExpose({ cancelPending })
+defineExpose({ cancelPending, arrange })
 
 // Escolhe a casa de destino (o próximo salto ou logo a casa final); devolve se serviu
 function chooseTarget(sq, dragged = false) {
@@ -351,11 +382,22 @@ function squareClass(cell) {
               taken.has(cell.sq) ? 'piece-taken' : '',
               landed === cell.sq ? 'piece-landed' : '',
               promoted === cell.sq ? 'piece-promoted' : '',
+              arriving?.has(cell.sq) ? 'piece-arrive' : '',
               interactive && movablePieces.has(cell.sq) && !selected
                 ? 'ring-2 ring-sky-300 hover:-translate-y-0.5'
                 : '',
             ]"
-            v-html="pieceArt(shown[cell.sq])"
+            :style="
+              arriving?.has(cell.sq) ? { animationDelay: `${arriving.get(cell.sq)}ms` } : null
+            "
+            v-html="pieceArt(crowning === cell.sq ? shown[cell.sq].toLowerCase() : shown[cell.sq])"
+          />
+          <!-- A segunda peça a cair por cima, na promoção -->
+          <div
+            v-if="crowning === cell.sq && shown[cell.sq]"
+            class="piece-crown-drop pointer-events-none absolute size-[78%] rounded-full"
+            :style="{ animationDuration: `${CROWN_MS}ms` }"
+            v-html="pieceArt(shown[cell.sq].toLowerCase())"
           />
 
           <div
@@ -457,7 +499,39 @@ function squareClass(cell) {
   }
 }
 
+/* Promoção: a segunda peça cai de cima e fica por cima da primeira */
+.piece-crown-drop {
+  animation: crown-drop ease-in both;
+}
+@keyframes crown-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-35%) scale(1.45);
+    filter: drop-shadow(0 16px 10px rgb(0 0 0 / 0.35));
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-7%) scale(1);
+    filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.35));
+  }
+}
+
+/* Início do jogo: cada peça desce para a sua casa */
+.piece-arrive {
+  animation: arrive 260ms ease-out backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-28%) scale(1.3);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .piece-crown-drop,
+  .piece-arrive,
   .piece-hop,
   .piece-taken,
   .piece-landed,

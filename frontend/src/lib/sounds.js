@@ -1,12 +1,10 @@
-// Sons do jogo, feitos na hora com a Web Audio API (não há ficheiros de áudio).
-// Um "toc" de madeira para os lances, dois para as capturas, pequenas melodias no fim,
-// moedas quando o saldo muda e um pionés quando os cartazes vão para o quadro dos torneios.
+// Sons do jogo, feitos na hora com a Web Audio API
 import { ref, watch } from 'vue'
 
 const STORAGE_KEY = 'damas-sound'
 const VOLUME_KEY = 'damas-sound-volume'
 
-// Ligar/desligar (botão do altifalante e mute da Telefonia) e o volume dos efeitos
+// Ligar/desligar e o volume dos efeitos
 export const soundOn = ref(localStorage.getItem(STORAGE_KEY) !== 'off')
 export const soundVolume = ref(Number(localStorage.getItem(VOLUME_KEY) ?? 0.8))
 
@@ -34,7 +32,7 @@ function audio() {
   return ctx
 }
 
-// Pancada de madeira: ruído curto filtrado + um tom grave que cai depressa
+// Pancada de madeira
 function knock(c, t, { freq = 170, band = 1600, gain = 0.45, length = 0.08 } = {}) {
   const size = Math.floor(c.sampleRate * length)
   const buffer = c.createBuffer(1, size, c.sampleRate)
@@ -76,7 +74,7 @@ function tone(c, t, freq, length, gain = 0.12) {
   osc.stop(t + length + 0.05)
 }
 
-// Moeda: vários tons metálicos (não harmónicos) que se apagam depressa
+// Moeda
 function metal(c, t, freq, gain = 0.06, decay = 0.35) {
   for (const [ratio, level] of [
     [1, 1],
@@ -108,18 +106,18 @@ const SOUNDS = {
   },
   win: (c, t) => [523, 659, 784, 1047].forEach((f, i) => tone(c, t + i * 0.11, f, 0.4)),
   lose: (c, t) => [392, 330, 262].forEach((f, i) => tone(c, t + i * 0.16, f, 0.45, 0.1)),
-  // Mensagem nova no chat: duas notas baixinhas
+  // Mensagem nova no chat
   message: (c, t) => {
     tone(c, t, 880, 0.18, 0.07)
     tone(c, t + 0.09, 1175, 0.25, 0.07)
   },
   draw: (c, t) => [440, 554].forEach((f, i) => tone(c, t + i * 0.14, f, 0.4, 0.1)),
-  // Saldo que desce: uma moeda
+  // Saldo que desce
   coin: (c, t) => {
     knock(c, t, { freq: 900, band: 6000, gain: 0.08, length: 0.01 })
     metal(c, t, 2300)
   },
-  // Saldo que sobe: moedas a cair umas sobre as outras
+  // Saldo que sobe
   coins: (c, t) => {
     let at = t
     for (let i = 0; i < 7; i++) {
@@ -128,14 +126,39 @@ const SOUNDS = {
       at += 0.04 + Math.random() * 0.07
     }
   },
-  // Pionés a entrar na cortiça: um clique e um toque abafado
+  // Pionés a entrar na cortiça
   pin: (c, t) => {
     knock(c, t, { freq: 1200, band: 5000, gain: 0.1, length: 0.012 })
     knock(c, t + 0.015, { freq: 150, band: 700, gain: 0.3, length: 0.05 })
   },
+  // Botão do relógio de xadrez carregado depois do lance
+  clock: (c, t) => {
+    knock(c, t, { freq: 1500, band: 4200, gain: 0.16, length: 0.012 })
+    knock(c, t + 0.01, { freq: 320, band: 1300, gain: 0.22, length: 0.035 })
+  },
+  // Últimos segundos no relógio
+  tick: (c, t) => knock(c, t, { freq: 2600, band: 5200, gain: 0.07, length: 0.008 }),
+  tock: (c, t) => knock(c, t, { freq: 2000, band: 4200, gain: 0.07, length: 0.008 }),
+  // Sineta do clube (convites)
+  bell: (c, t) => {
+    metal(c, t, 1320, 0.05, 1.1)
+    metal(c, t + 0.22, 1320, 0.04, 1.1)
+  },
+  // Carimbo no papel
+  stamp: (c, t) => {
+    knock(c, t, { freq: 95, band: 420, gain: 0.55, length: 0.1 })
+    knock(c, t, { freq: 700, band: 2600, gain: 0.12, length: 0.02 })
+  },
+  // Peças a serem arrumadas no tabuleiro
+  setup: (c, t) => {
+    for (let i = 0; i < 12; i++) {
+      const at = t + i * 0.055 + Math.random() * 0.02
+      knock(c, at, { freq: 180 + Math.random() * 70, band: 1700, gain: 0.16, length: 0.05 })
+    }
+  },
 }
 
-// delay: segundos até tocar (para sons em sequência, como os pionés)
+// delay: segundos até tocar
 export function playSound(name, delay = 0) {
   if (!soundOn.value || !SOUNDS[name]) return
   try {

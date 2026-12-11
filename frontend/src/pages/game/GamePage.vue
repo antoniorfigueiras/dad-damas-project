@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeftIcon,
@@ -213,6 +213,33 @@ watch(
 )
 onUnmounted(() => clearTimeout(resultTimer))
 
+// Jogo a começar: as peças são postas no tabuleiro (quando passa de à espera/a começar
+// para a decorrer, ou ao abrir um jogo que começou agora mesmo, como contra o bot)
+let arrangedId = null
+watch(
+  () => [game.value?.id, game.value?.status],
+  ([id, status], [oldId, oldStatus] = []) => {
+    if (!id || status !== 'playing' || arrangedId === id) return
+    const g = game.value
+    const fresh =
+      oldId === id ? oldStatus !== 'playing' : !!g.startedAt && g.serverTime - g.startedAt < 3000
+    if (!fresh) return
+    arrangedId = id
+    nextTick(() => boardRef.value?.arrange())
+  },
+  { immediate: true },
+)
+
+// Últimos 10 s no nosso relógio: tic-tac a cada segundo
+const lastSeconds = computed(() => {
+  if (!playing.value || game.value.turn !== myColor.value) return null
+  const ms = clockOf(myColor.value)
+  return ms !== null && ms < 10000 ? Math.ceil(ms / 1000) : null
+})
+watch(lastSeconds, (sec, old) => {
+  if (sec && sec !== old) playSound(sec % 2 ? 'tick' : 'tock')
+})
+
 const rematchBusy = ref(false)
 async function handleRematch() {
   rematchBusy.value = true
@@ -317,6 +344,7 @@ async function copyLink() {
           :last-move="game.lastMove"
           :flipped="flipped"
           :interactive="myTurn"
+          :clock="!!game.clocks"
           @move="handleMove"
         />
         <GameResult
