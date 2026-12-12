@@ -9,6 +9,7 @@ defineProps({
   isActiveTurn: { type: Boolean, default: false },
   isMe: { type: Boolean, default: false },
   ratingChange: { type: Number, default: null },
+  pieces: { type: Object, default: null },
 })
 </script>
 
@@ -23,6 +24,14 @@ defineProps({
       />
       <span class="font-medium">{{ player?.name ?? 'À espera…' }}</span>
       <span v-if="player?.rating" class="text-sm text-muted-foreground">({{ player.rating }})</span>
+      <span
+        v-if="pieces"
+        class="rounded bg-muted px-1.5 py-0.5 text-xs font-medium text-muted-foreground"
+        :title="`${pieces.men} peões, ${pieces.kings} damas`"
+      >
+        {{ pieces.total }} {{ pieces.total === 1 ? 'peça' : 'peças'
+        }}<template v-if="pieces.kings"> · {{ pieces.kings }}D</template>
+      </span>
       <span
         v-if="ratingChange !== null"
         class="text-sm font-medium"

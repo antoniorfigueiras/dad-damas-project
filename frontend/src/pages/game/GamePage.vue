@@ -160,12 +160,15 @@ watch(
     if (status === 'ended' && oldStatus === 'playing') {
       const g = game.value
       const hops = g.lastMove?.path?.length ?? 0
-      resultTimer = setTimeout(() => {
-        showResult.value = true
-        if (!g.result.winner) playSound('draw')
-        else if (isPlayer.value) playSound(g.result.winner === myColor.value ? 'win' : 'lose')
-        else playSound('win')
-      }, hops * 330 + 500)
+      resultTimer = setTimeout(
+        () => {
+          showResult.value = true
+          if (!g.result.winner) playSound('draw')
+          else if (isPlayer.value) playSound(g.result.winner === myColor.value ? 'win' : 'lose')
+          else playSound('win')
+        },
+        hops * 330 + 500,
+      )
     }
   },
 )
@@ -236,6 +239,20 @@ async function copyLink() {
   copied.value = true
   setTimeout(() => (copied.value = false), 1500)
 }
+
+const pieceCounts = computed(() => {
+  const board = game.value?.board ?? []
+  const count = { w: { men: 0, kings: 0, total: 0 }, b: { men: 0, kings: 0, total: 0 } }
+  for (const p of board) {
+    if (p === 'w') count.w.men++
+    else if (p === 'W') count.w.kings++
+    else if (p === 'b') count.b.men++
+    else if (p === 'B') count.b.kings++
+  }
+  count.w.total = count.w.men + count.w.kings
+  count.b.total = count.b.men + count.b.kings
+  return count
+})
 </script>
 
 <template>
@@ -292,7 +309,10 @@ async function copyLink() {
     A carregar jogo…
   </div>
 
-  <div v-if="game" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
+  <div
+    v-if="game"
+    class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]"
+  >
     <div class="space-y-3">
       <PlayerBar
         :color="topColor"
@@ -300,6 +320,7 @@ async function copyLink() {
         :clock-ms="clockOf(topColor)"
         :is-active-turn="game.status === 'playing' && game.turn === topColor"
         :rating-change="game.ratingChange?.[topColor] ?? null"
+        :pieces="pieceCounts[topColor]"
       />
 
       <div class="relative">
@@ -332,6 +353,7 @@ async function copyLink() {
         :is-active-turn="game.status === 'playing' && game.turn === bottomColor"
         :is-me="isPlayer && bottomColor === myColor"
         :rating-change="game.ratingChange?.[bottomColor] ?? null"
+        :pieces="pieceCounts[topColor]"
       />
     </div>
 

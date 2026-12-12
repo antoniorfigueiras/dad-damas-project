@@ -57,6 +57,11 @@ const router = createRouter({
       component: TournamentsPage,
     },
     {
+      path: '/rules',
+      name: 'rules',
+      component: () => import('@/pages/RulesPage.vue'),
+    },
+    {
       path: '/tournaments/:id',
       name: 'tournament',
       component: TournamentPage,

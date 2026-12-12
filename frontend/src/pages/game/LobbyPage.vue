@@ -83,6 +83,26 @@ function openGame(id) {
 }
 
 const playerName = (p) => (p ? p.name : '…')
+
+function canJoin(g) {
+  if (!myName.value) return false
+  if (g.mode === 'ranked') {
+    if (!loggedUser.value || !profile.value) return false
+    const fee = g.stakes?.entryFee ?? settings.value?.ranked_entry_fee ?? 0
+    return profile.value.coins_balance >= fee
+  }
+  return true
+}
+
+function joinBlockReason(g) {
+  if (!myName.value) return 'Escolhe um nome ou inicia sessão'
+  if (g.mode === 'ranked') {
+    if (!loggedUser.value || !profile.value) return 'Requer sessão iniciada'
+    const fee = g.stakes?.entryFee ?? settings.value?.ranked_entry_fee ?? 0
+    if (profile.value.coins_balance < fee) return 'Saldo insuficiente'
+  }
+  return ''
+}
 </script>
 
 <template>
@@ -255,13 +275,14 @@ const playerName = (p) => (p ? p.name : '…')
               <Badge :variant="g.mode === 'ranked' ? 'default' : 'secondary'">
                 <TrophyIcon v-if="g.mode === 'ranked'" class="size-3" /> {{ MODE_LABELS[g.mode] }}
               </Badge>
-              <Button
-                size="sm"
-                :disabled="!myName || (g.mode === 'ranked' && !loggedUser)"
-                @click="openGame(g.id)"
-              >
-                <PlayIcon /> Entrar
-              </Button>
+              <div class="flex flex-col items-end gap-1">
+                <Button size="sm" :disabled="!canJoin(g)" @click="openGame(g.id)">
+                  <PlayIcon /> Entrar
+                </Button>
+                <span v-if="!canJoin(g)" class="text-[11px] text-destructive">
+                  {{ joinBlockReason(g) }}
+                </span>
+              </div>
             </li>
           </ul>
         </CardContent>

@@ -1,21 +1,25 @@
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
+import { useSettingsStore } from '@/stores/settings'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
 const socketStore = useSocketStore()
+const settingsStore = useSettingsStore()
 
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
+const currency = computed(() => settingsStore.settings?.currency ?? 'Peões')
 
 const links = computed(() => [
   { to: '/lobby', label: 'Jogar' },
   { to: '/tournaments', label: 'Torneios' },
+  { to: '/rules', label: 'Regras' },
   { to: '/chat', label: 'Chat', count: socketStore.unreadTotal },
   ...(user.value?.type === 'P'
     ? [
@@ -31,6 +35,10 @@ async function logout() {
   await authStore.logout().catch(() => {})
   if (route.meta.requiresAuth) router.push({ name: 'lobby' })
 }
+
+onMounted(() => {
+  settingsStore.load().catch(() => {})
+})
 </script>
 
 <template>
@@ -70,7 +78,7 @@ async function logout() {
           to="/wallet"
           class="rounded-full border-2 border-foreground bg-gold/40 px-3 py-0.5"
         >
-          {{ user.coins_balance }} Peões
+          {{ user.coins_balance }} {{ currency }}
         </RouterLink>
         <template v-if="user">
           <RouterLink to="/profile" class="flex items-center gap-2 hover:underline">
