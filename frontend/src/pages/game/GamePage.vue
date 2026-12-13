@@ -3,12 +3,13 @@ import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeftIcon,
-  CopyIcon,
   BookOpenIcon,
+  CopyIcon,
   EyeIcon,
   FlagIcon,
   HandshakeIcon,
   HistoryIcon,
+  PaletteIcon,
   RotateCcwIcon,
   Volume2Icon,
   VolumeXIcon,
@@ -29,6 +30,14 @@ import { useSocketStore } from '@/stores/socket'
 import { timeLabel, MODE_LABELS, REASONS, openingLabel } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
 import { playSound, soundOn, toggleSound } from '@/lib/sounds'
+import {
+  BOARD_SKINS,
+  PIECE_SKINS,
+  selectedBoardSkin,
+  selectedPieceSkin,
+  setBoardSkin,
+  setPieceSkin,
+} from '@/lib/skins'
 
 const route = useRoute()
 const router = useRouter()
@@ -39,6 +48,7 @@ const socketStore = useSocketStore()
 const now = ref(Date.now())
 const copied = ref(false)
 const showRules = ref(false)
+const showSkins = ref(false)
 let ticker = null
 
 const gameId = computed(() => route.params.id)
@@ -282,6 +292,14 @@ const pieceCounts = computed(() => {
       <span class="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
         <EyeIcon class="size-3" /> {{ game.spectators }}
       </span>
+      <Button
+        variant="ghost"
+        size="icon-sm"
+        title="Personalizar tabuleiro e peças"
+        @click="showSkins = true"
+      >
+        <PaletteIcon />
+      </Button>
       <Button variant="ghost" size="icon-sm" title="Regras rápidas (FPD)" @click="showRules = true">
         <BookOpenIcon />
       </Button>
@@ -545,6 +563,55 @@ const pieceCounts = computed(() => {
           <Button variant="outline" size="sm" class="w-full" as-child>
             <RouterLink to="/rules" target="_blank"> Ver regulamento completo e PDF </RouterLink>
           </Button>
+        </div>
+      </CardContent>
+    </Card>
+  </div>
+  <div
+    v-if="showSkins"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4"
+    role="dialog"
+    aria-modal="true"
+    @click.self="showSkins = false"
+  >
+    <Card class="w-full max-w-md">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle class="text-lg">Aparência do Tabuleiro</CardTitle>
+        <Button variant="ghost" size="icon-sm" @click="showSkins = false">
+          <XIcon />
+        </Button>
+      </CardHeader>
+      <CardContent class="space-y-4">
+        <div class="space-y-2">
+          <p class="text-sm font-medium">Tabuleiro</p>
+          <div class="flex flex-wrap gap-2">
+            <Button
+              v-for="(skin, key) in BOARD_SKINS"
+              :key="key"
+              type="button"
+              size="sm"
+              :variant="selectedBoardSkin === key ? 'default' : 'outline'"
+              @click="setBoardSkin(key)"
+            >
+              {{ skin.label }}
+            </Button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <p class="text-sm font-medium">Peças</p>
+          <div class="flex flex-wrap gap-2">
+            <Button
+              v-for="(skin, key) in PIECE_SKINS"
+              :key="key"
+              type="button"
+              size="sm"
+              :variant="selectedPieceSkin === key ? 'default' : 'outline'"
+              @click="setPieceSkin(key)"
+            >
+              {{ skin.label }}
+            </Button>
+          </div>
         </div>
       </CardContent>
     </Card>

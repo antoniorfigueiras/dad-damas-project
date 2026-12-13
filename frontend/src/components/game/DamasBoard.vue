@@ -3,6 +3,7 @@ import { computed, onUnmounted, ref, watch } from 'vue'
 import { CrownIcon } from '@lucide/vue'
 import { COORDS, squareAt } from '@/lib/board'
 import { playSound } from '@/lib/sounds'
+import { BOARD_SKINS, PIECE_SKINS, selectedBoardSkin, selectedPieceSkin } from '@/lib/skins'
 
 const props = defineProps({
   board: { type: Array, required: true },
@@ -18,9 +19,13 @@ const selected = ref(null)
 const partialPath = ref([])
 const grid = ref(null)
 
+const boardTheme = computed(() => BOARD_SKINS[selectedBoardSkin.value] ?? BOARD_SKINS.nogueira)
+const pieceTheme = computed(() => PIECE_SKINS[selectedPieceSkin.value] ?? PIECE_SKINS.torneada)
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
-const sameBoard = (a, b) => a.length === b.length && a.every((p, i) => (p ?? null) === (b[i] ?? null))
+const sameBoard = (a, b) =>
+  a.length === b.length && a.every((p, i) => (p ?? null) === (b[i] ?? null))
 const isKing = (p) => p === 'W' || p === 'B'
 const sameMove = (a, b) => a && b && a.from === b.from && a.path.join() === b.path.join()
 
@@ -288,14 +293,12 @@ function onPointerCancel() {
 
 function pieceClass(p) {
   const white = p === 'w' || p === 'W'
-  return white
-    ? 'bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#e6d8b8)] border-black/10 text-amber-600 shadow-[0_3px_0_#b39d73]'
-    : 'bg-[radial-gradient(circle_at_35%_30%,#4b4642,#161412)] border-white/10 text-amber-400 shadow-[0_3px_0_#0b0a09]'
+  return white ? pieceTheme.value.white : pieceTheme.value.black
 }
 
 function squareClass(cell) {
-  if (!cell.sq) return 'bg-wood-light'
-  const classes = ['bg-wood-dark']
+  if (!cell.sq) return boardTheme.value.light
+  const classes = [boardTheme.value.dark]
   if (lastMoveSquares.value.has(cell.sq)) classes.push('ring-4 ring-inset ring-yellow-300/50')
   if (selected.value === cell.sq) classes.push('ring-4 ring-inset ring-sky-400')
   if (props.interactive && movablePieces.value.has(cell.sq) && partialPath.value.length === 0)
@@ -308,7 +311,8 @@ function squareClass(cell) {
 
 <template>
   <div
-    class="relative aspect-square w-full overflow-hidden rounded-xl border-[10px] border-[#4a2a16] shadow-[4px_4px_0_var(--foreground)] outline-2 outline-foreground select-none"
+    class="relative aspect-square w-full overflow-hidden rounded-xl border-[10px] shadow-lg ring-1 ring-black/15 select-none"
+    :class="boardTheme.frame"
   >
     <div
       ref="grid"
@@ -328,7 +332,8 @@ function squareClass(cell) {
         >
           <span
             v-if="cell.sq"
-            class="pointer-events-none absolute top-0 left-0.5 text-[9px] text-amber-200/60"
+            class="pointer-events-none absolute top-0 left-0.5 text-[9px]"
+            :class="boardTheme.numColor"
           >
             {{ cell.sq }}
           </span>
