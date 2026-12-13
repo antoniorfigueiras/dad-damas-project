@@ -4,6 +4,7 @@ import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeftIcon,
   CopyIcon,
+  BookOpenIcon,
   EyeIcon,
   FlagIcon,
   HandshakeIcon,
@@ -37,6 +38,7 @@ const socketStore = useSocketStore()
 
 const now = ref(Date.now())
 const copied = ref(false)
+const showRules = ref(false)
 let ticker = null
 
 const gameId = computed(() => route.params.id)
@@ -280,6 +282,9 @@ const pieceCounts = computed(() => {
       <span class="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
         <EyeIcon class="size-3" /> {{ game.spectators }}
       </span>
+      <Button variant="ghost" size="icon-sm" title="Regras rápidas (FPD)" @click="showRules = true">
+        <BookOpenIcon />
+      </Button>
       <Button
         variant="ghost"
         size="icon-sm"
@@ -353,7 +358,7 @@ const pieceCounts = computed(() => {
         :is-active-turn="game.status === 'playing' && game.turn === bottomColor"
         :is-me="isPlayer && bottomColor === myColor"
         :rating-change="game.ratingChange?.[bottomColor] ?? null"
-        :pieces="pieceCounts[topColor]"
+        :pieces="pieceCounts[bottomColor]"
       />
     </div>
 
@@ -503,6 +508,44 @@ const pieceCounts = computed(() => {
         <Button variant="ghost" size="sm" class="w-full" @click="joinPromptDismissed = true">
           Só assistir
         </Button>
+      </CardContent>
+    </Card>
+  </div>
+  <div
+    v-if="showRules"
+    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+    role="dialog"
+    aria-modal="true"
+    @click.self="showRules = false"
+  >
+    <Card class="w-full max-w-md">
+      <CardHeader class="flex flex-row items-center justify-between">
+        <CardTitle class="text-lg">Regras Rápidas (FPD)</CardTitle>
+        <Button variant="ghost" size="icon-sm" @click="showRules = false">
+          <XIcon />
+        </Button>
+      </CardHeader>
+      <CardContent class="space-y-2 text-sm">
+        <p>• <strong>Peão:</strong> avança 1 casa em diagonal; nunca recua.</p>
+        <p>
+          • <strong>Dama:</strong> percorre qualquer número de casas livres em diagonal (frente e
+          trás).
+        </p>
+        <p>
+          • <strong>Captura obrigatória:</strong> vence a sequência que capturar
+          <strong>mais peças</strong> (Lei da Quantidade) e, em empate, a que capturar
+          <strong>mais Damas</strong> (Lei da Qualidade).
+        </p>
+        <p>• <strong>Coroação:</strong> termina a jogada ao chegar à última linha.</p>
+        <p>
+          • <strong>Empate (20 lances):</strong> com ≤ 4 peças de cada lado (e ≥ 1 Dama cada), 20
+          lances sem captura nem movimento de peão.
+        </p>
+        <div class="pt-2">
+          <Button variant="outline" size="sm" class="w-full" as-child>
+            <RouterLink to="/rules" target="_blank"> Ver regulamento completo e PDF </RouterLink>
+          </Button>
+        </div>
       </CardContent>
     </Card>
   </div>
