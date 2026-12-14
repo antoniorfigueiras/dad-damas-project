@@ -53,7 +53,7 @@ Para que serve cada ferramenta que usámos e o que faz cada ficheiro do projeto.
 | Serviço | Para que o usamos |
 |---|---|
 | Gateway de pagamentos da cadeira | compras e levantamentos de Coroas (`https://dad-payments-api.vercel.app`) |
-| Google Fonts | as letras Fraunces e Instrument Sans |
+| Google Fonts | as letras Source Serif 4, Source Sans 3, JetBrains Mono e Kalam |
 
 ---
 

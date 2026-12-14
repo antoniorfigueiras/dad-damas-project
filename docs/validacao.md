@@ -47,7 +47,7 @@ Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de p
 
 ### Site
 - `npm run build`: compila sem erros.
-- `eslint` no nosso código: sem erros. Os componentes base gerados pelo shadcn-vue (`src/components/ui/`) dão 9 avisos da regra que pede nomes com duas palavras (`Button`, `Card`, …). São ficheiros gerados, por isso ficam de fora da verificação.
+- `eslint` no nosso código: sem erros. Os componentes base gerados pelo shadcn-vue (`src/components/ui/`) dão 7 erros da regra que pede nomes com duas palavras (`Button`, `Card`, …). São ficheiros gerados, por isso ficam de fora da verificação.
 
 ---
 
@@ -92,7 +92,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 ### Jogo
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Jogo casual | A: Jogar, Casual, Criar. B: Entrar | O jogo começa e só aceita lances válidos |
+| Jogo casual | A: Jogar, Casual, Abrir mesa. B: Sentar | O jogo começa e só aceita lances válidos |
 | Captura obrigatória | Com uma captura possível, tentar um lance simples | O lance é recusado |
 | Arrastar e clicar | Arrastar uma peça para uma casa marcada; depois clicar na peça e no destino | Os dois funcionam; largada fora de uma casa válida, a peça volta |
 | Captura em cadeia | Contra o bot, fazer uma captura dupla | A peça salta casa a casa, com som, e as capturadas desaparecem |
@@ -113,7 +113,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Desforra e Voltar ao lobby |
 | Rever jogo | No fim de um jogo entre duas contas | Aparece "Rever jogo" e abre o replay |
 | Sair a meio | Durante um jogo, carregar em "Torneios" | Pede confirmação |
-| Abandono | Fechar a janela de um jogador a meio | O outro vê a contagem e passado 60 s ganha |
+| Abandono | Fechar a janela de um jogador a meio; o outro recarrega a página | O outro vê a contagem (também depois de recarregar), o aviso sai se o primeiro voltar e passado 60 s ganha |
 | F5 a meio | Carregar em F5 durante o jogo | Volta ao jogo, com a mesma cor |
 | Vez noutra aba | Mudar de separador e esperar pela nossa vez | O título passa a "A tua vez · Dama Lusa" |
 | Relógio | Jogo de 3+2, deixar o relógio chegar aos 10 s | Fica vermelho |
@@ -133,7 +133,7 @@ Com o mesmo `WS_API_TOKEN` na API e no servidor WS.
 | Inscrição | A e B com pelo menos 10 Coroas; A cria um Competitivo e B entra | Os dois ficam com menos 10 Coroas |
 | Prémio e rating | A desiste | A desce 16 de rating; B sobe 16 e recebe 18 Coroas |
 | Sem saldo | Com uma conta sem Coroas, abrir Jogar e escolher Competitivo | O botão fica desativado e aparece "Saldo insuficiente" |
-| Servidor WS reinicia | A meio de um competitivo, parar e voltar a arrancar o servidor WS | O jogo fica interrompido e os dois recebem as 10 Coroas |
+| Servidor WS reinicia | A meio de um competitivo, parar e voltar a arrancar o servidor WS | O jogo fica interrompido e os dois recebem as 10 Coroas; a página do jogo diz que foi interrompido e que a inscrição foi devolvida |
 | Saldo na barra | Acompanhar o número de Coroas na barra de cima | Desce quando o jogo começa e sobe no fim para quem ganha |
 
 ### Carteira

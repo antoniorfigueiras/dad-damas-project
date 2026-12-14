@@ -24,7 +24,7 @@ Como falam entre si:
 
 ### O que é preciso instalar
 - **PHP 8.5** e **Composer**. No Windows o mais fácil é o [Laravel Herd](https://herd.laravel.com), que traz os dois. O PHP do XAMPP é antigo (7.3) e não serve.
-- **Node.js** 24 (ou 22.18 ou mais recente).
+- **Node.js** 24.12 ou mais recente (ou 22.18 ou mais recente na versão 22).
 
 Para confirmar: `php -v` tem de mostrar 8.5. Se mostrar 7.3, o XAMPP aparece primeiro no PATH; é preciso tirá-lo de lá e abrir um terminal novo.
 

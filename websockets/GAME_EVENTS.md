@@ -1,6 +1,6 @@
 # Eventos de Jogo (Servidor WebSocket)
 
-Todos os eventos cliente → servidor aceitam callback com `{ ok: true, ... }` ou `{ ok: false, error }`:
+Os eventos cliente → servidor aceitam callback com `{ ok: true, ... }` ou `{ ok: false, error }`, menos `game:lobby-leave`, `game:leave` e `game:spectate-leave`, que não respondem:
 
 ```js
 socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
@@ -40,7 +40,7 @@ socket.emit('game:move', { gameId, from: 10, path: [14] }, (res) => {
 | Evento | Payload |
 |---|---|
 | `game:lobby` | lista de jogos abertos e em curso (públicos) |
-| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, startedAt (quando o jogo começou, no relógio do servidor) ou null, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, replayId (id do jogo na API, depois de o resultado ficar gravado) ou null, tournament: { id, name, round, rounds, matchId } ou null, opening: { type: '2-move'\|'3-move', number } ou null, invited: { name } ou null (convite à espera do convidado), ... }` (cada jogador tem `photo_avatar_filename` (a foto de perfil, ou null); nos competitivos e de torneio tem também `rating`; `tester` diz se é uma conta de teste; o bot tem `bot: true`, `botLevel` (1-4) e o nome da personagem do nível: Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano) |
+| `game:state` | `{ id, mode, status, players: { w, b }, board, turn, history, lastMove, legalMoves, clocks: { w, b }, serverTime, startedAt (quando o jogo começou, no relógio do servidor) ou null, drawOffer, canOfferDraw, result, spectators, stakes: { entryFee, prize, currency } ou null, ratingChange: { w, b } ou null, replayId (id do jogo na API, depois de o resultado ficar gravado) ou null, tournament: { id, name, round, rounds, matchId } ou null, opening: { type: '2-move'\|'3-move', number } ou null, invited: { name } ou null (convite à espera do convidado), ... }` (cada jogador tem `photo_avatar_filename` (a foto de perfil, ou null); nos competitivos e de torneio tem também `rating`; `tester` diz se é uma conta de teste; `leaveAt` é a hora, no relógio do servidor, a que perde por abandono se não voltar (ou null); o bot tem `bot: true`, `botLevel` (1-4) e o nome da personagem do nível: Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano) |
 | `game:ended` | `{ gameId, result: { winner: 'w'\|'b'\|null, reason } }` |
 | `game:player-away` | `{ gameId, color, graceMs }` |
 | `game:player-back` | `{ gameId, color }` |

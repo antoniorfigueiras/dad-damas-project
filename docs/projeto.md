@@ -100,10 +100,10 @@ Aberturas sorteadas (Apêndice A): nos jogos casuais e contra o bot pode escolhe
 | Torneio | os dois jogadores de um encontro do quadro | pagos na inscrição do torneio | sim | sim |
 
 ### Relógio
-Tempo base mais uns segundos por cada lance jogado. O lobby tem 3+2, 5+3, 10+5 (minutos + segundos) e "Sem relógio". Os competitivos têm sempre relógio. Os jogos contra o bot não têm. A API classifica cada jogo como Blitz, Rápido ou Clássico a partir do ritmo.
+Tempo base mais uns segundos por cada lance jogado. O lobby tem 3+2, 5+3, 10+5 (minutos + segundos) e "Sem relógio". Os competitivos têm sempre relógio. Os jogos contra o bot não têm. O servidor de jogo classifica cada jogo como Blitz, Rápido ou Clássico a partir do ritmo, e a API confirma que o valor é um destes.
 
 ### Abandono
-Quem fecha a página a meio do jogo tem 60 segundos para voltar, senão perde. O adversário vê a contagem.
+Quem fecha a página a meio do jogo tem 60 segundos para voltar, senão perde. O adversário vê a contagem, mesmo que recarregue a página ou só entre depois. Se o servidor de jogo reiniciar a meio, a página do jogo diz que o jogo foi interrompido (e, nos competitivos, que a inscrição foi devolvida).
 
 ### Público ou privado
 Competitivos e torneios são sempre públicos. No casual escolhe-se. Um jogo privado só se abre com a ligação.
