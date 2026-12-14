@@ -119,7 +119,8 @@ onUnmounted(() => {
     v-if="user"
     class="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
   >
-    <div class="space-y-5">
+    <!-- O cartão acompanha o scroll enquanto se preenchem os formulários ao lado -->
+    <div class="space-y-5 md:sticky md:top-6">
       <!-- Cartão de sócio -->
       <div
         class="-rotate-1 overflow-hidden rounded-lg border border-[#c9bda4] bg-card shadow-[0_12px_24px_rgba(60,45,20,.2)]"
