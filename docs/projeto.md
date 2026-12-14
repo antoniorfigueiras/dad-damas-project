@@ -23,8 +23,8 @@ Outros documentos desta pasta:
 | Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, damas com coroa |
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Coroas, com uma moeda dourada ao lado do valor |
-| Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil |
-| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, as peças caem nas casas quando o jogo começa, na promoção cai uma segunda peça por cima, o cartão do campeão bate como um carimbo, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
+| Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil, avisos em bilhetes de papel presos com fita, desenhos nas páginas vazias (mesa de café, folha de jogo, quadro sem cartazes) |
+| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, as peças caem nas casas quando o jogo começa, na promoção cai uma segunda peça por cima, o cartão do campeão bate como um carimbo, as peças capturadas voam para o lado de quem as apanhou, o lance novo é escrito na folha letra a letra, a bandeira do relógio cai quando acaba o tempo, o saco de papel sobe para o balcão da loja, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
 | Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:
@@ -111,6 +111,8 @@ Competitivos e torneios são sempre públicos. No casual escolhe-se. Um jogo pri
 ### Bot
 Quatro níveis. O 1 joga ao acaso; o 2, o 3 e o 4 veem 2, 4 e 6 meias-jogadas à frente (minimax com cortes alfa-beta). Na avaliação, uma dama vale 3 peões, e os peões avançados e as casas do centro valem um pouco mais. Aceita empate se não tiver mais peças do que o jogador.
 
+Cada nível é uma personagem do café, com nome e cara desenhada: Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano (do 1 ao 4).
+
 ---
 
 ## 5. Coroas, rating e prémios
@@ -187,9 +189,9 @@ Decisões que tomámos:
 
 ## 7. Páginas
 
-Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o rating (leva ao Perfil), o saldo em Coroas, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda.
+Em todas as páginas, a barra de cima tem: logótipo, Jogar, Torneios e, para jogadores, Histórico, Carteira e Loja. À direita, a Telefonia (um rádio), o rating (leva ao Perfil), o saldo em Coroas, a foto e o nome (levam ao Perfil) e Sair; sem sessão, Entrar. Quando o saldo sobe ouvem-se moedas a cair; quando desce, uma moeda (na Loja, a caixa registadora).
 
-Os convites para jogar (desforra ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar.
+Os convites para jogar (desforra ou desafio) aparecem no canto superior direito, em qualquer página, com Aceitar e Recusar. Os avisos são bilhetes de papel presos com fita.
 
 ### Jogar (`/lobby`, ou `/`)
 - Sem sessão nem nome: pede um nome de convidado, ou para iniciar sessão.
@@ -197,10 +199,10 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - modo: Casual, Competitivo ou Bot;
   - jogar com: Brancas, Ao acaso ou Pretas;
   - abertura: Livre, 2 lances ou 3 lances (sorteada; não aparece no competitivo);
-  - ritmo (3+2, 5+3, 10+5 ou sem relógio), ou nível do bot (1 a 4);
+  - ritmo (3+2, 5+3, 10+5 ou sem relógio), ou nível do bot (1 a 4, com a cara e o nome do bot);
   - "Pública", só no casual.
 - No competitivo mostra a inscrição e o prémio. Sem Coroas suficientes, o botão fica desativado e aparece um link para comprar.
-- Mesas livres: quem está à espera, a cor do lugar livre, o modo, o ritmo, a inscrição e a abertura, com o botão Sentar.
+- Mesas livres: quem está à espera, a cor do lugar livre, o modo, o ritmo, a inscrição e a abertura, com o botão Sentar. Sem mesas livres aparece o desenho de uma mesa de café vazia.
 - A decorrer: jogos públicos a decorrer e quantas pessoas estão a ver, com o botão Assistir.
 - Se a ligação ao servidor de jogo cair, aparece um aviso por cima.
 
@@ -211,19 +213,20 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - numa captura em cadeia pode clicar-se logo na casa final;
   - vira-se para quem joga com as Pretas.
 - Animações e som:
-  - o lance do adversário anda salto a salto e as peças capturadas desaparecem;
+  - o lance do adversário anda salto a salto e as peças capturadas voam para as capturadas de quem as apanhou (por cima ou por baixo do tabuleiro);
   - quando o jogo começa, as peças caem nas casas, da última fila de cada lado para a frente;
   - na promoção cai outra peça por cima, como se faz a dama no tabuleiro a sério;
   - há sons para mover, capturar, promover e para o fim do jogo, e um botão para os desligar;
   - nos jogos com relógio ouve-se o botão do relógio depois de cada lance e, nos nossos últimos 10 s, um tic-tac;
+  - quando acaba o tempo, cai a bandeira do relógio de quem perdeu, com um estalo;
   - no cartão do fim, o carimbo bate com um baque.
-- Por cima e por baixo do tabuleiro: foto (ou iniciais; o bot tem um robô), nome, rating e peças capturadas de cada jogador.
+- Por cima e por baixo do tabuleiro: foto (ou iniciais; o bot tem a cara da sua personagem), nome, rating e peças capturadas de cada jogador.
 - Relógio de xadrez com os dois tempos e o incremento. No telemóvel, cada tempo aparece ao lado do nome do jogador.
 - Estado: "A tua vez" ou "Vez de X", o número do lance e, quando há, "Captura obrigatória"; botões Propor empate e Desistir.
 - Contas de teste (`teste1` a `teste4@example.com`): botões Ganhar, Perder e Empatar, contra outra conta de teste ou contra o bot.
 - À espera de adversário: Copiar ligação e Cancelar jogo. Num convite: "À espera que X aceite o convite."
 - Conversa do jogo para jogadores e espectadores, com mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot.
-- Folha de jogo com os lances escritos à mão e o último marcado.
+- Folha de jogo com os lances escritos à mão e o último marcado. O lance novo aparece letra a letra, com o som de um lápis. Os lances feitos com uma dama têm uma coroa (também no replay).
 - No fim aparece por cima do tabuleiro um cartão com:
   - o resultado ("Ganhaste!", "Perdeste" ou "Empate") e o motivo;
   - a variação de rating e as Coroas ganhas ou perdidas;
@@ -260,6 +263,7 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
   | Sintra | um ribeiro na serra, com pássaros |
   | Alentejo | grilos, à noite |
 
+  - Ao escolher um ambiente ouve-se primeiro um rádio a sintonizar (com os efeitos ligados).
   - Cada vez que se escolhe um ambiente começa num ponto ao acaso da gravação. No fim volta ao princípio.
 - Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com mute e volume. O mute guarda o volume que lá estava; mexer no volume tira o mute. O mute dos Efeitos é o mesmo que o botão do altifalante no jogo. Ao largar o volume dos Efeitos ouve-se um lance.
 - A música continua ao mudar de página. Durante um jogo nosso baixa para metade, para se ouvirem os lances.
@@ -272,6 +276,7 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
   - jogadores inscritos, ritmo e inscrição;
   - o prémio do campeão ou, no fim, o nome do campeão;
   - um botão (Ver e inscrever, Ver quadro, Ver resultados ou Ver torneio).
+- Sem torneios, o quadro fica só com pioneses e cantos rasgados de cartazes antigos.
 - O administrador tem também o formulário Novo torneio: nome, descrição, inscrição, jogadores, minutos e segundos por lance.
 
 ### Torneio (`/tournaments/<id>`)
@@ -290,6 +295,8 @@ Jogos do jogador, 15 por página, com os botões Todos, Competitivos, Casuais e 
 - um carimbo com o resultado;
 - variação de rating;
 - o botão Rever.
+
+Sem jogos guardados aparece o desenho de uma folha de jogo em branco com um lápis.
 
 ### Replay (`/history/<id>`)
 - No título: os dois jogadores e um carimbo com o resultado de quem está a ver.
@@ -310,7 +317,7 @@ Uma papelaria portuguesa: toldo às riscas, tabuleta "Papelaria do Clube" e os a
 - Cada artigo tem a etiqueta do preço e um autocolante com o escalão (Básico, Intermédio, Premium). Os tabuleiros vêm numa caixa de jogo, as peças num saco, as músicas numa cassete e os pacotes embrulhados em papel pardo, com o desconto.
 - Só aparece o que ainda não se tem. O que já se comprou está no Perfil, em A minha coleção.
 - Ao escolher um artigo, o balcão mostra o talão e Comprar. Sem saldo, diz quanto falta e leva à Carteira.
-- Depois da compra aparece um aviso; nos tabuleiros e nas peças tem Usar já.
+- Ao comprar ouve-se a caixa registadora e o artigo aparece no balcão num saco de papel, durante 3 s. Aparece também um aviso; nos tabuleiros e nas peças tem Usar já.
 - Quando já se comprou tudo, a papelaria aparece fechada: estore em baixo, placa "Fechado" e um bilhete do dono.
 - Os administradores não compram.
 

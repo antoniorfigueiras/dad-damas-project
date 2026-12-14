@@ -216,15 +216,17 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/PageHeader.vue` | o título da página numa placa, com o texto ao lado |
 | `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
 | `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
+| `layout/EmptyState.vue` | o desenho das páginas vazias: mesa de café (lobby), folha de jogo (histórico), quadro sem cartazes (torneios) |
 | `layout/CoinIcon.vue` | a moeda das Coroas |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
-| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início e a segunda peça na promoção. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
+| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a voar para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
-| `game/ChessClock.vue` | o relógio de xadrez com os dois tempos |
+| `game/ChessClock.vue` | o relógio de xadrez com os dois tempos e a bandeira que cai quando acaba o tempo |
 | `game/PlayerBar.vue` | foto, nome, rating e peças capturadas de cada jogador (e o relógio, no telemóvel) |
-| `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay) |
+| `game/BotFace.vue` | a cara de cada bot do café, do nível 1 ao 4 |
+| `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay): o lance novo escrito letra a letra e uma coroa nos lances de dama |
 | `game/GameChat.vue` | a conversa do jogo |
 | `game/GameResult.vue` | o cartão de resultado no fim do jogo |
 | `chat/ChatUserList.vue` | lista de jogadores online |
@@ -258,7 +260,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
 | `payments.js` | os métodos de pagamento e a validação das referências |
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |
-| `sounds.js` | os sons do jogo, da mensagem nova, das moedas, dos pionés, do relógio, da sineta e do carimbo, o volume e o botão para os desligar |
+| `sounds.js` | os sons do jogo, da mensagem nova, das moedas, dos pionés, do relógio, da sineta, do carimbo, da bandeira, do lápis, da caixa registadora e do rádio a sintonizar, o volume e o botão para os desligar |
 | `title.js` | o título do separador: mensagens por ler e "A tua vez" |
 | `radio.js` | a música da Telefonia: lista de faixas (mais as compradas na loja), um só leitor para o site todo, volume, baixar durante o jogo |
 | `ambience.js` | os sons de ambiente: a lista, um só leitor que começa num ponto ao acaso da gravação, volume |
@@ -270,7 +272,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 |---|---|
 | `main.js` | arranca o site; primeiro recupera a sessão, depois mostra as páginas |
 | `App.vue` | a moldura: barra de cima, página atual e os avisos |
-| `index.css` | as cores, as letras e o padrão de azulejo |
+| `index.css` | as cores, as letras, o padrão de azulejo e os avisos em bilhete |
 | `../public/audio/musica/` | as faixas de guitarra portuguesa e as 8 músicas da loja, `loja-01` a `loja-08` (AAC, 64 kbps) |
 | `../public/audio/ambiente/` | os 5 ambientes, 2 horas cada (AAC mono, 32 kbps, -26 LUFS) |
 | `router/index.js` | as rotas e quais pedem sessão |

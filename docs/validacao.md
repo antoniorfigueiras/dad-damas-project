@@ -103,7 +103,12 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Promoção | Levar uma peça à última fila (ou rever um jogo com promoção) | Cai outra peça por cima e as duas ficam dama, com a coroa |
 | Carimbo | Acabar um jogo | O carimbo Vitória, Derrota ou Empate bate no cartão com um baque |
 | Sineta | B pede uma desforra a A | O aviso aparece a A com uma sineta |
-| Foto | Jogar com uma conta que tenha foto | A foto aparece ao lado do tabuleiro, no lugar das iniciais; o bot tem um robô |
+| Foto | Jogar com uma conta que tenha foto | A foto aparece ao lado do tabuleiro, no lugar das iniciais |
+| Bots do café | Abrir uma mesa contra o bot e mudar o nível | Cada nível mostra a cara e o nome (Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano); no jogo aparecem ao lado do tabuleiro |
+| Capturadas | Capturar uma peça, depois deixar o adversário capturar | A peça capturada voa para as capturadas de quem a apanhou: as nossas para baixo, as do adversário para cima |
+| Bandeira | Jogo de 30 s; o adversário deixa acabar o tempo | Cai a bandeira do relógio dele, com um estalo; a nossa fica de pé |
+| Folha de jogo | Jogar um lance; depois recarregar a página | O lance aparece letra a letra, com o som de um lápis; ao recarregar não volta a escrever |
+| Coroas na folha | Rever um jogo com uma dama | Os lances feitos com a dama têm uma coroa |
 | Proposta de empate | Com muitas peças no tabuleiro | O botão está desativado (só com 8 peças ou menos e uma dama de cada lado) |
 | Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Desforra e Voltar ao lobby |
 | Rever jogo | No fim de um jogo entre duas contas | Aparece "Rever jogo" e abre o replay |
@@ -177,21 +182,22 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Telefonia: música | Rádio da barra de cima, Tocar, depois Seguinte | Toca a faixa mostrada; Seguinte muda de faixa; o rádio fica azul com o ponto dourado |
 | Música entre páginas | Com música a tocar, ir a Torneios e depois a Carteira | A música não pára nem recomeça |
 | Música no jogo | Com música a tocar, começar um jogo | A música baixa para metade; ao sair do jogo volta ao volume escolhido |
-| Ambientes | Escolher Lisboa, Porto, Nazaré, Sintra e Alentejo, um de cada vez | Cada um começa logo e sem música; ao voltar a escolher o mesmo, começa noutro ponto da gravação |
+| Ambientes | Escolher Lisboa, Porto, Nazaré, Sintra e Alentejo, um de cada vez | Ouve-se um rádio a sintonizar e o ambiente começa logo, sem música; ao voltar a escolher o mesmo, começa noutro ponto da gravação |
 | Desligar | Escolher Desligado e carregar em Pausa | Deixa de haver som e o rádio volta ao normal |
 | Volumes | Música baixa, Ambiente sem som (mute), Efeitos no máximo; fazer um lance | A música ouve-se baixa, o ambiente não se ouve e o lance ouve-se alto |
 | Preferências | Mudar a faixa, os volumes e os mutes, carregar em F5 | Fica tudo como estava; nada toca até se carregar em Tocar |
 | Telemóvel | DevTools a 390 px: botão redondo, escolher um jogador, Voltar | A lista e a conversa ocupam o ecrã inteiro |
 | Menos movimento | DevTools, Rendering, "prefers-reduced-motion: reduce", e abrir o Histórico | Os carimbos aparecem logo, sem animação |
 | Loja | Jogador com saldo abre a Loja | Aparecem as prateleiras com o que ainda não tem; cada uma arrasta-se para o lado |
-| Comprar | Escolher o pacote Futebol e carregar em Comprar | O saldo desce 205, ouve-se uma moeda, aparece o aviso com Usar já; o Relvado e as Bolas saem da montra; na Carteira aparece um movimento Loja |
+| Comprar | Escolher o pacote Futebol e carregar em Comprar | O saldo desce 205, ouve-se a caixa registadora, o pacote aparece num saco de papel no balcão, aparece o aviso (um bilhete com fita) com Usar já; o Relvado e as Bolas saem da montra; na Carteira aparece um movimento Loja |
 | Sem saldo | Escolher a Coleção completa sem saldo | O balcão diz quantas Coroas faltam e leva à Carteira |
 | Pacote com só um em falta | Comprar as Caricas e voltar a Pacotes | O pacote Jardim deixa de aparecer |
 | Papelaria fechada | Comprar tudo | A loja aparece com o estore em baixo e a placa Fechado |
 | A minha coleção | Depois de comprar o pacote Futebol, ir ao Perfil e escolher o Relvado e as Bolas | Fica "Em uso" em cada um e Como fica mostra o Relvado com as Bolas |
 | Jogo com a coleção | Com o Relvado e as Bolas em uso, abrir um replay e jogar contra o bot | O tabuleiro e as peças são os escolhidos; noutra conta sem compras vê-se a Madeira com as Clássicas |
-| Música comprada | Comprar a Gaivota, abrir a Telefonia e carregar em Seguinte até ao fim da lista | Depois da Faixa 9 aparece Gaivota, com "Da tua coleção" |
+| Música comprada | Comprar a Gaivota, abrir a Telefonia e carregar em Seguinte várias vezes | A Gaivota entra no sorteio e aparece com "Da tua coleção" |
 | Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
+| Páginas vazias | Conta nova: abrir o Histórico; Jogar sem mesas livres | Aparecem os desenhos da folha de jogo em branco e da mesa de café vazia |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |
 | Seeder | `php artisan migrate:fresh --seed` e depois `php artisan db:seed` outra vez | Da primeira cria tudo; da segunda avisa que já há jogos e não repete nada |
 | Deploy | Ver o [`guia.md`](guia.md), secção 3 | |
