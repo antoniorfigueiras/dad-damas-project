@@ -104,6 +104,9 @@ const controls = computed(() => [
   },
 ])
 
+// Jogos de menos de um minuto (ex.: desistência logo no início) não aparecem com "0 min"
+const duration = (seconds) => (seconds < 60 ? 'menos de 1 min' : `${Math.round(seconds / 60)} min`)
+
 const details = computed(() => {
   const g = game.value
   const rows = []
@@ -114,7 +117,7 @@ const details = computed(() => {
     })
     rows.push({
       label: 'Quando',
-      value: g.total_time ? `${when} · ${Math.round(g.total_time / 60)} min` : when,
+      value: g.total_time ? `${when} · ${duration(g.total_time)}` : when,
     })
   }
   rows.push({
