@@ -13,7 +13,6 @@ Plataforma online de Damas Portuguesas (regras da Federação Portuguesa de Dama
 - `docs/ficheiros.md` - Ferramentas usadas e o que faz cada ficheiro
 - `docs/validacao.md` - Testes automáticos e testes à mão, e como repetir cada um
 - `docs/guia.md` - Como correr localmente, testar e fazer deploy
-- `setupEntregaIntermedia.md` - Passos usados no deploy da entrega intermédia
 
 ## URLs em produção (VPN/Intranet ESTG)
 
