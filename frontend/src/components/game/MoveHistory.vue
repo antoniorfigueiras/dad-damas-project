@@ -1,5 +1,8 @@
 <script setup>
 import { computed, nextTick, ref, watch } from 'vue'
+import { CrownIcon } from '@lucide/vue'
+import { replayPositions } from '@/lib/replay'
+import { playSound } from '@/lib/sounds'
 
 const props = defineProps({
   history: { type: Array, default: () => [] },
@@ -9,6 +12,17 @@ const props = defineProps({
 })
 
 const emit = defineEmits(['select'])
+
+// Lances feitos com uma dama
+const kingPlies = computed(() => {
+  const positions = replayPositions(props.history)
+  const set = new Set()
+  for (let i = 1; i < positions.length; i++) {
+    const piece = positions[i - 1].board[positions[i].move.from]
+    if (piece === 'W' || piece === 'B') set.add(i)
+  }
+  return set
+})
 
 const moveRows = computed(() => {
   const out = []
@@ -35,6 +49,17 @@ const rows = computed(() => {
   }
   return out
 })
+
+// Lance novo no jogo ao vivo: escrito a lápis
+const writing = ref(null)
+watch(
+  () => props.history.length,
+  (n, old) => {
+    if (props.selectable || n !== old + 1) return
+    writing.value = n
+    playSound('pencil')
+  },
+)
 
 // Mantém o lance atual à vista na lista (só a lista faz scroll, não a página)
 const list = ref(null)
@@ -89,19 +114,30 @@ watch(
             <button
               v-if="selectable && cell.text"
               type="button"
-              class="mx-1 w-fit px-1.5 text-left font-hand text-lg leading-none hover:text-primary"
+              class="mx-1 flex w-fit items-center gap-0.5 px-1.5 text-left font-hand text-lg leading-none hover:text-primary"
               :data-current="cell.ply === current || null"
               :class="cell.ply === current ? 'marker' : ''"
               @click="emit('select', cell.ply)"
             >
-              {{ cell.text }}
+              <CrownIcon
+                v-if="kingPlies.has(cell.ply)"
+                class="size-3 text-gold"
+                aria-label="dama"
+              />{{ cell.text }}
             </button>
             <!-- No jogo ao vivo o último lance fica marcado -->
             <span
               v-else
-              class="mx-1 w-fit px-1.5 font-hand text-lg leading-none"
-              :class="!selectable && cell.text && cell.ply === history.length ? 'marker' : ''"
-              >{{ cell.text }}</span
+              class="mx-1 flex w-fit items-center gap-0.5 px-1.5 font-hand text-lg leading-none"
+              :class="[
+                !selectable && cell.text && cell.ply === history.length ? 'marker' : '',
+                cell.text && cell.ply === writing ? 'escrever' : '',
+              ]"
+              ><CrownIcon
+                v-if="kingPlies.has(cell.ply)"
+                class="size-3 text-gold"
+                aria-label="dama"
+              />{{ cell.text }}</span
             >
           </template>
         </li>
@@ -117,5 +153,23 @@ watch(
 /* Marcador amarelo por baixo do lance */
 .marker {
   background: linear-gradient(transparent 55%, rgb(217 164 65 / 0.45) 55%);
+}
+
+/* Lance novo: aparece letra a letra */
+.escrever {
+  animation: escrever 0.4s steps(6) both;
+}
+@keyframes escrever {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .escrever {
+    animation: none;
+  }
 }
 </style>

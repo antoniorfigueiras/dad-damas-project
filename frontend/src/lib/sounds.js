@@ -149,6 +149,45 @@ const SOUNDS = {
     knock(c, t, { freq: 95, band: 420, gain: 0.55, length: 0.1 })
     knock(c, t, { freq: 700, band: 2600, gain: 0.12, length: 0.02 })
   },
+  // Bandeira do relógio a cair
+  flag: (c, t) => {
+    knock(c, t, { freq: 2400, band: 5500, gain: 0.1, length: 0.008 })
+    metal(c, t + 0.12, 1700, 0.035, 0.25)
+    knock(c, t + 0.12, { freq: 600, band: 2400, gain: 0.12, length: 0.02 })
+  },
+  // Lápis na folha de jogo
+  pencil: (c, t) => {
+    for (let i = 0; i < 4; i++) {
+      knock(c, t + i * 0.07, { freq: 3000, band: 6500, gain: 0.025, length: 0.045 })
+    }
+  },
+  // Caixa registadora da papelaria
+  till: (c, t) => {
+    knock(c, t, { freq: 140, band: 900, gain: 0.25, length: 0.12 })
+    metal(c, t + 0.1, 2100, 0.06, 0.9)
+  },
+  // Rádio a sintonizar
+  tune: (c, t) => {
+    const length = 0.7
+    const size = Math.floor(c.sampleRate * length)
+    const buffer = c.createBuffer(1, size, c.sampleRate)
+    const data = buffer.getChannelData(0)
+    for (let i = 0; i < size; i++) data[i] = Math.random() * 2 - 1
+    const noise = c.createBufferSource()
+    noise.buffer = buffer
+    const filter = c.createBiquadFilter()
+    filter.type = 'bandpass'
+    filter.Q.value = 6
+    filter.frequency.setValueAtTime(600, t)
+    filter.frequency.exponentialRampToValueAtTime(3200, t + length * 0.6)
+    filter.frequency.exponentialRampToValueAtTime(1200, t + length)
+    const g = c.createGain()
+    g.gain.setValueAtTime(0.0001, t)
+    g.gain.exponentialRampToValueAtTime(0.12, t + 0.05)
+    g.gain.exponentialRampToValueAtTime(0.0001, t + length)
+    noise.connect(filter).connect(g).connect(out)
+    noise.start(t)
+  },
   // Peças a serem arrumadas no tabuleiro
   setup: (c, t) => {
     for (let i = 0; i < 12; i++) {

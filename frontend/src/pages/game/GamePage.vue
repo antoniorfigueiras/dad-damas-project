@@ -130,6 +130,10 @@ const clockSides = computed(() =>
     name: game.value.players[c]?.name ?? colorName(c),
     ms: clockOf(c),
     active: game.value.status === 'playing' && game.value.turn === c,
+    flagged:
+      game.value.status === 'ended' &&
+      game.value.result?.reason === 'timeout' &&
+      game.value.result.winner !== c,
   })),
 )
 
@@ -198,6 +202,7 @@ watch(
     // O estado volta a chegar depois de o resultado ficar gravado: só conta a passagem para terminado
     if (status === 'ended' && oldStatus === 'playing') {
       const g = game.value
+      if (g.result.reason === 'timeout') playSound('flag')
       const hops = g.lastMove?.path?.length ?? 0
       resultTimer = setTimeout(
         () => {

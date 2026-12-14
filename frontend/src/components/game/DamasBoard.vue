@@ -95,7 +95,8 @@ const HOP_MS = 330 // cada salto de uma captura
 const STEP_MS = 230 // um lance simples
 const shown = ref([...props.board]) // tabuleiro desenhado
 const flying = ref(null) // { piece, sq, hop, ms }: a peça em movimento
-const taken = ref(new Set()) // capturadas a desaparecer
+const taken = ref(new Set()) // capturadas já tiradas da casa
+const ghosts = ref([]) // capturadas a voar para o lado de quem as apanhou
 const landed = ref(null) // casa onde a peça acabou de pousar
 const promoted = ref(null) // casa onde a peça passou a dama
 const crowning = ref(null) // casa onde está a cair a segunda peça que faz a dama
@@ -113,6 +114,31 @@ function followsFrom(prev, next, move) {
   move.captured?.forEach((sq) => (expected[sq] = null))
   expected[move.to] = next[move.to]
   return sameBoard(expected, next)
+}
+
+// A peça capturada voa para as capturadas do adversário (barra de cima ou de baixo)
+const CELL = (100 - 2 * FRAME_PERCENT) / 8
+let ghostId = 0
+function sendAway(sq, piece) {
+  taken.value = new Set([...taken.value, sq])
+  if (reducedMotion()) return
+  const { x, y } = gridPos(sq)
+  const left = FRAME_PERCENT + x * CELL
+  const top = FRAME_PERCENT + y * CELL
+  const up = piece.toLowerCase() === (props.flipped ? 'b' : 'w')
+  const ghost = {
+    id: ++ghostId,
+    piece,
+    style: {
+      left: `${left}%`,
+      top: `${top}%`,
+      width: `${CELL}%`,
+      '--tx': `${((96 - CELL - left) / CELL) * 100}%`,
+      '--ty': `${(((up ? -9 : 103) - top) / CELL) * 100}%`,
+    },
+  }
+  ghosts.value = [...ghosts.value, ghost]
+  setTimeout(() => (ghosts.value = ghosts.value.filter((g) => g.id !== ghost.id)), 700)
 }
 
 function showNow(board) {
@@ -201,7 +227,7 @@ watch(
       await sleep(ms)
       if (id !== run) return
       playSound(capture ? 'capture' : 'move')
-      if (move.captured?.[i]) taken.value = new Set([...taken.value, move.captured[i]])
+      if (move.captured?.[i]) sendAway(move.captured[i], prev[move.captured[i]])
     }
     await sleep(120)
     if (id !== run) return
@@ -223,6 +249,7 @@ function send(move, dragged) {
     // Fica já na casa de destino; se o servidor recusar, volta (cancelPending)
     const board = [...shown.value]
     const piece = board[move.from]
+    move.captured.forEach((sq) => board[sq] && sendAway(sq, board[sq]))
     board[move.from] = null
     move.captured.forEach((sq) => (board[sq] = null))
     board[move.to] = piece
@@ -379,7 +406,7 @@ function squareClass(cell) {
               selected === cell.sq && !drag ? '-translate-y-1 scale-110' : '',
               drag?.sq === cell.sq ? 'opacity-30' : '',
               pendingCaptures.has(cell.sq) ? 'opacity-40' : '',
-              taken.has(cell.sq) ? 'piece-taken' : '',
+              taken.has(cell.sq) ? 'opacity-0' : '',
               landed === cell.sq ? 'piece-landed' : '',
               promoted === cell.sq ? 'piece-promoted' : '',
               arriving?.has(cell.sq) ? 'piece-arrive' : '',
@@ -443,6 +470,16 @@ function squareClass(cell) {
         <div class="size-[86%] rounded-full drop-shadow-xl" v-html="pieceArt(drag.piece)" />
       </div>
     </div>
+
+    <!-- Capturadas a voar (fora da grelha, para poderem sair do tabuleiro) -->
+    <div
+      v-for="g in ghosts"
+      :key="g.id"
+      class="piece-away pointer-events-none absolute z-30 flex aspect-square items-center justify-center"
+      :style="g.style"
+    >
+      <div class="size-[78%] rounded-full" v-html="pieceArt(g.piece)" />
+    </div>
   </div>
 </template>
 
@@ -464,17 +501,21 @@ function squareClass(cell) {
   }
 }
 
-/* Peça capturada: incha um pouco e some */
-.piece-taken {
-  animation: taken 260ms ease-in forwards;
+/* Peça capturada: levanta e voa para o lado de quem a apanhou */
+.piece-away {
+  animation: away 650ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
 }
-@keyframes taken {
+@keyframes away {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
   30% {
-    transform: scale(1.12);
+    transform: translate(calc(var(--tx) * 0.15), calc(var(--ty) * 0.15 - 25%)) scale(1.15);
+    filter: drop-shadow(0 12px 8px rgb(0 0 0 / 0.35));
   }
   100% {
-    transform: scale(0.2);
-    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.25);
+    opacity: 0.3;
   }
 }
 
@@ -533,7 +574,7 @@ function squareClass(cell) {
   .piece-crown-drop,
   .piece-arrive,
   .piece-hop,
-  .piece-taken,
+  .piece-away,
   .piece-landed,
   .piece-promoted {
     animation: none;

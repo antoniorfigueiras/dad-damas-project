@@ -2,7 +2,7 @@
 import { formatClock } from '@/lib/gameClient'
 
 defineProps({
-  // Dois mostradores: [{ name, ms, active }], o de cima do tabuleiro primeiro
+  // Dois mostradores: [{ name, ms, active, flagged }], o de cima do tabuleiro primeiro
   sides: { type: Array, required: true },
   incrementMs: { type: Number, default: 0 },
 })
@@ -19,6 +19,15 @@ defineProps({
           class="absolute left-1/2 h-2.5 w-14 -translate-x-1/2 rounded-t-[3px] transition-all"
           :class="side.active ? '-top-[30px] bg-gold' : '-top-[26px] bg-[#cdbfa6]'"
         />
+        <!-- Bandeira -->
+        <span
+          class="bandeira absolute top-1 right-1.5 z-10 h-5 w-0.5 origin-bottom bg-[#cfd3c4]/70"
+          :class="{ caida: side.flagged }"
+        >
+          <span
+            class="absolute top-0 right-0.5 h-2.5 w-3 bg-[#c0392b] [clip-path:polygon(100%_0,0_50%,100%_100%)]"
+          />
+        </span>
         <div
           class="rounded-[3px] bg-[#1a1c17] px-2 pt-2 pb-1.5 text-center shadow-[inset_0_2px_6px_rgba(0,0,0,.6)]"
         >
@@ -46,3 +55,17 @@ defineProps({
     </p>
   </div>
 </template>
+
+<style scoped>
+.bandeira {
+  transition: transform 0.5s cubic-bezier(0.5, 0, 0.7, 1.4);
+}
+.bandeira.caida {
+  transform: rotate(-100deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bandeira {
+    transition: none;
+  }
+}
+</style>
