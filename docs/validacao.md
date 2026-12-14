@@ -105,7 +105,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Sineta | B pede uma desforra a A | O aviso aparece a A com uma sineta |
 | Foto | Jogar com uma conta que tenha foto | A foto aparece ao lado do tabuleiro, no lugar das iniciais |
 | Bots do café | Abrir uma mesa contra o bot e mudar o nível | Cada nível mostra a cara e o nome (Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano); no jogo aparecem ao lado do tabuleiro |
-| Capturadas | Capturar uma peça, depois deixar o adversário capturar | A peça capturada voa para as capturadas de quem a apanhou: as nossas para baixo, as do adversário para cima |
+| Capturadas | Capturar uma peça, depois deixar o adversário capturar | A peça capturada levanta e sai para o lado de quem a apanhou (as nossas para baixo, as do adversário para cima), sem atravessar o tabuleiro |
 | Bandeira | Jogo de 30 s; o adversário deixa acabar o tempo | Cai a bandeira do relógio dele, com um estalo; a nossa fica de pé |
 | Folha de jogo | Jogar um lance; depois recarregar a página | O lance aparece letra a letra, com o som de um lápis; ao recarregar não volta a escrever |
 | Coroas na folha | Rever um jogo com uma dama | Os lances feitos com a dama têm uma coroa |

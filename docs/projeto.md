@@ -24,7 +24,7 @@ Outros documentos desta pasta:
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Coroas, com uma moeda dourada ao lado do valor |
 | Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil, avisos em bilhetes de papel presos com fita, desenhos nas páginas vazias (mesa de café, folha de jogo, quadro sem cartazes) |
-| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, as peças caem nas casas quando o jogo começa, na promoção cai uma segunda peça por cima, o cartão do campeão bate como um carimbo, as peças capturadas voam para o lado de quem as apanhou, o lance novo é escrito na folha letra a letra, a bandeira do relógio cai quando acaba o tempo, o saco de papel sobe para o balcão da loja, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
+| Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, as peças caem nas casas quando o jogo começa, na promoção cai uma segunda peça por cima, o cartão do campeão bate como um carimbo, as peças capturadas levantam e saem para o lado de quem as apanhou, o lance novo é escrito na folha letra a letra, a bandeira do relógio cai quando acaba o tempo, o saco de papel sobe para o balcão da loja, os botões descem 1 px ao carregar. Quem tem "reduzir movimento" ligado no sistema não as vê |
 | Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
 
 Cores, definidas em `frontend/src/index.css`:
@@ -213,7 +213,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - numa captura em cadeia pode clicar-se logo na casa final;
   - vira-se para quem joga com as Pretas.
 - Animações e som:
-  - o lance do adversário anda salto a salto e as peças capturadas voam para as capturadas de quem as apanhou (por cima ou por baixo do tabuleiro);
+  - o lance do adversário anda salto a salto e as peças capturadas levantam e saem para o lado de quem as apanhou; os lances animam-se um de cada vez (o do bot espera que o nosso acabe);
   - quando o jogo começa, as peças caem nas casas, da última fila de cada lado para a frente;
   - na promoção cai outra peça por cima, como se faz a dama no tabuleiro a sério;
   - há sons para mover, capturar, promover e para o fim do jogo, e um botão para os desligar;

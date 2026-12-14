@@ -63,7 +63,6 @@ const pieceClass = (c) =>
       <!-- Peças capturadas -->
       <div
         v-if="captured"
-        :data-tray="color"
         class="flex -space-x-1.5"
         :title="`${captured} ${captured === 1 ? 'peça capturada' : 'peças capturadas'}`"
       >
