@@ -124,6 +124,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Desforra | No fim de um jogo entre duas contas, A carrega em "Desforra" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
 | Desafio | A: Conversas, escolher B, espadas (Desafiar), "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
 | Telemóvel | DevTools em modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai do ecrã |
+| Mesas primeiro no telemóvel | A 390 px: B abre uma mesa; A entra em Jogar | Em A, Mesas livres aparece antes de Abrir mesa; sem mesas, Abrir mesa vem primeiro e não salta quando alguém abre uma |
 
 ### Jogos competitivos
 Com o mesmo `WS_API_TOKEN` na API e no servidor WS.

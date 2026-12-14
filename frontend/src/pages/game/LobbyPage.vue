@@ -51,8 +51,12 @@ watch(mode, (m) => {
   if (m === 'ranked' && !TIME_CONTROLS[timeIndex.value].value) timeIndex.value = 1
 })
 
+// Telemóvel: se ao entrar já há alguém à espera, as mesas livres vêm antes do formulário.
+// Fica decidido ao entrar, para o formulário não saltar quando alguém abre uma mesa
+const tablesFirst = ref(false)
+
 onMounted(() => {
-  gameStore.joinLobby()
+  gameStore.joinLobby().then(() => (tablesFirst.value = gameStore.waitingGames.length > 0))
   settingsStore.load().catch(() => {})
   // Saldo e rating atualizados (podem ter mudado no último jogo)
   if (authStore.isLoggedIn) authStore.fetchUser().catch(() => {})
@@ -161,7 +165,10 @@ const pieceClass = (c) =>
     {{ gameStore.error }}
   </p>
 
-  <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-[19rem_minmax(0,1fr)]">
+  <!-- No telemóvel é uma coluna só (tablesFirst põe as mesas livres antes do formulário) -->
+  <div
+    class="flex flex-col gap-8 md:grid md:grid-cols-[19rem_minmax(0,1fr)] md:items-start md:gap-6"
+  >
     <!-- Abrir mesa (ou escolher um nome de convidado) -->
     <Card class="gap-0 overflow-hidden py-0">
       <div class="azulejos h-14 border-b-[3px] border-primary" />
@@ -280,9 +287,9 @@ const pieceClass = (c) =>
       </form>
     </Card>
 
-    <div class="space-y-8">
+    <div class="contents md:block md:space-y-8">
       <!-- Mesas livres: alguém sentado à espera de adversário -->
-      <section>
+      <section :class="{ 'max-md:order-first': tablesFirst }">
         <h2 class="mb-3 text-2xl font-bold">
           Mesas livres
           <span

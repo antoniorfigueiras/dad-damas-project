@@ -204,6 +204,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
 - No competitivo mostra a inscrição e o prémio. Sem Coroas suficientes, o botão fica desativado e aparece um link para comprar.
 - Mesas livres: quem está à espera, a cor do lugar livre, o modo, o ritmo, a inscrição e a abertura, com o botão Sentar. Sem mesas livres aparece o desenho de uma mesa de café vazia.
 - A decorrer: jogos públicos a decorrer e quantas pessoas estão a ver, com o botão Assistir.
+- No telemóvel fica tudo numa coluna. Se ao entrar já há alguém à espera, as mesas livres aparecem antes de Abrir mesa; a ordem não muda enquanto se está na página, para o formulário não saltar.
 - Se a ligação ao servidor de jogo cair, aparece um aviso por cima.
 
 ### Jogo (`/game/<id>`)
