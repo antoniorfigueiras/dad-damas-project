@@ -96,6 +96,7 @@ async function submit() {
       success.value = `Levantamento de ${value.value} € concluído.`
     }
     reference.value = ''
+    authStore.fetchUser().catch(() => {})
   } catch (e) {
     const data = e.response?.data
     error.value = data?.errors
