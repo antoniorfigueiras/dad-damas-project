@@ -1,5 +1,6 @@
 <script setup>
 import { computed } from 'vue'
+import { FlagIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { avatarUrl } from '@/lib/avatar'
 import BotFace from '@/components/game/BotFace.vue'
@@ -14,6 +15,8 @@ const props = defineProps({
   ratingChange: { type: Number, default: null },
   // Peças do adversário que este jogador já capturou
   captured: { type: Number, default: 0 },
+  // Perdeu por tempo
+  flagged: { type: Boolean, default: false },
 })
 
 // Só as palavras que começam por letra ("Sr. Fonseca" dá "SF", "(nível)" não conta)
@@ -60,6 +63,7 @@ const pieceClass = (c) =>
       <!-- Peças capturadas -->
       <div
         v-if="captured"
+        :data-tray="color"
         class="flex -space-x-1.5"
         :title="`${captured} ${captured === 1 ? 'peça capturada' : 'peças capturadas'}`"
       >
@@ -71,6 +75,7 @@ const pieceClass = (c) =>
         />
       </div>
       <!-- Em ecrãs pequenos o relógio fica aqui; nos grandes há o relógio de xadrez -->
+      <FlagIcon v-if="flagged && clockMs !== null" class="size-4 text-brick lg:hidden" />
       <span
         v-if="clockMs !== null"
         class="rounded-[3px] px-2 py-0.5 font-mono text-lg font-bold tabular-nums lg:hidden"

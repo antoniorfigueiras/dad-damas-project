@@ -157,8 +157,8 @@ const SOUNDS = {
   },
   // Lápis na folha de jogo
   pencil: (c, t) => {
-    for (let i = 0; i < 4; i++) {
-      knock(c, t + i * 0.07, { freq: 3000, band: 6500, gain: 0.025, length: 0.045 })
+    for (let i = 0; i < 3; i++) {
+      knock(c, t + i * 0.07, { freq: 3000, band: 6500, gain: 0.016, length: 0.045 })
     }
   },
   // Caixa registadora da papelaria

@@ -50,14 +50,14 @@ const rows = computed(() => {
   return out
 })
 
-// Lance novo no jogo ao vivo: escrito a lápis
+// Lance novo no jogo ao vivo: escrito a lápis, depois do botão do relógio
 const writing = ref(null)
 watch(
   () => props.history.length,
   (n, old) => {
     if (props.selectable || n !== old + 1) return
     writing.value = n
-    playSound('pencil')
+    playSound('pencil', 0.6)
   },
 )
 
@@ -157,7 +157,7 @@ watch(
 
 /* Lance novo: aparece letra a letra */
 .escrever {
-  animation: escrever 0.4s steps(6) both;
+  animation: escrever 0.4s steps(6) 0.6s both;
 }
 @keyframes escrever {
   from {

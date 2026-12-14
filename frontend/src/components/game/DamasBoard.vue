@@ -116,8 +116,9 @@ function followsFrom(prev, next, move) {
   return sameBoard(expected, next)
 }
 
-// A peça capturada voa para as capturadas do adversário (barra de cima ou de baixo)
+// A peça capturada voa para as capturadas de quem a apanhou (data-tray na PlayerBar)
 const CELL = (100 - 2 * FRAME_PERCENT) / 8
+const root = ref(null)
 let ghostId = 0
 function sendAway(sq, piece) {
   taken.value = new Set([...taken.value, sq])
@@ -125,7 +126,17 @@ function sendAway(sq, piece) {
   const { x, y } = gridPos(sq)
   const left = FRAME_PERCENT + x * CELL
   const top = FRAME_PERCENT + y * CELL
+  // Sem barra (replay): sai pelo canto de cima ou de baixo
   const up = piece.toLowerCase() === (props.flipped ? 'b' : 'w')
+  let toLeft = 96 - CELL
+  let toTop = up ? -9 : 103
+  const tray = document.querySelector(`[data-tray="${piece.toLowerCase() === 'w' ? 'b' : 'w'}"]`)
+  const box = root.value?.getBoundingClientRect()
+  const r = tray?.getBoundingClientRect()
+  if (box?.width && r?.width) {
+    toLeft = ((r.right - 7 - box.left) / box.width) * 100 - CELL / 2
+    toTop = ((r.top + r.height / 2 - box.top) / box.width) * 100 - CELL / 2
+  }
   const ghost = {
     id: ++ghostId,
     piece,
@@ -133,8 +144,8 @@ function sendAway(sq, piece) {
       left: `${left}%`,
       top: `${top}%`,
       width: `${CELL}%`,
-      '--tx': `${((96 - CELL - left) / CELL) * 100}%`,
-      '--ty': `${(((up ? -9 : 103) - top) / CELL) * 100}%`,
+      '--tx': `${((toLeft - left) / CELL) * 100}%`,
+      '--ty': `${((toTop - top) / CELL) * 100}%`,
     },
   }
   ghosts.value = [...ghosts.value, ghost]
@@ -371,6 +382,7 @@ function squareClass(cell) {
 <template>
   <!-- O desenho do tabuleiro (moldura e casas) por baixo; as casas do jogo, transparentes, por cima -->
   <div
+    ref="root"
     class="relative aspect-square w-full rounded-[5px] shadow-[0_14px_28px_rgba(60,35,15,.3)] select-none"
   >
     <div class="absolute inset-0" aria-hidden="true" v-html="background" />
