@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
 import ShopArticle from '@/components/shop/ShopArticle.vue'
@@ -117,10 +117,16 @@ function rowsOf(items) {
   return rows
 }
 
-function choose(article) {
+// Escolher um artigo leva-o ao balcão: a página desce até ao talão e ao botão de comprar
+const counter = ref(null)
+async function choose(article) {
   chosen.value = chosen.value?.id === article.id ? null : article
   error.value = ''
   bagged.value = null
+  if (!chosen.value) return
+  await nextTick()
+  const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  counter.value?.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'nearest' })
 }
 
 async function buy() {
@@ -245,7 +251,7 @@ onMounted(async () => {
     </div>
 
     <!-- Balcão: saldo e o talão do artigo escolhido -->
-    <div v-if="!isAdmin" class="balcao">
+    <div v-if="!isAdmin" ref="counter" class="balcao">
       <div class="flex items-center gap-2 text-lg">
         <CoinIcon class="size-5" />
         No teu porta-moedas: <b class="tabular-nums">{{ balance }} Coroas</b>
@@ -534,6 +540,8 @@ onMounted(async () => {
   color: #f6ecd8;
   border-radius: 0 0 8px 8px;
   box-shadow: 0 10px 18px rgb(60 35 15 / 0.3);
+  /* Ao descer até ao balcão, fica acima das Conversas no canto */
+  scroll-margin-bottom: 5rem;
 }
 /* Saco de papel: sobe para o balcão e abana */
 .saco {

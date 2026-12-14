@@ -316,7 +316,7 @@ Uma papelaria portuguesa: toldo às riscas, tabuleta "Papelaria do Clube" e os a
 - Em Tudo há uma prateleira por categoria, que se arrasta para o lado (ou com as setas). Nos outros separadores os artigos ficam em prateleiras de 4.
 - Cada artigo tem a etiqueta do preço e um autocolante com o escalão (Básico, Intermédio, Premium). Os tabuleiros vêm numa caixa de jogo, as peças num saco, as músicas numa cassete e os pacotes embrulhados em papel pardo, com o desconto.
 - Só aparece o que ainda não se tem. O que já se comprou está no Perfil, em A minha coleção.
-- Ao escolher um artigo, o balcão mostra o talão e Comprar. Sem saldo, diz quanto falta e leva à Carteira.
+- Ao escolher um artigo, a página desce até ao balcão, que mostra o talão e Comprar. Sem saldo, diz quanto falta e leva à Carteira.
 - Ao comprar ouve-se a caixa registadora e o artigo aparece no balcão num saco de papel, durante 3 s. Aparece também um aviso; nos tabuleiros e nas peças tem Usar já.
 - Quando já se comprou tudo, a papelaria aparece fechada: estore em baixo, placa "Fechado" e um bilhete do dono.
 - Os administradores não compram.
