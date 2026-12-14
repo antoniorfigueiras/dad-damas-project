@@ -22,6 +22,7 @@ import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
 import GameChat from '@/components/game/GameChat.vue'
 import GameResult from '@/components/game/GameResult.vue'
+import LoadingState from '@/components/layout/LoadingState.vue'
 import { useGameStore } from '@/stores/game'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
@@ -361,9 +362,7 @@ async function copyLink() {
     {{ awayNotice }}
   </p>
 
-  <div v-if="!game && !gameStore.error" class="py-20 text-center text-muted-foreground">
-    A carregar jogo…
-  </div>
+  <LoadingState v-if="!game && !gameStore.error" class="py-20">A carregar o jogo…</LoadingState>
 
   <div
     v-if="game"

@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
+import LoadingState from '@/components/layout/LoadingState.vue'
 import { api } from '@/lib/api'
 import { TOURNAMENT_STATUS, playerResult, roundName, tournamentTime } from '@/lib/tournaments'
 import { useAuthStore } from '@/stores/auth'
@@ -182,6 +183,7 @@ onUnmounted(() => clearInterval(timer))
   >
     <ArrowLeftIcon class="size-4" /> Torneios
   </RouterLink>
+  <LoadingState v-if="!tournament && !error" class="py-20">A carregar o torneio…</LoadingState>
 
   <template v-if="tournament">
     <!-- Cabeçalho sobre azulejos: nome, regras e pote -->

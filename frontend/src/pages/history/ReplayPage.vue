@@ -13,6 +13,7 @@ import {
 } from '@lucide/vue'
 import { Card } from '@/components/ui/card'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
+import LoadingState from '@/components/layout/LoadingState.vue'
 import DamasBoard from '@/components/game/DamasBoard.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
 import { api } from '@/lib/api'
@@ -199,6 +200,8 @@ onUnmounted(() => {
   >
     {{ error }}
   </p>
+
+  <LoadingState v-if="!game && !error" class="py-20">A abrir a folha do jogo…</LoadingState>
 
   <div
     v-if="game"

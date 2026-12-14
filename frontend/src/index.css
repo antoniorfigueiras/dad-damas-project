@@ -285,6 +285,77 @@
   color: var(--foreground);
 }
 
+/* A carregar (LoadingState e o arranque no index.html): uma peça a saltar de casa escura em casa escura */
+.arranque {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.carregar {
+  position: relative;
+  display: flex;
+  border: 3px solid var(--wood-dark);
+  border-radius: 3px;
+  box-shadow: 0 4px 10px rgb(60 35 15 / 0.18);
+}
+.carregar > span:not(.peca) {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.carregar .escura {
+  background: var(--wood-dark);
+}
+.carregar .clara {
+  background: var(--wood-light);
+}
+.carregar .peca {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffdf6, #e6dcc8);
+  box-shadow: 0 2px 0 #b9ab90;
+  animation: saltar 2.4s ease-in-out infinite;
+}
+@keyframes saltar {
+  0%,
+  8% {
+    transform: translate(0, 0);
+  }
+  16% {
+    transform: translate(1.5rem, -0.9rem) scale(1.1);
+  }
+  25%,
+  33% {
+    transform: translate(3rem, 0);
+  }
+  41% {
+    transform: translate(4.5rem, -0.9rem) scale(1.1);
+  }
+  50%,
+  58% {
+    transform: translate(6rem, 0);
+  }
+  66% {
+    transform: translate(4.5rem, -0.9rem) scale(1.1);
+  }
+  75%,
+  83% {
+    transform: translate(3rem, 0);
+  }
+  91% {
+    transform: translate(1.5rem, -0.9rem) scale(1.1);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
+}
+
 /* Quem pede menos movimento no sistema não vê animações */
 @media (prefers-reduced-motion: reduce) {
   *,

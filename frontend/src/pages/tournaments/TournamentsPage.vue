@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import EmptyState from '@/components/layout/EmptyState.vue'
+import LoadingState from '@/components/layout/LoadingState.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
@@ -177,7 +178,7 @@ function kicker(t) {
     <div
       class="cork rounded-md border-[10px] border-[#7a4a26] p-5 shadow-[0_8px_20px_rgba(60,35,15,.25)] sm:p-7"
     >
-      <p v-if="loading" class="rounded bg-card/90 p-3 text-sm text-muted-foreground">A carregar…</p>
+      <LoadingState v-if="loading">A afixar os cartazes…</LoadingState>
       <EmptyState v-else-if="!tournaments.length" kind="quadro">
         <span
           class="inline-block -rotate-1 bg-[#fffdf6] px-4 py-1.5 shadow-[0_3px_6px_rgba(0,0,0,.2)]"
