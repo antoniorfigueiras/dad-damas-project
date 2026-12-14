@@ -216,7 +216,8 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/PageHeader.vue` | o título da página numa placa, com o texto ao lado |
 | `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
 | `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
-| `layout/EmptyState.vue` | o desenho das páginas vazias: mesa de café (lobby), folha de jogo (histórico), quadro sem cartazes (torneios) |
+| `layout/EmptyState.vue` | o desenho das páginas vazias: mesa de café e relógio parado (lobby), folha de jogo (histórico), quadro sem cartazes (torneios) |
+| `layout/LoadingState.vue` | a carregar: uma peça a saltar numa fila de casas, com o texto à mão (o CSS está no `index.css`, porque o `index.html` usa o mesmo ao arrancar) |
 | `layout/CoinIcon.vue` | a moeda das Coroas |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
