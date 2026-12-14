@@ -17,6 +17,8 @@ const LOBBY_ROOM = 'lobby';
 const DISCONNECT_GRACE_MS = 60 * 1000;
 const BOT_DELAY_MS = 600;
 const DEFAULT_TIME = { base: 5 * 60 * 1000, increment: 3 * 1000 };
+// Os bots do café, do nível 1 ao 4
+const BOT_NAMES = ['Zé Aprendiz', 'D. Rosa', 'Sr. Fonseca', 'Mestre Albano'];
 const MODES = ['casual', 'ranked', 'bot'];
 const CHAT_MAX_LENGTH = 200;
 const CHAT_INTERVAL_MS = 700; // no máximo uma mensagem a cada 0,7 s por ligação
@@ -47,6 +49,7 @@ function publicPlayer(p) {
     name: p.name,
     guest: !!p.guest,
     bot: !!p.bot,
+    botLevel: p.botLevel ?? null,
     // Foto de perfil (nome do ficheiro na API), para aparecer ao lado do tabuleiro
     photo_avatar_filename: p.photo ?? null,
     rating: p.rating ?? null,
@@ -400,7 +403,7 @@ async function setupGame(socket, me, opts) {
   attachSocket(game, color, socket);
 
   if (mode === 'bot') {
-    game.players[opponent(color)] = { key: 'bot', id: null, name: `Bot (nível ${game.botLevel})`, bot: true, sockets: new Set() };
+    game.players[opponent(color)] = { key: 'bot', id: null, name: BOT_NAMES[game.botLevel - 1], bot: true, botLevel: game.botLevel, sockets: new Set() };
     startGame(game);
   } else {
     broadcastLobby();

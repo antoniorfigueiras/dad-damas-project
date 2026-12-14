@@ -1,8 +1,8 @@
 <script setup>
 import { computed } from 'vue'
-import { BotIcon } from '@lucide/vue'
 import { Badge } from '@/components/ui/badge'
 import { avatarUrl } from '@/lib/avatar'
+import BotFace from '@/components/game/BotFace.vue'
 import { formatClock } from '@/lib/gameClient'
 
 const props = defineProps({
@@ -16,7 +16,7 @@ const props = defineProps({
   captured: { type: Number, default: 0 },
 })
 
-// Só as palavras que começam por letra ("Bot (nível 2)" não dá "B(")
+// Só as palavras que começam por letra ("Sr. Fonseca" dá "SF", "(nível)" não conta)
 const initials = computed(() =>
   (props.player?.name ?? '?')
     .split(/\s+/)
@@ -40,7 +40,7 @@ const pieceClass = (c) =>
       class="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-[3px] border border-input bg-secondary text-sm font-bold text-ink-soft"
     >
       <img v-if="photo" :src="photo" :alt="player.name" class="size-full object-cover" />
-      <BotIcon v-else-if="player?.bot" class="size-5" />
+      <BotFace v-else-if="player?.bot" :level="player.botLevel ?? 2" class="size-full" />
       <template v-else>{{ initials || '?' }}</template>
     </span>
     <span class="size-4 shrink-0 rounded-full" :class="pieceClass(color)" />
