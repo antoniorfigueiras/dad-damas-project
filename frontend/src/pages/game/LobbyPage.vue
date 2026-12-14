@@ -350,9 +350,9 @@ const pieceClass = (c) =>
             {{ gameStore.liveGames.length === 1 ? 'jogo ao vivo' : 'jogos ao vivo' }}
           </span>
         </h2>
-        <p v-if="!gameStore.liveGames.length" class="text-sm text-muted-foreground">
+        <EmptyState v-if="!gameStore.liveGames.length" kind="relogio">
           Ninguém está a jogar neste momento.
-        </p>
+        </EmptyState>
         <Card v-else class="gap-0 py-0">
           <TransitionGroup name="mesa" tag="ul" class="divide-y">
             <li

@@ -1,6 +1,6 @@
 <script setup>
 defineProps({
-  // mesa (lobby), folha (histórico) ou quadro (torneios)
+  // mesa (lobby), relogio (jogos a decorrer), folha (histórico) ou quadro (torneios)
   kind: { type: String, required: true },
 })
 
@@ -19,6 +19,16 @@ const INK = '#6f6858'
           <path d="M60 46 V72 M48 72 H72" fill="none" />
           <ellipse cx="60" cy="42" rx="26" ry="6" fill="#e8d3a6" />
           <path d="M50 40 H70 L73 44 H47 Z" fill="#8a5a36" />
+        </template>
+
+        <!-- Relógio de jogo parado, com as bandeiras em baixo -->
+        <template v-else-if="kind === 'relogio'">
+          <path d="M37 26 H51 V30 H37 Z M69 28 H83 V30 H69 Z" fill="#6f6858" />
+          <rect x="24" y="30" width="72" height="38" rx="3" fill="#8a5a36" />
+          <circle cx="44" cy="49" r="12" fill="#fffdf6" />
+          <circle cx="76" cy="49" r="12" fill="#fffdf6" />
+          <path d="M44 49 V41 M44 49 H49 M76 49 V41 M76 49 L80 53" fill="none" />
+          <path d="M53 38 L55 44 M85 38 L87 44" fill="none" stroke="#b8432c" />
         </template>
 
         <!-- Folha de jogo por escrever e um lápis -->
