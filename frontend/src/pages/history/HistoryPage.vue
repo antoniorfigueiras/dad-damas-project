@@ -3,6 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
+import EmptyState from '@/components/layout/EmptyState.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
@@ -86,12 +87,12 @@ onMounted(() => load(1))
 
   <Card class="gap-0 py-0">
     <p v-if="loading" class="p-6 text-sm text-muted-foreground">A carregar…</p>
-    <p v-else-if="!games.length" class="p-6 text-sm text-muted-foreground">
+    <EmptyState v-else-if="!games.length" kind="folha" class="p-6">
       Ainda não tens jogos guardados.
       <RouterLink to="/lobby" class="font-semibold text-primary hover:underline"
         >Vai jogar!</RouterLink
       >
-    </p>
+    </EmptyState>
     <template v-else>
       <div
         class="hidden grid-cols-[8rem_minmax(0,1fr)_9rem_4rem_6rem] gap-4 border-b px-5 py-2.5 text-xs text-muted-foreground md:grid"

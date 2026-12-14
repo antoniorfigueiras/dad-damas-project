@@ -7,8 +7,10 @@ import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
+import EmptyState from '@/components/layout/EmptyState.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import MiniBoard from '@/components/game/MiniBoard.vue'
+import BotFace from '@/components/game/BotFace.vue'
 import { initialBoard } from '@/lib/replay'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
@@ -104,8 +106,14 @@ const openingOptions = [
   { value: '2-move', label: '2 lances' },
   { value: '3-move', label: '3 lances' },
 ]
-const BOT_LEVELS = ['Principiante', 'Fácil', 'Médio', 'Difícil']
-const levelOptions = BOT_LEVELS.map((_, i) => ({ value: i + 1, label: String(i + 1) }))
+// Os bots do café (os nomes vêm do servidor de jogo)
+const BOTS = [
+  { name: 'Zé Aprendiz', level: 'Principiante' },
+  { name: 'D. Rosa', level: 'Fácil' },
+  { name: 'Sr. Fonseca', level: 'Médio' },
+  { name: 'Mestre Albano', level: 'Difícil' },
+]
+const levelOptions = BOTS.map((_, i) => ({ value: i + 1, label: String(i + 1) }))
 const timeOptions = computed(() =>
   TIME_CONTROLS.map((tc, i) => ({
     value: i,
@@ -236,7 +244,16 @@ const pieceClass = (c) =>
         <div v-if="mode === 'bot'" class="space-y-1.5">
           <p class="text-[13px] font-semibold text-ink-soft">Nível do bot</p>
           <ChoiceGroup v-model="botLevel" :options="levelOptions" label="Nível do bot" />
-          <p class="text-xs text-muted-foreground">{{ BOT_LEVELS[botLevel - 1] }}</p>
+          <div class="flex items-center gap-2.5 pt-1">
+            <BotFace
+              :level="Number(botLevel)"
+              class="size-10 shrink-0 rounded-[3px] border border-input bg-secondary"
+            />
+            <p class="text-sm">
+              <span class="font-semibold">{{ BOTS[botLevel - 1].name }}</span>
+              <span class="text-muted-foreground"> · {{ BOTS[botLevel - 1].level }}</span>
+            </p>
+          </div>
         </div>
 
         <template v-else>
@@ -276,9 +293,9 @@ const pieceClass = (c) =>
             {{ gameStore.waitingGames.length === 1 ? 'jogador à espera' : 'jogadores à espera' }}
           </span>
         </h2>
-        <p v-if="!gameStore.waitingGames.length" class="text-sm text-muted-foreground">
+        <EmptyState v-if="!gameStore.waitingGames.length" kind="mesa">
           Não há mesas livres de momento. Abre uma!
-        </p>
+        </EmptyState>
         <TransitionGroup
           v-else
           name="mesa"

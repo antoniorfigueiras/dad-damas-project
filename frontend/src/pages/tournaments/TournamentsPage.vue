@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import EmptyState from '@/components/layout/EmptyState.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
@@ -177,12 +178,12 @@ function kicker(t) {
       class="cork rounded-md border-[10px] border-[#7a4a26] p-5 shadow-[0_8px_20px_rgba(60,35,15,.25)] sm:p-7"
     >
       <p v-if="loading" class="rounded bg-card/90 p-3 text-sm text-muted-foreground">A carregar…</p>
-      <p
-        v-else-if="!tournaments.length"
-        class="rounded bg-card/90 p-3 text-sm text-muted-foreground"
-      >
-        Ainda não há torneios.
-      </p>
+      <EmptyState v-else-if="!tournaments.length" kind="quadro">
+        <span
+          class="inline-block -rotate-1 bg-[#fffdf6] px-4 py-1.5 shadow-[0_3px_6px_rgba(0,0,0,.2)]"
+          >Ainda não há torneios.</span
+        >
+      </EmptyState>
 
       <ul class="grid grid-cols-1 gap-7 sm:grid-cols-2 xl:grid-cols-3">
         <li
