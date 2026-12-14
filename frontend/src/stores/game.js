@@ -3,6 +3,7 @@ import { defineStore } from 'pinia'
 import { toast } from 'vue-sonner'
 import router from '@/router'
 import { emitAck, socket, MODE_LABELS, timeLabel, openingLabel } from '@/lib/gameClient'
+import { playSound } from '@/lib/sounds'
 import { useAuthStore } from '@/stores/auth'
 
 const GUEST_STORAGE_KEY = 'damas-guest'
@@ -33,7 +34,6 @@ export const useGameStore = defineStore('game', () => {
   const myColor = ref(null)
   const receivedAt = ref(0)
   const error = ref('')
-  const notice = ref('')
   const cancelledGameId = ref(null)
   const chat = ref([])
 
@@ -92,11 +92,17 @@ export const useGameStore = defineStore('game', () => {
   }
 
   // ---------- Jogo ativo ----------
+  function interruptedText(g) {
+    const text = 'O jogo foi interrompido porque o servidor de jogo reiniciou.'
+    if (g.tournament) return `${text} O encontro do torneio volta a estar pronto para jogar.`
+    if (g.mode === 'ranked') return `${text} A inscrição foi devolvida.`
+    return text
+  }
+
   async function enterGame(gameId) {
     activeGameId.value = gameId
     cancelledGameId.value = null
     error.value = ''
-    notice.value = ''
     await restoreGuest()
 
     const joined = await emitAck('game:join', { gameId })
@@ -106,7 +112,11 @@ export const useGameStore = defineStore('game', () => {
       myColor.value = null
       const watched = await emitAck('game:spectate', { gameId })
       if (!watched.ok) {
-        error.value = watched.error
+        // O jogo que estava aberto desapareceu: o servidor de jogo reiniciou
+        const lost = game.value?.id === gameId ? game.value : null
+        if (lost?.status === 'ended') return watched
+        game.value = null
+        error.value = lost ? interruptedText(lost) : watched.error
         return watched
       }
     }
@@ -115,7 +125,7 @@ export const useGameStore = defineStore('game', () => {
     if (res.ok) {
       chat.value = res.chat ?? []
       applyState(res.game)
-      // Não conseguiu entrar num jogo à espera (ex.: sem Peões para a inscrição): mostra porquê
+      // Não conseguiu entrar num jogo à espera (ex.: sem Coroas para a inscrição): mostra porquê
       if (!joined.ok && res.game.status === 'waiting') error.value = joined.error
     } else {
       error.value = res.error
@@ -133,7 +143,6 @@ export const useGameStore = defineStore('game', () => {
     activeGameId.value = null
     game.value = null
     myColor.value = null
-    notice.value = ''
     error.value = ''
     chat.value = []
   }
@@ -144,7 +153,7 @@ export const useGameStore = defineStore('game', () => {
     game.value = state
     receivedAt.value = Date.now()
 
-    // Peões mudaram (inscrição paga ao começar, prémio quando o resultado fica gravado): atualiza o saldo da barra
+    // As Coroas mudaram (inscrição paga ao começar, prémio quando o resultado fica gravado): atualiza o saldo da barra
     const started = state.status === 'playing' && before?.status !== 'playing'
     const saved = state.ratingChange && !before?.ratingChange
     const authStore = useAuthStore()
@@ -175,6 +184,14 @@ export const useGameStore = defineStore('game', () => {
     return res
   }
 
+  // Contas de teste: acaba o jogo já ('win' | 'loss' | 'draw')
+  async function testFinish(result) {
+    error.value = ''
+    const res = await emitAck('game:test-finish', { gameId: activeGameId.value, result })
+    if (!res.ok) error.value = res.error
+    return res
+  }
+
   async function answerDraw(accept) {
     error.value = ''
     const res = await emitAck('game:draw-answer', { gameId: activeGameId.value, accept })
@@ -186,7 +203,7 @@ export const useGameStore = defineStore('game', () => {
     return emitAck('game:chat', { gameId: activeGameId.value, text })
   }
 
-  // Revanche no fim do jogo: devolve o id do jogo novo (ou do que o adversário já criou)
+  // Desforra no fim do jogo: devolve o id do jogo novo (ou do que o adversário já criou)
   async function rematch() {
     error.value = ''
     const res = await emitAck('game:rematch', { gameId: activeGameId.value })
@@ -221,46 +238,34 @@ export const useGameStore = defineStore('game', () => {
     applyState(state)
   })
 
-  socket.on('game:ended', ({ gameId }) => {
-    if (gameId === activeGameId.value) notice.value = ''
-  })
-
-  socket.on('game:player-away', ({ gameId, color, graceMs }) => {
-    if (gameId !== activeGameId.value) return
-    const who =
-      color === myColor.value
-        ? 'Foste'
-        : `${game.value?.players[color]?.name ?? 'O adversário'} foi`
-    notice.value = `${who} desconectado — perde por abandono se não regressar em ${Math.round(graceMs / 1000)} s.`
-  })
-
-  socket.on('game:player-back', ({ gameId }) => {
-    if (gameId === activeGameId.value) notice.value = ''
-  })
-
   socket.on('game:cancelled', ({ gameId, reason }) => {
     if (gameId !== activeGameId.value) return
-    if (reason === 'declined') toast(`${game.value?.invited?.name ?? 'O adversário'} recusou o convite.`)
+    if (reason === 'declined')
+      toast(`${game.value?.invited?.name ?? 'O adversário'} recusou o convite.`)
     cancelledGameId.value = gameId
   })
 
-  // Convite para uma revanche ou um desafio: fica no ecrã até se responder
+  // Convite para uma desforra ou um desafio: toca a sineta e fica no ecrã até se responder
   socket.on('game:invite', (invite) => {
+    playSound('bell')
     const details = [MODE_LABELS[invite.mode], timeLabel(invite.timeControl)]
     if (invite.opening) details.push(openingLabel(invite.opening.type, invite.opening.number))
-    toast(`${invite.from} ${invite.kind === 'rematch' ? 'pede uma revanche' : 'desafia-te para um jogo'}`, {
-      id: invite.gameId,
-      description: details.join(' · '),
-      duration: Infinity,
-      action: {
-        label: 'Aceitar',
-        onClick: () => router.push({ name: 'game', params: { id: invite.gameId } }),
+    toast(
+      `${invite.from} ${invite.kind === 'rematch' ? 'pede uma desforra' : 'desafia-te para um jogo'}`,
+      {
+        id: invite.gameId,
+        description: details.join(' · '),
+        duration: Infinity,
+        action: {
+          label: 'Aceitar',
+          onClick: () => router.push({ name: 'game', params: { id: invite.gameId } }),
+        },
+        cancel: {
+          label: 'Recusar',
+          onClick: () => emitAck('game:decline', { gameId: invite.gameId }),
+        },
       },
-      cancel: {
-        label: 'Recusar',
-        onClick: () => emitAck('game:decline', { gameId: invite.gameId }),
-      },
-    })
+    )
   })
 
   socket.on('game:invite-closed', ({ gameId }) => toast.dismiss(gameId))
@@ -283,7 +288,6 @@ export const useGameStore = defineStore('game', () => {
     isPlayer,
     receivedAt,
     error,
-    notice,
     cancelledGameId,
     chat,
     becomeGuest,
@@ -298,6 +302,7 @@ export const useGameStore = defineStore('game', () => {
     resign,
     offerDraw,
     answerDraw,
+    testFinish,
     cancelGame,
     sendChat,
     rematch,

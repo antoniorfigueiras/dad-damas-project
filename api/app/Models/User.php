@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,6 +29,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasApiTokens, SoftDeletes;
 
+    protected $appends = ['tester'];
+
     protected function casts(): array
     {
         return [
@@ -48,6 +51,12 @@ class User extends Authenticatable
     public function isAdmin(): bool
     {
         return $this->type === 'A';
+    }
+
+    // Conta de teste (config/games.php)
+    protected function tester(): Attribute
+    {
+        return Attribute::get(fn () => in_array($this->email, config('games.test_accounts'), true));
     }
 
     public function gamesAsPlayer1(): HasMany

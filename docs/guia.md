@@ -15,8 +15,8 @@ O projeto tem três partes, cada uma na sua pasta:
 Como falam entre si:
 - O frontend faz login na API e recebe um token. Usa esse token nos pedidos à API e também quando liga ao servidor WS.
 - O servidor WS pergunta à API de quem é o token, para saber quem é o jogador.
-- Quando um jogo começa ou acaba, o servidor WS avisa a API, que grava o jogo e trata dos Peões e do rating. Para isso usa uma senha só dele, o `WS_API_TOKEN`, que tem de ser igual na API e no servidor WS.
-- As compras e levantamentos de Peões passam pelo gateway de pagamentos da cadeira.
+- Quando um jogo começa ou acaba, o servidor WS avisa a API, que grava o jogo e trata das Coroas e do rating. Para isso usa uma senha só dele, o `WS_API_TOKEN`, que tem de ser igual na API e no servidor WS.
+- As compras e levantamentos de Coroas passam pelo gateway de pagamentos da cadeira.
 
 ---
 
@@ -24,7 +24,7 @@ Como falam entre si:
 
 ### O que é preciso instalar
 - **PHP 8.5** e **Composer**. No Windows o mais fácil é o [Laravel Herd](https://herd.laravel.com), que traz os dois. O PHP do XAMPP é antigo (7.3) e não serve.
-- **Node.js** 24 (ou 22.18 ou mais recente).
+- **Node.js** 24.12 ou mais recente (ou 22.18 ou mais recente na versão 22).
 
 Para confirmar: `php -v` tem de mostrar 8.5. Se mostrar 7.3, o XAMPP aparece primeiro no PATH; é preciso tirá-lo de lá e abrir um terminal novo.
 
@@ -74,8 +74,9 @@ Todas com a password `password`:
 | `second@example.com` | jogador |
 | `player1@example.com` | jogador |
 | `player2@example.com` | jogador |
+| `teste1@example.com` a `teste4@example.com` | contas de teste: começam com 1000 Coroas e no jogo têm os botões Ganhar, Perder e Empatar, para acabar logo um jogo contra outra conta de teste ou contra o bot (também nos torneios) |
 
-O seeder cria também 30 jogadores de exemplo, com a mesma password e o email `nome.apelido@example.com` (por exemplo `rui.mendes@example.com`). Há ainda cerca de 140 jogos dos últimos 90 dias, compras e levantamentos de Peões e cinco torneios: três terminados, um cancelado e um com inscrições abertas. A conta `test@example.com` aparece em muitos desses jogos e jogou os torneios terminados, por isso é a melhor para ver o histórico e a carteira.
+O seeder cria também 30 jogadores de exemplo, com a mesma password e o email `nome.apelido@example.com` (por exemplo `rui.mendes@example.com`). Há ainda cerca de 140 jogos dos últimos 90 dias, compras e levantamentos de Coroas e cinco torneios: três terminados, um cancelado e um com inscrições abertas. A conta `test@example.com` aparece em muitos desses jogos e jogou os torneios terminados, por isso é a melhor para ver o histórico e a carteira.
 
 Para jogar contra nós próprios no mesmo PC: uma janela normal e outra anónima, cada uma com a sua conta.
 

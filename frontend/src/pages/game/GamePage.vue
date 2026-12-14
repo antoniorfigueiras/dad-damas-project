@@ -1,10 +1,9 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
+import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
 import {
   ArrowLeftIcon,
   CopyIcon,
-  EyeIcon,
   FlagIcon,
   HandshakeIcon,
   HistoryIcon,
@@ -13,10 +12,11 @@ import {
   VolumeXIcon,
   XIcon,
 } from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
+import PageHeader from '@/components/layout/PageHeader.vue'
+import ChessClock from '@/components/game/ChessClock.vue'
 import DamasBoard from '@/components/game/DamasBoard.vue'
 import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
@@ -28,6 +28,8 @@ import { useSocketStore } from '@/stores/socket'
 import { timeLabel, MODE_LABELS, REASONS, openingLabel } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
 import { playSound, soundOn, toggleSound } from '@/lib/sounds'
+import { setStatusTitle } from '@/lib/title'
+import { music } from '@/lib/radio'
 
 const route = useRoute()
 const router = useRouter()
@@ -69,7 +71,7 @@ function clockOf(color) {
 
 const colorName = (c) => (c === 'w' ? 'Brancas' : 'Pretas')
 
-// Resultado em Peões de um jogo competitivo, do ponto de vista do jogador
+// Resultado em Coroas de um jogo competitivo, do ponto de vista do jogador
 const stakesText = computed(() => {
   const g = game.value
   if (!g?.stakes || g.status !== 'ended' || !isPlayer.value) return ''
@@ -102,18 +104,71 @@ const statusText = computed(() => {
     if (isPlayer.value) return `${r.winner === myColor.value ? 'Ganhaste' : 'Perdeste'} – ${why}`
     return `${g.players[r.winner]?.name ?? colorName(r.winner)} venceu – ${why}`
   }
-  if (myTurn.value)
-    return capturableMandatory.value ? 'A tua vez – captura obrigatória' : 'A tua vez'
+  if (myTurn.value) return 'A tua vez'
   return `Vez de ${g.players[g.turn]?.name ?? colorName(g.turn)}`
 })
 
-// Separador do browser avisa quando é a nossa vez
-const APP_TITLE = document.title
-watchEffect(() => {
-  document.title = myTurn.value ? `A tua vez · ${APP_TITLE}` : APP_TITLE
+// Placa do topo: a eliminatória nos torneios, o modo nos outros jogos
+const headerTitle = computed(() => {
+  const g = game.value
+  if (!g) return 'Jogo'
+  if (g.tournament) return roundName(g.tournament.round, g.tournament.rounds)
+  return g.mode === 'bot' ? 'Contra o bot' : MODE_LABELS[g.mode]
 })
 
+const metaText = computed(() => {
+  const g = game.value
+  const parts = [timeLabel(g.timeControl)]
+  parts.push(g.opening ? openingLabel(g.opening.type, g.opening.number) : 'abertura livre')
+  if (g.stakes) parts.push(`inscrição ${g.stakes.entryFee} ${g.stakes.currency}`)
+  if (g.mode !== 'bot') parts.push(`${g.spectators} a assistir`)
+  if (!isPlayer.value) parts.push('estás a assistir')
+  return parts.join(' · ')
+})
+
+// Adversário que saiu a meio: quanto falta para perder por abandono
+const awayNotice = computed(() => {
+  const g = game.value
+  if (g?.status !== 'playing') return ''
+  const c = ['w', 'b'].find((c) => c !== myColor.value && g.players[c]?.leaveAt)
+  if (!c) return ''
+  const left = g.players[c].leaveAt - g.serverTime - (now.value - gameStore.receivedAt)
+  const s = Math.max(0, Math.ceil(left / 1000))
+  return `${g.players[c].name} saiu do jogo. Se não voltar em ${s} s, perde por abandono.`
+})
+
+// Relógio de xadrez: o mostrador da esquerda é o do jogador de cima
+const clockSides = computed(() =>
+  [topColor.value, bottomColor.value].map((c) => ({
+    name: game.value.players[c]?.name ?? colorName(c),
+    ms: clockOf(c),
+    active: game.value.status === 'playing' && game.value.turn === c,
+    flagged:
+      game.value.status === 'ended' &&
+      game.value.result?.reason === 'timeout' &&
+      game.value.result.winner !== c,
+  })),
+)
+
+// Cada jogador começa com 12 peças: as que faltam ao adversário foram capturadas
+function capturedBy(color) {
+  const opponent = color === 'w' ? 'b' : 'w'
+  const left = game.value.board.filter((p) => p && p.toLowerCase() === opponent).length
+  return Math.max(0, 12 - left)
+}
+
+// Separador do browser avisa quando é a nossa vez
+watchEffect(() => setStatusTitle(myTurn.value ? 'A tua vez' : ''))
+
 const playing = computed(() => game.value?.status === 'playing' && isPlayer.value)
+
+// Contas de teste: botões para acabar já, contra outra conta de teste ou contra o bot
+const canTestFinish = computed(() => {
+  const other = game.value?.players[opp.value]
+  return playing.value && !!authStore.user?.tester && (other?.bot || other?.tester)
+})
+// A meio de um jogo nosso, a música da Telefonia fica mais baixa
+watchEffect(() => (music.ducked = playing.value))
 const LEAVE_WARNING =
   'O jogo ainda está a decorrer. Se saíres, o jogo continua sem ti e podes perder por tempo ou por abandono. Queres sair?'
 
@@ -132,12 +187,13 @@ onMounted(() => {
 
 onUnmounted(() => {
   window.removeEventListener('beforeunload', warnBeforeUnload)
-  document.title = APP_TITLE
+  setStatusTitle('')
+  music.ducked = false
   clearInterval(ticker)
   gameStore.leaveGame()
 })
 
-// Revanche ou convite aceite: muda de jogo sem sair da página
+// Desforra ou convite aceite: muda de jogo sem sair da página
 watch(gameId, (id) => {
   if (!id) return
   gameStore.leaveGame()
@@ -159,17 +215,48 @@ watch(
     // O estado volta a chegar depois de o resultado ficar gravado: só conta a passagem para terminado
     if (status === 'ended' && oldStatus === 'playing') {
       const g = game.value
+      if (g.result.reason === 'timeout') playSound('flag')
       const hops = g.lastMove?.path?.length ?? 0
-      resultTimer = setTimeout(() => {
-        showResult.value = true
-        if (!g.result.winner) playSound('draw')
-        else if (isPlayer.value) playSound(g.result.winner === myColor.value ? 'win' : 'lose')
-        else playSound('win')
-      }, hops * 330 + 500)
+      resultTimer = setTimeout(
+        () => {
+          showResult.value = true
+          if (!g.result.winner) playSound('draw')
+          else if (isPlayer.value) playSound(g.result.winner === myColor.value ? 'win' : 'lose')
+          else playSound('win')
+        },
+        hops * 330 + 500,
+      )
     }
   },
 )
 onUnmounted(() => clearTimeout(resultTimer))
+
+// Jogo a começar: as peças são postas no tabuleiro (quando passa de à espera/a começar
+// para a decorrer, ou ao abrir um jogo que começou agora mesmo, como contra o bot)
+let arrangedId = null
+watch(
+  () => [game.value?.id, game.value?.status],
+  ([id, status], [oldId, oldStatus] = []) => {
+    if (!id || status !== 'playing' || arrangedId === id) return
+    const g = game.value
+    const fresh =
+      oldId === id ? oldStatus !== 'playing' : !!g.startedAt && g.serverTime - g.startedAt < 3000
+    if (!fresh) return
+    arrangedId = id
+    nextTick(() => boardRef.value?.arrange())
+  },
+  { immediate: true },
+)
+
+// Últimos 10 s no nosso relógio: tic-tac a cada segundo
+const lastSeconds = computed(() => {
+  if (!playing.value || game.value.turn !== myColor.value) return null
+  const ms = clockOf(myColor.value)
+  return ms !== null && ms < 10000 ? Math.ceil(ms / 1000) : null
+})
+watch(lastSeconds, (sec, old) => {
+  if (sec && sec !== old) playSound(sec % 2 ? 'tick' : 'tock')
+})
 
 const rematchBusy = ref(false)
 async function handleRematch() {
@@ -239,41 +326,30 @@ async function copyLink() {
 </script>
 
 <template>
-  <div class="mb-4 flex flex-wrap items-center gap-3">
-    <Button variant="ghost" size="sm" as-child>
-      <RouterLink :to="backLink">
-        <ArrowLeftIcon /> {{ game?.tournament ? 'Torneio' : 'Lobby' }}
+  <PageHeader small :title="headerTitle">
+    <template #before>
+      <RouterLink
+        :to="backLink"
+        class="flex items-center gap-1 font-semibold text-primary hover:underline"
+      >
+        <ArrowLeftIcon class="size-4" />
+        {{ game?.tournament ? game.tournament.name : 'Lobby' }}
       </RouterLink>
-    </Button>
-    <template v-if="game">
-      <Badge :variant="game.mode === 'casual' ? 'secondary' : 'default'">
-        {{ MODE_LABELS[game.mode] }}
-      </Badge>
-      <Badge variant="outline">{{ timeLabel(game.timeControl) }}</Badge>
-      <Badge v-if="game.stakes" variant="outline">
-        Inscrição {{ game.stakes.entryFee }} {{ game.stakes.currency }}
-      </Badge>
-      <Badge v-if="game.tournament" variant="outline">
-        {{ game.tournament.name }} · {{ roundName(game.tournament.round, game.tournament.rounds) }}
-      </Badge>
-      <Badge v-if="game.opening" variant="outline">
-        {{ openingLabel(game.opening.type, game.opening.number) }}
-      </Badge>
-      <Badge v-if="!isPlayer" variant="outline"><EyeIcon class="size-3" /> A assistir</Badge>
-      <span class="ml-auto flex items-center gap-1 text-xs text-muted-foreground">
-        <EyeIcon class="size-3" /> {{ game.spectators }}
-      </span>
-      <Button
-        variant="ghost"
-        size="icon-sm"
+    </template>
+    <template v-if="game">{{ metaText }}</template>
+    <template v-if="game" #actions>
+      <button
+        type="button"
+        class="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
         :title="soundOn ? 'Desligar o som' : 'Ligar o som'"
         @click="toggleSound"
       >
-        <Volume2Icon v-if="soundOn" />
-        <VolumeXIcon v-else />
-      </Button>
+        <Volume2Icon v-if="soundOn" class="size-4" />
+        <VolumeXIcon v-else class="size-4" />
+        Som
+      </button>
     </template>
-  </div>
+  </PageHeader>
 
   <p
     v-if="gameStore.error"
@@ -281,25 +357,27 @@ async function copyLink() {
   >
     {{ gameStore.error }}
   </p>
-  <p
-    v-if="gameStore.notice"
-    class="mb-4 rounded-md border border-amber-400/50 bg-amber-100 px-3 py-2 text-sm text-amber-900"
-  >
-    {{ gameStore.notice }}
+  <p v-if="awayNotice" class="mb-4 rounded-md border border-gold/60 bg-gold/15 px-3 py-2 text-sm">
+    {{ awayNotice }}
   </p>
 
   <div v-if="!game && !gameStore.error" class="py-20 text-center text-muted-foreground">
     A carregar jogo…
   </div>
 
-  <div v-if="game" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]">
-    <div class="space-y-3">
+  <div
+    v-if="game"
+    class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,32rem)_minmax(0,1fr)] xl:grid-cols-[minmax(0,32rem)_minmax(0,1fr)_14rem]"
+  >
+    <div class="space-y-2 lg:row-span-2 xl:row-span-1">
       <PlayerBar
         :color="topColor"
         :player="game.players[topColor]"
         :clock-ms="clockOf(topColor)"
         :is-active-turn="game.status === 'playing' && game.turn === topColor"
         :rating-change="game.ratingChange?.[topColor] ?? null"
+        :captured="capturedBy(topColor)"
+        :flagged="clockSides[0].flagged"
       />
 
       <div class="relative">
@@ -310,6 +388,7 @@ async function copyLink() {
           :last-move="game.lastMove"
           :flipped="flipped"
           :interactive="myTurn"
+          :clock="!!game.clocks"
           @move="handleMove"
         />
         <GameResult
@@ -332,122 +411,144 @@ async function copyLink() {
         :is-active-turn="game.status === 'playing' && game.turn === bottomColor"
         :is-me="isPlayer && bottomColor === myColor"
         :rating-change="game.ratingChange?.[bottomColor] ?? null"
+        :captured="capturedBy(bottomColor)"
+        :flagged="clockSides[1].flagged"
       />
     </div>
 
-    <div class="space-y-4">
-      <Card>
-        <CardHeader>
-          <CardTitle class="text-lg" :class="myTurn ? 'text-primary' : ''">
+    <div class="space-y-5">
+      <ChessClock
+        v-if="game.clocks"
+        class="hidden lg:block"
+        :sides="clockSides"
+        :increment-ms="game.timeControl?.increment ?? 0"
+      />
+
+      <div class="space-y-3">
+        <div>
+          <h2 class="text-2xl font-bold" :class="myTurn ? 'text-primary' : ''">
             {{ statusText }}
-          </CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-3">
-          <div v-if="game.status === 'waiting' && isPlayer && game.tournament" class="space-y-2">
-            <p class="text-sm text-muted-foreground">
-              O jogo começa quando o teu adversário abrir este encontro na página do torneio.
-            </p>
-            <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
-              <XIcon /> Sair
-            </Button>
-          </div>
-
-          <div v-else-if="game.status === 'waiting' && isPlayer && game.invited" class="space-y-2">
-            <p class="text-sm text-muted-foreground">
-              À espera que {{ game.invited.name }} aceite o convite.
-            </p>
-            <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
-              <XIcon /> Cancelar convite
-            </Button>
-          </div>
-
-          <div v-else-if="game.status === 'waiting' && isPlayer" class="space-y-2">
-            <p class="text-sm text-muted-foreground">
-              Partilha esta ligação com um amigo ou aguarda alguém no lobby.
-            </p>
-            <div class="flex gap-2">
-              <Button variant="outline" size="sm" @click="copyLink">
-                <CopyIcon /> {{ copied ? 'Copiado!' : 'Copiar ligação' }}
-              </Button>
-              <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
-                <XIcon /> Cancelar jogo
-              </Button>
-            </div>
-          </div>
-
-          <div
-            v-if="game.status === 'playing' && isPlayer && game.drawOffer === opp"
-            class="flex flex-wrap items-center gap-2 rounded-md border bg-muted px-3 py-2"
-          >
-            <span class="text-sm">O adversário propôs empate.</span>
-            <Button size="sm" @click="gameStore.answerDraw(true)">Aceitar</Button>
-            <Button size="sm" variant="outline" @click="gameStore.answerDraw(false)"
-              >Recusar</Button
-            >
-          </div>
-
-          <p
-            v-if="game.status === 'playing' && isPlayer && game.drawOffer === myColor"
-            class="text-sm text-muted-foreground"
-          >
-            Proposta de empate enviada – à espera de resposta.
+          </h2>
+          <p v-if="game.status === 'playing'" class="text-sm text-muted-foreground">
+            Lance {{ game.moveNumber }} ·
+            {{ isPlayer ? `jogas com as ${colorName(myColor).toLowerCase()}` : 'a assistir' }}
           </p>
+          <p v-if="capturableMandatory" class="mt-1 text-sm font-semibold text-brick">
+            Captura obrigatória
+          </p>
+        </div>
+        <div v-if="game.status === 'waiting' && isPlayer && game.tournament" class="space-y-2">
+          <p class="text-sm text-muted-foreground">
+            O jogo começa quando o teu adversário abrir este encontro na página do torneio.
+          </p>
+          <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
+            <XIcon /> Sair
+          </Button>
+        </div>
 
-          <div v-if="game.status === 'playing' && isPlayer" class="flex flex-wrap gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              :disabled="!game.canOfferDraw || !!game.drawOffer"
-              :title="
-                game.canOfferDraw
-                  ? ''
-                  : 'Apenas com 8 ou menos peças e pelo menos uma dama de cada lado'
-              "
-              @click="gameStore.offerDraw()"
-            >
-              <HandshakeIcon /> Propor empate
+        <div v-else-if="game.status === 'waiting' && isPlayer && game.invited" class="space-y-2">
+          <p class="text-sm text-muted-foreground">
+            À espera que {{ game.invited.name }} aceite o convite.
+          </p>
+          <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
+            <XIcon /> Cancelar convite
+          </Button>
+        </div>
+
+        <div v-else-if="game.status === 'waiting' && isPlayer" class="space-y-2">
+          <p class="text-sm text-muted-foreground">
+            Partilha esta ligação com um amigo ou aguarda alguém no lobby.
+          </p>
+          <div class="flex gap-2">
+            <Button variant="outline" size="sm" @click="copyLink">
+              <CopyIcon /> {{ copied ? 'Copiado!' : 'Copiar ligação' }}
             </Button>
-            <Button variant="destructive" size="sm" @click="handleResign">
-              <FlagIcon /> Desistir
+            <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
+              <XIcon /> Cancelar jogo
             </Button>
           </div>
+        </div>
 
-          <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>
-          <p v-if="tournamentText" class="text-sm">{{ tournamentText }}</p>
+        <div
+          v-if="game.status === 'playing' && isPlayer && game.drawOffer === opp"
+          class="flex flex-wrap items-center gap-2 rounded-md border bg-muted px-3 py-2"
+        >
+          <span class="text-sm">O adversário propôs empate.</span>
+          <Button size="sm" @click="gameStore.answerDraw(true)">Aceitar</Button>
+          <Button size="sm" variant="outline" @click="gameStore.answerDraw(false)">Recusar</Button>
+        </div>
 
-          <div v-if="game.status === 'ended'" class="flex flex-wrap gap-2">
-            <Button size="sm" as-child>
-              <RouterLink :to="backLink">
-                {{ game.tournament ? 'Voltar ao torneio' : 'Voltar ao lobby' }}
-              </RouterLink>
-            </Button>
-            <Button
-              v-if="isPlayer && !game.tournament"
-              size="sm"
-              variant="outline"
-              :disabled="rematchBusy"
-              @click="handleRematch"
-            >
-              <RotateCcwIcon /> Revanche
-            </Button>
-            <Button
-              v-if="game.replayId && isPlayer && authStore.isLoggedIn"
-              size="sm"
-              variant="outline"
-              as-child
-            >
-              <RouterLink :to="{ name: 'replay', params: { id: game.replayId } }">
-                <HistoryIcon /> Rever jogo
-              </RouterLink>
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
+        <p
+          v-if="game.status === 'playing' && isPlayer && game.drawOffer === myColor"
+          class="text-sm text-muted-foreground"
+        >
+          Proposta de empate enviada – à espera de resposta.
+        </p>
+
+        <div v-if="game.status === 'playing' && isPlayer" class="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            :disabled="!game.canOfferDraw || !!game.drawOffer"
+            :title="
+              game.canOfferDraw
+                ? ''
+                : 'Apenas com 8 ou menos peças e pelo menos uma dama de cada lado'
+            "
+            @click="gameStore.offerDraw()"
+          >
+            <HandshakeIcon /> Propor empate
+          </Button>
+          <Button variant="destructive" size="sm" @click="handleResign">
+            <FlagIcon /> Desistir
+          </Button>
+        </div>
+
+        <div
+          v-if="canTestFinish"
+          class="flex flex-wrap items-center gap-2 rounded-md border border-dashed px-3 py-2"
+        >
+          <span class="text-sm text-muted-foreground">Conta de teste:</span>
+          <Button size="sm" variant="outline" @click="gameStore.testFinish('win')">Ganhar</Button>
+          <Button size="sm" variant="outline" @click="gameStore.testFinish('loss')">Perder</Button>
+          <Button size="sm" variant="outline" @click="gameStore.testFinish('draw')">Empatar</Button>
+        </div>
+
+        <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>
+        <p v-if="tournamentText" class="text-sm">{{ tournamentText }}</p>
+
+        <div v-if="game.status === 'ended'" class="flex flex-wrap gap-2">
+          <Button size="sm" as-child>
+            <RouterLink :to="backLink">
+              {{ game.tournament ? 'Voltar ao torneio' : 'Voltar ao lobby' }}
+            </RouterLink>
+          </Button>
+          <Button
+            v-if="isPlayer && !game.tournament"
+            size="sm"
+            variant="outline"
+            :disabled="rematchBusy"
+            @click="handleRematch"
+          >
+            <RotateCcwIcon /> Desforra
+          </Button>
+          <Button
+            v-if="game.replayId && isPlayer && authStore.isLoggedIn"
+            size="sm"
+            variant="outline"
+            as-child
+          >
+            <RouterLink :to="{ name: 'replay', params: { id: game.replayId } }">
+              <HistoryIcon /> Rever jogo
+            </RouterLink>
+          </Button>
+        </div>
+      </div>
 
       <GameChat v-if="game.mode !== 'bot'" :can-write="canChat" :is-player="isPlayer" />
-
-      <MoveHistory :history="game.history" />
     </div>
+
+    <MoveHistory :history="game.history" class="lg:col-start-2 xl:col-start-3 xl:row-start-1" />
   </div>
   <div
     v-if="showJoinPrompt"

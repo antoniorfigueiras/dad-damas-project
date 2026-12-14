@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import { api, setApiToken } from '@/lib/api'
 import { useSocketStore } from './socket'
+import { useShopStore } from './shop'
 import { useWalletStore } from './wallet'
 
 const TOKEN_KEY = 'damas-token'
@@ -28,6 +29,7 @@ export const useAuthStore = defineStore('auth', () => {
     setApiToken(null)
     localStorage.removeItem(TOKEN_KEY)
     useWalletStore().reset()
+    useShopStore().reset()
   }
 
   // Token revoked or account deleted: the API answers 401 and we log out here too

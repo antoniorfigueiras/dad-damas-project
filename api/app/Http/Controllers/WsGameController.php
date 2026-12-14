@@ -33,6 +33,7 @@ class WsGameController extends Controller
             'id' => $user->id,
             'name' => $user->nickname ?? $user->name,
             'rating' => $user->rating,
+            'photo_avatar_filename' => $user->photo_avatar_filename,
         ] : null;
 
         return response()->json([

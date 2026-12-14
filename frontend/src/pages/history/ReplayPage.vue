@@ -11,12 +11,12 @@ import {
   PlayIcon,
   RefreshCwIcon,
 } from '@lucide/vue'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Card } from '@/components/ui/card'
+import ResultStamp from '@/components/layout/ResultStamp.vue'
 import DamasBoard from '@/components/game/DamasBoard.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
 import { api } from '@/lib/api'
-import { END_REASONS, GAME_MODES, GAME_TYPES, playerName } from '@/lib/history'
+import { END_REASONS, GAME_MODES, GAME_TYPES, playerName, resultFor } from '@/lib/history'
 import { replayPositions } from '@/lib/replay'
 import { openingLabel } from '@/lib/gameClient'
 import { useAuthStore } from '@/stores/auth'
@@ -44,15 +44,89 @@ const result = computed(() => {
   if (g.status === 'Interrupted') return 'Jogo interrompido (o servidor reiniciou)'
   const reason = END_REASONS[g.end_reason] ?? g.end_reason
   if (g.is_draw) return `Empate${reason ? ` por ${reason}` : ''}`
-  const color = g.winner_user_id === g.player1_user_id ? 'Brancas' : 'Pretas'
+  const color = g.winner_user_id === g.player1_user_id ? 'brancas' : 'pretas'
   return `Venceu ${playerName(g.winner)} (${color})${reason ? ` por ${reason}` : ''}`
 })
 
 const status = computed(() => {
   if (ply.value === 0) return 'Posição inicial'
   const n = Math.ceil(ply.value / 2)
-  const side = ply.value % 2 ? 'Brancas' : 'Pretas'
+  const side = ply.value % 2 ? 'brancas' : 'pretas'
   return `Lance ${n} das ${side}: ${history.value[ply.value - 1]}`
+})
+
+// Resultado do meu ponto de vista (só se joguei este jogo)
+const myResult = computed(() => {
+  const g = game.value
+  const me = authStore.user?.id
+  if (!g || (g.player1_user_id !== me && g.player2_user_id !== me)) return null
+  return resultFor(g, me)
+})
+
+// Jogador de cima e de baixo do tabuleiro
+const sides = computed(() => {
+  const white = { color: 'w', name: playerName(game.value.player1), label: 'brancas' }
+  const black = { color: 'b', name: playerName(game.value.player2), label: 'pretas' }
+  return flipped.value ? [white, black] : [black, white]
+})
+
+const pieceClass = (c) =>
+  c === 'w'
+    ? 'bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#e6d8b8)] shadow-[0_1px_0_#b39d73]'
+    : 'bg-[radial-gradient(circle_at_35%_30%,#4b4642,#161412)] shadow-[0_1px_0_#000]'
+
+const controls = computed(() => [
+  { title: 'Início', icon: ChevronsLeftIcon, disabled: ply.value === 0, action: () => go(0) },
+  {
+    title: 'Lance anterior',
+    icon: ChevronLeftIcon,
+    disabled: ply.value === 0,
+    action: () => go(ply.value - 1),
+  },
+  {
+    title: playing.value ? 'Pausa' : 'Reproduzir',
+    icon: playing.value ? PauseIcon : PlayIcon,
+    disabled: !total.value,
+    action: togglePlay,
+    main: true,
+  },
+  {
+    title: 'Lance seguinte',
+    icon: ChevronRightIcon,
+    disabled: ply.value === total.value,
+    action: () => go(ply.value + 1),
+  },
+  {
+    title: 'Fim',
+    icon: ChevronsRightIcon,
+    disabled: ply.value === total.value,
+    action: () => go(total.value),
+  },
+])
+
+const details = computed(() => {
+  const g = game.value
+  const rows = []
+  if (g.began_at) {
+    const when = new Date(g.began_at).toLocaleString('pt-PT', {
+      dateStyle: 'short',
+      timeStyle: 'short',
+    })
+    rows.push({
+      label: 'Quando',
+      value: g.total_time ? `${when} · ${Math.round(g.total_time / 60)} min` : when,
+    })
+  }
+  rows.push({
+    label: 'Modo',
+    value: `${GAME_MODES[g.mode] ?? g.mode} · ${GAME_TYPES[g.type] ?? g.type}`,
+  })
+  rows.push({
+    label: 'Abertura',
+    value: openingLabel(g.opening_type, g.custom?.opening_number) || 'Livre',
+  })
+  rows.push({ label: 'Resultado', value: result.value })
+  return rows
 })
 
 function go(n) {
@@ -99,10 +173,21 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="mb-4">
-    <Button variant="ghost" size="sm" as-child>
-      <RouterLink :to="{ name: 'history' }"><ArrowLeftIcon /> Histórico</RouterLink>
-    </Button>
+  <div class="mb-6 flex flex-wrap items-center gap-x-5 gap-y-2">
+    <RouterLink
+      :to="{ name: 'history' }"
+      class="flex items-center gap-1 font-semibold text-primary hover:underline"
+    >
+      <ArrowLeftIcon class="size-4" /> Histórico
+    </RouterLink>
+    <template v-if="game">
+      <h1 class="text-2xl font-bold">
+        {{ playerName(game.player1) }}
+        <span class="font-normal text-muted-foreground">contra</span>
+        {{ playerName(game.player2) }}
+      </h1>
+      <ResultStamp v-if="myResult" :kind="myResult.kind">{{ myResult.label }}</ResultStamp>
+    </template>
   </div>
 
   <p
@@ -112,12 +197,15 @@ onUnmounted(() => {
     {{ error }}
   </p>
 
-  <div v-if="game" class="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-    <div class="mx-auto w-full max-w-xl space-y-3">
-      <p class="text-sm font-medium">
-        <span class="mr-1 inline-block size-3 rounded-full border bg-stone-900 align-middle" />
-        {{ playerName(game.player2) }}
-        <span class="text-muted-foreground">· Pretas</span>
+  <div
+    v-if="game"
+    class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]"
+  >
+    <div class="mx-auto w-full max-w-xl space-y-2">
+      <p class="flex items-center gap-2 text-sm">
+        <span class="size-4 rounded-full" :class="pieceClass(sides[0].color)" />
+        <b>{{ sides[0].name }}</b>
+        <span class="ml-auto text-muted-foreground">{{ sides[0].label }}</span>
       </p>
 
       <DamasBoard
@@ -127,82 +215,75 @@ onUnmounted(() => {
         :interactive="false"
       />
 
-      <p class="text-sm font-medium">
-        <span class="mr-1 inline-block size-3 rounded-full border bg-stone-50 align-middle" />
-        {{ playerName(game.player1) }}
-        <span class="text-muted-foreground">· Brancas</span>
+      <p class="flex items-center gap-2 text-sm">
+        <span class="size-4 rounded-full" :class="pieceClass(sides[1].color)" />
+        <b>{{ sides[1].name }}</b>
+        <span class="ml-auto text-muted-foreground">{{ sides[1].label }}</span>
       </p>
 
-      <div class="flex flex-wrap items-center justify-center gap-2">
-        <Button size="icon" variant="outline" title="Início" :disabled="ply === 0" @click="go(0)">
-          <ChevronsLeftIcon />
-        </Button>
-        <Button
-          size="icon"
-          variant="outline"
-          title="Lance anterior"
-          :disabled="ply === 0"
-          @click="go(ply - 1)"
+      <!-- Comandos do replay, numa barra de madeira escura -->
+      <div
+        class="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-linear-to-b from-[#3b2a1d] to-[#2a1d13] p-3 shadow-[0_8px_18px_rgba(40,25,10,.3)]"
+      >
+        <button
+          v-for="b in controls"
+          :key="b.title"
+          type="button"
+          class="flex h-9 w-11 items-center justify-center rounded-[3px] shadow-[inset_0_-3px_0_rgba(0,0,0,.25)] disabled:opacity-40"
+          :class="b.main ? 'bg-brick text-white' : 'bg-[#ece3d0] text-[#2a1d13]'"
+          :title="b.title"
+          :aria-label="b.title"
+          :disabled="b.disabled"
+          @click="b.action"
         >
-          <ChevronLeftIcon />
-        </Button>
-        <Button
-          size="icon"
-          :title="playing ? 'Pausa' : 'Reproduzir'"
-          :disabled="!total"
-          @click="togglePlay"
+          <component :is="b.icon" class="size-4" />
+        </button>
+        <input
+          v-model.number="ply"
+          type="range"
+          min="0"
+          :max="total"
+          class="mx-2 min-w-24 flex-1 accent-gold"
+          aria-label="Lance"
+          @input="stop"
+        />
+        <span
+          class="rounded-[3px] bg-[#1a1c17] px-2.5 py-1 font-mono text-sm font-bold text-[#d6f5b0] tabular-nums"
         >
-          <PauseIcon v-if="playing" />
-          <PlayIcon v-else />
-        </Button>
-        <Button
-          size="icon"
-          variant="outline"
-          title="Lance seguinte"
-          :disabled="ply === total"
-          @click="go(ply + 1)"
+          {{ ply }} / {{ total }}
+        </span>
+        <button
+          type="button"
+          class="flex h-9 w-9 items-center justify-center rounded-[3px] text-[#ece3d0] hover:bg-white/10"
+          title="Virar o tabuleiro"
+          aria-label="Virar o tabuleiro"
+          @click="flipped = !flipped"
         >
-          <ChevronRightIcon />
-        </Button>
-        <Button
-          size="icon"
-          variant="outline"
-          title="Fim"
-          :disabled="ply === total"
-          @click="go(total)"
-        >
-          <ChevronsRightIcon />
-        </Button>
-        <Button size="icon" variant="ghost" title="Virar o tabuleiro" @click="flipped = !flipped">
-          <RefreshCwIcon />
-        </Button>
+          <RefreshCwIcon class="size-4" />
+        </button>
       </div>
       <p class="text-center text-sm text-muted-foreground">
-        {{ status }} · {{ ply }}/{{ total }}
-        <span class="hidden sm:inline">(setas do teclado para avançar e recuar)</span>
+        {{ status }}
+        <span class="hidden sm:inline">· setas do teclado para avançar e recuar</span>
       </p>
     </div>
 
     <div class="space-y-6">
-      <Card>
-        <CardHeader>
-          <CardTitle class="text-base">Jogo #{{ game.id }}</CardTitle>
-        </CardHeader>
-        <CardContent class="space-y-1 text-sm">
-          <p class="font-medium">{{ result }}</p>
-          <p class="text-muted-foreground">
-            {{ GAME_MODES[game.mode] ?? game.mode }} · {{ GAME_TYPES[game.type] ?? game.type }}
-          </p>
-          <p v-if="openingLabel(game.opening_type)" class="text-muted-foreground">
-            {{ openingLabel(game.opening_type, game.custom?.opening_number) }}
-          </p>
-          <p v-if="game.began_at" class="text-muted-foreground">
-            {{ new Date(game.began_at).toLocaleString('pt-PT') }}
-          </p>
-          <p v-if="game.total_time" class="text-muted-foreground">
-            Duração: {{ Math.round(game.total_time / 60) }} min
-          </p>
-        </CardContent>
+      <Card class="gap-0 py-0">
+        <div class="flex items-baseline justify-between border-b px-4 pt-3 pb-2.5">
+          <h2 class="text-lg font-bold">O jogo</h2>
+          <span class="text-xs text-muted-foreground">#{{ game.id }}</span>
+        </div>
+        <dl class="divide-y text-sm">
+          <div
+            v-for="row in details"
+            :key="row.label"
+            class="flex justify-between gap-4 px-4 py-2.5"
+          >
+            <dt class="text-muted-foreground">{{ row.label }}</dt>
+            <dd class="text-right">{{ row.value }}</dd>
+          </div>
+        </dl>
       </Card>
 
       <MoveHistory :history="history" :current="ply" selectable @select="go" />

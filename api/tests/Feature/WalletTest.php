@@ -12,7 +12,7 @@ function gatewayAccepts(): void
     Http::fake(['*' => Http::response(null, 201)]);
 }
 
-test('compra de Peões credita o saldo já com a taxa de 10%', function () {
+test('compra de Coroas credita o saldo já com a taxa de 10%', function () {
     gatewayAccepts();
     $user = User::factory()->create();
 
@@ -127,7 +127,7 @@ test('carteira mostra saldo e histórico apenas do próprio jogador', function (
         ->assertJsonPath('data.0.coins', 50);
 });
 
-test('administradores não podem comprar Peões', function () {
+test('administradores não podem comprar Coroas', function () {
     gatewayAccepts();
     $admin = User::factory()->create(['type' => 'A']);
 
