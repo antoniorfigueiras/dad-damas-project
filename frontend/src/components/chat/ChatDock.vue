@@ -49,6 +49,11 @@ const challengingId = ref(null)
 // A meio de um jogo nosso, as mensagens só contam como por ler (sem som nem bolha)
 const playing = computed(() => gameStore.isPlayer && gameStore.game?.status === 'playing')
 
+// Telemóvel, no jogo e no replay: o botão tapava os botões por baixo do tabuleiro,
+// por isso só aparece quando há mensagens por ler
+const onBoardPage = computed(() => ['game', 'replay'].includes(route.name))
+const showFab = computed(() => !onBoardPage.value || socketStore.unreadTotal > 0)
+
 watch(
   () => socketStore.incoming,
   (message) => {
@@ -205,7 +210,7 @@ function closeSheet() {
     <!-- Telemóvel: um botão redondo que abre as conversas no ecrã inteiro -->
     <template v-else>
       <button
-        v-if="!socketStore.listOpen"
+        v-if="!socketStore.listOpen && showFab"
         type="button"
         class="fixed right-4 bottom-4 z-40 flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-lg"
         title="Conversas"
@@ -219,7 +224,7 @@ function closeSheet() {
           {{ socketStore.unreadTotal }}
         </span>
       </button>
-      <div v-else class="fixed inset-0 z-50 flex flex-col bg-background">
+      <div v-else-if="socketStore.listOpen" class="fixed inset-0 z-50 flex flex-col bg-background">
         <header class="flex items-center gap-2 border-b bg-card px-3 py-2.5">
           <template v-if="active">
             <button

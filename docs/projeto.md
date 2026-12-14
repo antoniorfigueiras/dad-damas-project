@@ -242,7 +242,7 @@ Precisa de sessão. As mensagens não ficam guardadas.
   - escolher um jogador abre a conversa numa janela: balões sobre papel pautado, Desafiar (formulário com modo, cor, ritmo e abertura), minimizar e fechar;
   - fica aberta uma conversa de cada vez (duas em ecrãs com 1900 px ou mais), para não tapar o tabuleiro; as minimizadas ficam como bolhas com a foto por cima da barra, com um anel dourado e o número quando há mensagens por ler;
   - uma mensagem nova toca um som e, se não houver conversa com quem a mandou, aparece a bolha dessa pessoa.
-- No telemóvel: um botão redondo com o número de mensagens por ler abre as conversas no ecrã inteiro (lista e conversa, com Voltar).
+- No telemóvel: um botão redondo com o número de mensagens por ler abre as conversas no ecrã inteiro (lista e conversa, com Voltar). No jogo e no replay só aparece quando há mensagens por ler, para não tapar os botões por baixo do tabuleiro.
 - Durante um jogo nosso, as mensagens só aumentam o número, sem som nem bolha.
 - As conversas abertas mantêm-se ao mudar de página e ao recarregar (as mensagens não).
 - Com mensagens por ler, o título do separador começa pelo número, por exemplo "(2) Dama Lusa".
