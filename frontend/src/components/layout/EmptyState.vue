@@ -18,7 +18,7 @@ const INK = '#6f6858'
           <path d="M104 24 V70 M104 48 H88 V70 M104 58 H90" fill="none" />
           <path d="M60 46 V72 M48 72 H72" fill="none" />
           <ellipse cx="60" cy="42" rx="26" ry="6" fill="#e8d3a6" />
-          <path d="M50 37 H70 L73 40 H47 Z" fill="#8a5a36" />
+          <path d="M50 40 H70 L73 44 H47 Z" fill="#8a5a36" />
         </template>
 
         <!-- Folha de jogo por escrever e um lápis -->
