@@ -34,7 +34,6 @@ export const useGameStore = defineStore('game', () => {
   const myColor = ref(null)
   const receivedAt = ref(0)
   const error = ref('')
-  const notice = ref('')
   const cancelledGameId = ref(null)
   const chat = ref([])
 
@@ -93,11 +92,17 @@ export const useGameStore = defineStore('game', () => {
   }
 
   // ---------- Jogo ativo ----------
+  function interruptedText(g) {
+    const text = 'O jogo foi interrompido porque o servidor de jogo reiniciou.'
+    if (g.tournament) return `${text} O encontro do torneio volta a estar pronto para jogar.`
+    if (g.mode === 'ranked') return `${text} A inscrição foi devolvida.`
+    return text
+  }
+
   async function enterGame(gameId) {
     activeGameId.value = gameId
     cancelledGameId.value = null
     error.value = ''
-    notice.value = ''
     await restoreGuest()
 
     const joined = await emitAck('game:join', { gameId })
@@ -107,7 +112,11 @@ export const useGameStore = defineStore('game', () => {
       myColor.value = null
       const watched = await emitAck('game:spectate', { gameId })
       if (!watched.ok) {
-        error.value = watched.error
+        // O jogo que estava aberto desapareceu: o servidor de jogo reiniciou
+        const lost = game.value?.id === gameId ? game.value : null
+        if (lost?.status === 'ended') return watched
+        game.value = null
+        error.value = lost ? interruptedText(lost) : watched.error
         return watched
       }
     }
@@ -134,7 +143,6 @@ export const useGameStore = defineStore('game', () => {
     activeGameId.value = null
     game.value = null
     myColor.value = null
-    notice.value = ''
     error.value = ''
     chat.value = []
   }
@@ -230,23 +238,6 @@ export const useGameStore = defineStore('game', () => {
     applyState(state)
   })
 
-  socket.on('game:ended', ({ gameId }) => {
-    if (gameId === activeGameId.value) notice.value = ''
-  })
-
-  socket.on('game:player-away', ({ gameId, color, graceMs }) => {
-    if (gameId !== activeGameId.value) return
-    const who =
-      color === myColor.value
-        ? 'Foste'
-        : `${game.value?.players[color]?.name ?? 'O adversário'} foi`
-    notice.value = `${who} desconectado — perde por abandono se não regressar em ${Math.round(graceMs / 1000)} s.`
-  })
-
-  socket.on('game:player-back', ({ gameId }) => {
-    if (gameId === activeGameId.value) notice.value = ''
-  })
-
   socket.on('game:cancelled', ({ gameId, reason }) => {
     if (gameId !== activeGameId.value) return
     if (reason === 'declined')
@@ -297,7 +288,6 @@ export const useGameStore = defineStore('game', () => {
     isPlayer,
     receivedAt,
     error,
-    notice,
     cancelledGameId,
     chat,
     becomeGuest,

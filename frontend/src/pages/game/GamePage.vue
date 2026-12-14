@@ -124,6 +124,17 @@ const metaText = computed(() => {
   return parts.join(' · ')
 })
 
+// Adversário que saiu a meio: quanto falta para perder por abandono
+const awayNotice = computed(() => {
+  const g = game.value
+  if (g?.status !== 'playing') return ''
+  const c = ['w', 'b'].find((c) => c !== myColor.value && g.players[c]?.leaveAt)
+  if (!c) return ''
+  const left = g.players[c].leaveAt - g.serverTime - (now.value - gameStore.receivedAt)
+  const s = Math.max(0, Math.ceil(left / 1000))
+  return `${g.players[c].name} saiu do jogo. Se não voltar em ${s} s, perde por abandono.`
+})
+
 // Relógio de xadrez: o mostrador da esquerda é o do jogador de cima
 const clockSides = computed(() =>
   [topColor.value, bottomColor.value].map((c) => ({
@@ -316,11 +327,8 @@ async function copyLink() {
   >
     {{ gameStore.error }}
   </p>
-  <p
-    v-if="gameStore.notice"
-    class="mb-4 rounded-md border border-gold/60 bg-gold/15 px-3 py-2 text-sm"
-  >
-    {{ gameStore.notice }}
+  <p v-if="awayNotice" class="mb-4 rounded-md border border-gold/60 bg-gold/15 px-3 py-2 text-sm">
+    {{ awayNotice }}
   </p>
 
   <div v-if="!game && !gameStore.error" class="py-20 text-center text-muted-foreground">
@@ -339,6 +347,7 @@ async function copyLink() {
         :is-active-turn="game.status === 'playing' && game.turn === topColor"
         :rating-change="game.ratingChange?.[topColor] ?? null"
         :captured="capturedBy(topColor)"
+        :flagged="clockSides[0].flagged"
       />
 
       <div class="relative">
@@ -373,6 +382,7 @@ async function copyLink() {
         :is-me="isPlayer && bottomColor === myColor"
         :rating-change="game.ratingChange?.[bottomColor] ?? null"
         :captured="capturedBy(bottomColor)"
+        :flagged="clockSides[1].flagged"
       />
     </div>
 

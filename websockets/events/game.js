@@ -55,6 +55,8 @@ function publicPlayer(p) {
     rating: p.rating ?? null,
     tester: !!p.id && isTester(p.id),
     connected: p.bot || p.sockets.size > 0,
+    // Saiu a meio do jogo: hora (do servidor) em que perde por abandono
+    leaveAt: p.leaveAt ?? null,
   };
 }
 
@@ -238,7 +240,9 @@ function attachSocket(game, color, socket) {
   if (player.leaveTimer) {
     clearTimeout(player.leaveTimer);
     player.leaveTimer = null;
+    player.leaveAt = null;
     io.to(gameRoom(game.id)).emit('game:player-back', { gameId: game.id, color });
+    broadcastState(game);
   }
 }
 
@@ -262,6 +266,7 @@ function detachSocket(game, color, socketId) {
 function startLeaveTimer(game, color) {
   const player = game.players[color];
   clearTimeout(player.leaveTimer);
+  player.leaveAt = Date.now() + DISCONNECT_GRACE_MS;
   io.to(gameRoom(game.id)).emit('game:player-away', { gameId: game.id, color, graceMs: DISCONNECT_GRACE_MS });
   player.leaveTimer = setTimeout(() => {
     if (game.status === 'playing' && player.sockets.size === 0) finish(game, forfeit(game.state, color));
