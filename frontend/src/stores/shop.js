@@ -11,7 +11,9 @@ export const useShopStore = defineStore('shop', () => {
 
   const has = (id) => owned.value.includes(id)
   // Já não há nada para comprar: a papelaria fecha
-  const soldOut = computed(() => loaded.value && items.value.every((item) => item.owned))
+  const soldOut = computed(
+    () => loaded.value && items.value.length > 0 && items.value.every((item) => item.owned),
+  )
 
   function setBalance(balance) {
     const authStore = useAuthStore()
