@@ -18,10 +18,12 @@ const authStore = useAuthStore()
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
 const balance = useCountUp(() => user.value?.coins_balance)
 
-// Moedas a cair quando o saldo sobe, uma moeda quando desce (não ao entrar na conta)
+// Moedas a cair quando o saldo sobe, uma moeda quando desce (não ao entrar na conta;
+// na loja toca a caixa registadora)
 watch(
   () => user.value?.coins_balance,
   (to, from) => {
+    if (to < from && route.path === '/shop') return
     if (typeof to === 'number' && typeof from === 'number' && to !== from) {
       playSound(to > from ? 'coins' : 'coin')
     }

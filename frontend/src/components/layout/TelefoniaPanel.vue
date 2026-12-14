@@ -40,7 +40,11 @@ const OPTIONS = [
 ]
 const scene = computed({
   get: () => ambience.scene ?? '',
-  set: (id) => setAmbience(id || null),
+  set: (id) => {
+    // Chiado de rádio a sintonizar
+    if (id) playSound('tune')
+    setAmbience(id || null)
+  },
 })
 // Misturador: cada linha tem mute e volume; o mute guarda o volume que lá estava
 const MIXER = [

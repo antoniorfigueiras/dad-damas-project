@@ -7,6 +7,7 @@ import ShopShelf from '@/components/shop/ShopShelf.vue'
 import { Button } from '@/components/ui/button'
 import { BOARDS, PIECES, SONGS } from '@/lib/shop'
 import { useAuthStore } from '@/stores/auth'
+import { playSound } from '@/lib/sounds'
 import { useShopStore } from '@/stores/shop'
 
 const authStore = useAuthStore()
@@ -23,6 +24,8 @@ const tab = ref('tudo')
 const chosen = ref(null)
 const buying = ref(false)
 const error = ref('')
+const bagged = ref(null) // artigo comprado, no saco de papel
+let bagTimer = null
 const loadError = ref('')
 
 const isAdmin = computed(() => authStore.user?.type === 'A')
@@ -117,6 +120,7 @@ function rowsOf(items) {
 function choose(article) {
   chosen.value = chosen.value?.id === article.id ? null : article
   error.value = ''
+  bagged.value = null
 }
 
 async function buy() {
@@ -126,6 +130,10 @@ async function buy() {
   try {
     await shop.buy(article.kind === 'bundle' ? { bundle: article.id } : { item: article.id })
     chosen.value = null
+    playSound('till')
+    bagged.value = article.name
+    clearTimeout(bagTimer)
+    bagTimer = setTimeout(() => (bagged.value = null), 3000)
     // Tabuleiro e peças: pode-se passar logo a usar
     const use =
       article.kind === 'board'
@@ -247,7 +255,7 @@ onMounted(async () => {
         <div class="talao">
           PAPELARIA DO CLUBE<br />
           {{ chosen.name }}<br />
-          <b>A PAGAR {{ chosen.price }} P</b>
+          <b>A PAGAR {{ chosen.price }} COROAS</b>
         </div>
         <div class="flex flex-col items-start gap-1">
           <Button v-if="balance >= chosen.price" :disabled="buying" @click="buy">
@@ -261,6 +269,19 @@ onMounted(async () => {
           </template>
           <span v-if="error" class="text-sm text-[#ffd9d4]">{{ error }}</span>
         </div>
+      </div>
+      <!-- Compra feita: vai no saco de papel -->
+      <div v-else-if="bagged" class="flex items-center gap-3">
+        <svg class="saco h-14 w-12" viewBox="0 0 48 56" aria-hidden="true">
+          <path d="M6 10 L42 10 L44 54 L4 54 Z" fill="#c9a26b" />
+          <path
+            d="M6 10 L6 6 L10 10 L14 6 L18 10 L22 6 L26 10 L30 6 L34 10 L38 6 L42 10 Z"
+            fill="#b38b55"
+          />
+          <path d="M5 50 L43 50 L44 54 L4 54 Z" fill="#a87f4b" />
+          <rect x="15" y="24" width="18" height="11" fill="#fffdf6" transform="rotate(-6 24 29)" />
+        </svg>
+        <span class="font-hand text-[17px]">Embrulhado: {{ bagged }}</span>
       </div>
       <div v-else class="font-hand text-[17px]">
         {{
@@ -513,6 +534,20 @@ onMounted(async () => {
   color: #f6ecd8;
   border-radius: 0 0 8px 8px;
   box-shadow: 0 10px 18px rgb(60 35 15 / 0.3);
+}
+/* Saco de papel: sobe para o balcão e abana */
+.saco {
+  animation: saco 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  transform-origin: bottom center;
+}
+@keyframes saco {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.8);
+  }
+  60% {
+    transform: rotate(-5deg);
+  }
 }
 .talao {
   padding: 8px 14px 14px;
