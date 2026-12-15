@@ -236,14 +236,26 @@ onUnmounted(() => {
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
               <Label for="name">Nome</Label>
-              <Input id="name" v-model="form.name" maxlength="255" required />
+              <Input
+                id="name"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
+                v-model="form.name"
+                maxlength="255"
+                required
+              />
               <p v-if="dataState.errors.name" class="text-xs text-destructive">
                 {{ dataState.errors.name[0] }}
               </p>
             </div>
             <div class="space-y-2">
               <Label for="nickname">Nickname</Label>
-              <Input id="nickname" v-model="form.nickname" maxlength="20" required />
+              <Input
+                id="nickname"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
+                v-model="form.nickname"
+                maxlength="20"
+                required
+              />
               <p v-if="dataState.errors.nickname" class="text-xs text-destructive">
                 {{ dataState.errors.nickname[0] }}
               </p>
@@ -251,7 +263,13 @@ onUnmounted(() => {
           </div>
           <div class="space-y-2">
             <Label for="email">Email</Label>
-            <Input id="email" v-model="form.email" type="email" required />
+            <Input
+              id="email"
+              class="h-10 font-hand text-lg text-primary md:text-lg"
+              v-model="form.email"
+              type="email"
+              required
+            />
             <p v-if="dataState.errors.email" class="text-xs text-destructive">
               {{ dataState.errors.email[0] }}
             </p>
@@ -271,6 +289,7 @@ onUnmounted(() => {
             <Label for="current">Password atual</Label>
             <Input
               id="current"
+              class="h-10 font-hand text-lg text-primary md:text-lg"
               v-model="passwords.current_password"
               type="password"
               autocomplete="current-password"
@@ -285,6 +304,7 @@ onUnmounted(() => {
               <Label for="new">Nova password</Label>
               <Input
                 id="new"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
                 v-model="passwords.password"
                 type="password"
                 autocomplete="new-password"
@@ -295,6 +315,7 @@ onUnmounted(() => {
               <Label for="confirm">Confirmar</Label>
               <Input
                 id="confirm"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
                 v-model="passwords.password_confirmation"
                 type="password"
                 autocomplete="new-password"
@@ -330,6 +351,7 @@ onUnmounted(() => {
               <Label for="delete-password">Password</Label>
               <Input
                 id="delete-password"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
                 v-model="deletePassword"
                 type="password"
                 autocomplete="current-password"
