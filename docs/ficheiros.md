@@ -222,7 +222,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/RatingIcon.vue` | a medalha do clube ao lado do rating, na barra de cima |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta, com o título de ficha do impresso |
-| `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
+| `layout/TelefoniaPanel.vue` | o ícone da barra de cima e a Telefonia, um rádio de válvulas por cima da página: escala com os ambientes, teclas da música e botões de volume (música, ambiente, efeitos) |
 | `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a sair para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (Entrar, Criar conta e página não encontrada) |
 | `game/CafeTable.vue` | uma mesa de café vista de cima para o lobby: tampo de mármore, cadeiras de palhinha e o tabuleiro do Perfil, ou vazia, só com uma chávena |

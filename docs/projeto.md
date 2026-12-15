@@ -256,10 +256,11 @@ Precisa de sessão. As mensagens não ficam guardadas.
 
 ### Telefonia (na barra de cima)
 Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem sessão.
-- O botão do rádio abre um painel. Quando há música ou ambiente a tocar, o rádio fica azul com um ponto dourado.
-- Guitarra portuguesa: 9 faixas instrumentais com o nome de cada música, com Tocar/Pausa e Seguinte. A seguinte é escolhida ao acaso (também no fim de uma faixa), fora das que tocaram há pouco: com 9 faixas, uma faixa só volta depois de tocarem pelo menos 4 outras.
+- O ícone (um rádio pequeno) abre a Telefonia por cima da página, que escurece num tom quente e fica parada até se fechar (no escuro, com Esc ou no ícone). No jogo escurece menos, para se ver o tabuleiro. O rádio desdobra-se de cima para baixo, por baixo da barra. Quando há música ou ambiente a tocar, o ícone fica dourado e a escala dele pisca devagar.
+- É um rádio de válvulas: móvel de nogueira, altifalante com tecido e ripas de madeira, chapa de latão, escala de vidro, olho mágico, teclas de marfim e botões de baquelite. A escala acende quando há alguma coisa no ar; o olho mágico fica verde, fecha a piscar ao mudar de estação e respira com a música.
+- Guitarra portuguesa: 9 faixas instrumentais com o nome de cada música, com as teclas Tocar/Pausa (fica carregada enquanto toca) e Seguinte. A seguinte é escolhida ao acaso (também no fim de uma faixa), fora das que tocaram há pouco: com 9 faixas, uma faixa só volta depois de tocarem pelo menos 4 outras.
 - As músicas compradas na Loja entram no mesmo sorteio, com "Da tua coleção" por baixo do nome.
-- Som de ambiente: Desligado, Lisboa, Porto, Nazaré, Sintra ou Alentejo. São gravações de 2 horas feitas nesses sítios, sem música:
+- Som de ambiente: as estações da escala (desl., Lisboa, Porto, Nazaré, Sintra, Alentejo). Muda-se carregando no nome, nas setas dos lados, arrastando o ponteiro vermelho (fica na estação mais perto), com a roda do rato ou com as setas do teclado; o ponteiro desliza até à estação. São gravações de 2 horas feitas nesses sítios, sem música:
 
   | Ambiente | O que se ouve |
   |---|---|
@@ -271,7 +272,7 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
 
   - Ao escolher um ambiente ouve-se primeiro um rádio a sintonizar (com os efeitos ligados).
   - Cada vez que se escolhe um ambiente começa num ponto ao acaso da gravação. No fim volta ao princípio.
-- Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com mute e volume. O mute guarda o volume que lá estava; mexer no volume tira o mute. Ao largar o volume dos Efeitos ouve-se um lance.
+- Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com um botão redondo que roda (arrastar, roda do rato ou setas do teclado) e uma lâmpada por baixo que liga e desliga o som. Desligar guarda o volume que lá estava; mexer no volume volta a ligar. Ao largar o volume dos Efeitos ouve-se um lance.
 - A música continua ao mudar de página. Durante um jogo nosso baixa para metade, para se ouvirem os lances.
 - O browser não deixa tocar som sem um clique, por isso nada começa sozinho. Ficam guardados no browser a faixa, os três volumes e os mutes.
 - Ficheiros em `frontend/public/audio`: a música em AAC a 64 kbps; os ambientes em AAC mono a 32 kbps (cerca de 30 MB cada), todos ao mesmo volume (-26 LUFS).

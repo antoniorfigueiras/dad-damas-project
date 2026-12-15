@@ -180,10 +180,10 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Mensagens por ler | A fica noutra aba, B manda uma mensagem | O título do separador de A passa a "(1) Dama Lusa" e a barra Conversas mostra 1 |
 | Durante um jogo | A e B a jogar; C manda uma mensagem a A | Em A só aumenta o selo da aba, sem som nem envelope |
 | Recarregar | Com uma conversa aberta, carregar em F5 | A conversa volta a abrir-se, vazia |
-| Telefonia: música | Rádio da barra de cima, Tocar, depois Seguinte | Toca a faixa mostrada; Seguinte muda de faixa; o rádio fica azul com o ponto dourado |
+| Telefonia: música | Rádio da barra de cima, Tocar, depois Seguinte | A página escurece e o rádio abre; toca a faixa mostrada e a tecla Tocar fica carregada; Seguinte muda de faixa; o ícone fica dourado |
 | Música entre páginas | Com música a tocar, ir a Torneios e depois a Carteira | A música não pára nem recomeça |
 | Música no jogo | Com música a tocar, começar um jogo | A música baixa para metade; ao sair do jogo volta ao volume escolhido |
-| Ambientes | Escolher Lisboa, Porto, Nazaré, Sintra e Alentejo, um de cada vez | Ouve-se um rádio a sintonizar e o ambiente começa logo, sem música; ao voltar a escolher o mesmo, começa noutro ponto da gravação |
+| Ambientes | Escolher Lisboa, Porto, Nazaré, Sintra e Alentejo, um de cada vez (nos nomes, nas setas ou arrastando o ponteiro) | Ouve-se um rádio a sintonizar e o ambiente começa logo, sem música; ao voltar a escolher o mesmo, começa noutro ponto da gravação |
 | Desligar | Escolher Desligado e carregar em Pausa | Deixa de haver som e o rádio volta ao normal |
 | Volumes | Música baixa, Ambiente sem som (mute), Efeitos no máximo; fazer um lance | A música ouve-se baixa, o ambiente não se ouve e o lance ouve-se alto |
 | Preferências | Mudar a faixa, os volumes e os mutes, carregar em F5 | Fica tudo como estava; nada toca até se carregar em Tocar |
