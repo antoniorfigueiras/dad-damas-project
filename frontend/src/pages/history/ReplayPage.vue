@@ -1,16 +1,7 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { useRoute } from 'vue-router'
-import {
-  ArrowLeftIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  ChevronsLeftIcon,
-  ChevronsRightIcon,
-  PauseIcon,
-  PlayIcon,
-  RefreshCwIcon,
-} from '@lucide/vue'
+import { ArrowLeftIcon } from '@lucide/vue'
 import { Card } from '@/components/ui/card'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import LoadingState from '@/components/layout/LoadingState.vue'
@@ -91,30 +82,33 @@ const sides = computed(() => {
 
 const piece = (c) => pieceSvg(authStore.user?.custom?.pieces ?? 'classicas', c)
 
-const controls = computed(() => [
-  { title: 'Início', icon: ChevronsLeftIcon, disabled: ply.value === 0, action: () => go(0) },
+// Setas desenhadas à mão (início, anterior, seguinte, fim)
+const ARROWS = {
+  first: 'M10.5 4.2 5.2 10.1l5.6 5.7M15.6 4.4l-5.1 5.8 5.4 5.5',
+  prev: 'M12.6 4.3 7 10.1l5.8 5.6',
+  next: 'M7.4 4.3 13 10.2l-5.7 5.5',
+  last: 'M4.4 4.4l5.2 5.8-5.4 5.5M9.5 4.2l5.3 5.9-5.6 5.7',
+}
+
+const before = computed(() => [
+  { title: 'Início', path: ARROWS.first, disabled: ply.value === 0, action: () => go(0) },
   {
     title: 'Lance anterior',
-    icon: ChevronLeftIcon,
+    path: ARROWS.prev,
     disabled: ply.value === 0,
     action: () => go(ply.value - 1),
   },
-  {
-    title: playing.value ? 'Pausa' : 'Reproduzir',
-    icon: playing.value ? PauseIcon : PlayIcon,
-    disabled: !total.value,
-    action: togglePlay,
-    main: true,
-  },
+])
+const after = computed(() => [
   {
     title: 'Lance seguinte',
-    icon: ChevronRightIcon,
+    path: ARROWS.next,
     disabled: ply.value === total.value,
     action: () => go(ply.value + 1),
   },
   {
     title: 'Fim',
-    icon: ChevronsRightIcon,
+    path: ARROWS.last,
     disabled: ply.value === total.value,
     action: () => go(total.value),
   },
@@ -233,50 +227,94 @@ onUnmounted(() => {
 
       <PlayerBar v-bind="sides[1]" />
 
-      <!-- Comandos do replay, numa barra de madeira escura -->
-      <div
-        class="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-linear-to-b from-[#3b2a1d] to-[#2a1d13] p-3 shadow-[0_8px_18px_rgba(40,25,10,.3)]"
-      >
+      <!-- Comandos do replay: uma tira de papel, como a folha de jogo -->
+      <div class="papel mt-3 flex flex-wrap items-center gap-x-2.5 gap-y-1.5 px-3.5 py-2.5">
         <button
-          v-for="b in controls"
+          v-for="b in before"
           :key="b.title"
           type="button"
-          class="flex h-9 w-11 items-center justify-center rounded-[3px] shadow-[inset_0_-3px_0_rgba(0,0,0,.25)] disabled:opacity-40"
-          :class="b.main ? 'bg-brick text-white' : 'bg-[#ece3d0] text-[#2a1d13]'"
+          class="seta"
           :title="b.title"
           :aria-label="b.title"
           :disabled="b.disabled"
           @click="b.action"
         >
-          <component :is="b.icon" class="size-4" />
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-5"
+            aria-hidden="true"
+          >
+            <path :d="b.path" />
+          </svg>
         </button>
+        <button
+          type="button"
+          class="tocar"
+          :title="playing ? 'Pausa' : 'Reproduzir'"
+          :aria-label="playing ? 'Pausa' : 'Reproduzir'"
+          :disabled="!total"
+          @click="togglePlay"
+        >
+          <svg viewBox="0 0 16 16" class="size-3.5" aria-hidden="true">
+            <path v-if="playing" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor" />
+            <path v-else d="M4.5 2.5v11l9-5.5z" fill="currentColor" />
+          </svg>
+        </button>
+        <button
+          v-for="b in after"
+          :key="b.title"
+          type="button"
+          class="seta"
+          :title="b.title"
+          :aria-label="b.title"
+          :disabled="b.disabled"
+          @click="b.action"
+        >
+          <svg
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            class="size-5"
+            aria-hidden="true"
+          >
+            <path :d="b.path" />
+          </svg>
+        </button>
+        <!-- Linha a tinta com um risco por lance; a peça mostra onde estamos -->
         <input
           v-model.number="ply"
           type="range"
           min="0"
           :max="total"
-          class="mx-2 min-w-24 flex-1 accent-gold"
+          class="lances"
+          :style="{ '--n': Math.max(total, 1) }"
           aria-label="Lance"
           @input="stop"
         />
-        <span
-          class="rounded-[3px] bg-[#1a1c17] px-2.5 py-1 font-mono text-sm font-bold text-[#d6f5b0] tabular-nums"
-        >
-          {{ ply }} / {{ total }}
+        <span class="font-hand text-lg whitespace-nowrap text-primary tabular-nums">
+          <b>{{ ply }}</b> / {{ total }}
+        </span>
+      </div>
+      <p class="mt-1 flex justify-between gap-3 text-sm text-muted-foreground">
+        <span>
+          {{ status }}
+          <span class="hidden sm:inline">· setas do teclado para avançar e recuar</span>
         </span>
         <button
           type="button"
-          class="flex h-9 w-9 items-center justify-center rounded-[3px] text-[#ece3d0] hover:bg-white/10"
-          title="Virar o tabuleiro"
-          aria-label="Virar o tabuleiro"
+          class="shrink-0 underline decoration-dotted underline-offset-4 hover:text-foreground"
           @click="flipped = !flipped"
         >
-          <RefreshCwIcon class="size-4" />
+          virar o tabuleiro
         </button>
-      </div>
-      <p class="text-center text-sm text-muted-foreground">
-        {{ status }}
-        <span class="hidden sm:inline">· setas do teclado para avançar e recuar</span>
       </p>
     </div>
 
@@ -326,3 +364,91 @@ onUnmounted(() => {
     </div>
   </div>
 </template>
+
+<style scoped>
+.seta {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  color: var(--primary);
+}
+.seta:hover:not(:disabled) {
+  background: url('../../assets/identidade/circulo.svg') center / 100% 100% no-repeat;
+}
+.seta:disabled {
+  opacity: 0.35;
+}
+/* Reproduzir: redondo, como um carimbo */
+.tocar {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  margin: 0 4px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--brick);
+  color: #fff;
+  outline: 1.5px solid rgb(255 255 255 / 0.7);
+  outline-offset: -5px;
+  box-shadow: 0 2px 0 #8a2f1e;
+}
+.tocar:active {
+  translate: 0 1px;
+  box-shadow: 0 1px 0 #8a2f1e;
+}
+.tocar:disabled {
+  opacity: 0.4;
+}
+.lances {
+  min-width: 8rem;
+  height: 22px;
+  flex: 1;
+  margin: 0 6px;
+  appearance: none;
+  background: transparent;
+}
+.lances::-webkit-slider-runnable-track {
+  height: 9px;
+  background:
+    linear-gradient(#9c8a64, #9c8a64) 0 0 / 100% 1.5px no-repeat,
+    repeating-linear-gradient(90deg, #b9a77f 0 1px, transparent 1px calc(100% / var(--n))) 0 4px /
+      100% 5px no-repeat;
+}
+.lances::-moz-range-track {
+  height: 9px;
+  background:
+    linear-gradient(#9c8a64, #9c8a64) 0 0 / 100% 1.5px no-repeat,
+    repeating-linear-gradient(90deg, #b9a77f 0 1px, transparent 1px calc(100% / var(--n))) 0 4px /
+      100% 5px no-repeat;
+}
+.lances::-webkit-slider-thumb {
+  width: 18px;
+  height: 18px;
+  margin-top: -8px;
+  appearance: none;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5a4a3c, #1d1611 70%);
+  box-shadow:
+    0 0 0 2px #fbf3e0,
+    0 0 0 3px #1d1611,
+    0 2px 3px rgb(0 0 0 / 0.35);
+  cursor: grab;
+}
+.lances::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border: 0;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5a4a3c, #1d1611 70%);
+  box-shadow:
+    0 0 0 2px #fbf3e0,
+    0 0 0 3px #1d1611,
+    0 2px 3px rgb(0 0 0 / 0.35);
+  cursor: grab;
+}
+.lances:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+</style>
