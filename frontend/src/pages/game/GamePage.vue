@@ -338,18 +338,6 @@ async function copyLink() {
       </RouterLink>
     </template>
     <template v-if="game">{{ metaText }}</template>
-    <template v-if="game" #actions>
-      <button
-        type="button"
-        class="flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-        :title="soundOn ? 'Desligar o som' : 'Ligar o som'"
-        @click="toggleSound"
-      >
-        <Volume2Icon v-if="soundOn" class="size-4" />
-        <VolumeXIcon v-else class="size-4" />
-        Som
-      </button>
-    </template>
   </PageHeader>
 
   <p
@@ -423,128 +411,152 @@ async function copyLink() {
         :increment-ms="game.timeControl?.increment ?? 0"
       />
 
-      <div class="space-y-3">
-        <div>
-          <h2 class="text-2xl font-bold" :class="myTurn ? 'text-primary' : ''">
-            {{ statusText }}
-          </h2>
-          <p v-if="game.status === 'playing'" class="text-sm text-muted-foreground">
-            Lance {{ game.moveNumber }} ·
-            {{ isPlayer ? `jogas com as ${colorName(myColor).toLowerCase()}` : 'a assistir' }}
-          </p>
-          <p v-if="capturableMandatory" class="mt-1 text-sm font-semibold text-brick">
-            Captura obrigatória
-          </p>
-        </div>
-        <div v-if="game.status === 'waiting' && isPlayer && game.tournament" class="space-y-2">
-          <p class="text-sm text-muted-foreground">
+      <!-- Estado do jogo e, por baixo, todas as ações numa barra -->
+      <section class="rounded-md border bg-card">
+        <div class="space-y-3 p-4">
+          <div>
+            <h2 class="text-2xl font-bold" :class="myTurn ? 'text-primary' : ''">
+              {{ statusText }}
+            </h2>
+            <p v-if="game.status === 'playing'" class="text-sm text-muted-foreground">
+              Lance {{ game.moveNumber }} ·
+              {{ isPlayer ? `jogas com as ${colorName(myColor).toLowerCase()}` : 'a assistir' }}
+            </p>
+            <p v-if="capturableMandatory" class="mt-1 text-sm font-semibold text-brick">
+              Captura obrigatória
+            </p>
+          </div>
+
+          <p
+            v-if="game.status === 'waiting' && isPlayer && game.tournament"
+            class="text-sm text-muted-foreground"
+          >
             O jogo começa quando o teu adversário abrir este encontro na página do torneio.
           </p>
-          <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
-            <XIcon /> Sair
-          </Button>
-        </div>
-
-        <div v-else-if="game.status === 'waiting' && isPlayer && game.invited" class="space-y-2">
-          <p class="text-sm text-muted-foreground">
+          <p
+            v-else-if="game.status === 'waiting' && isPlayer && game.invited"
+            class="text-sm text-muted-foreground"
+          >
             À espera que {{ game.invited.name }} aceite o convite.
           </p>
-          <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
-            <XIcon /> Cancelar convite
-          </Button>
-        </div>
-
-        <div v-else-if="game.status === 'waiting' && isPlayer" class="space-y-2">
-          <p class="text-sm text-muted-foreground">
+          <p
+            v-else-if="game.status === 'waiting' && isPlayer"
+            class="text-sm text-muted-foreground"
+          >
             Partilha esta ligação com um amigo ou aguarda alguém no lobby.
           </p>
-          <div class="flex gap-2">
-            <Button variant="outline" size="sm" @click="copyLink">
+
+          <div
+            v-if="game.status === 'playing' && isPlayer && game.drawOffer === opp"
+            class="flex flex-wrap items-center gap-2 rounded-md border border-gold/60 bg-gold/15 px-3 py-2"
+          >
+            <span class="mr-auto text-sm font-semibold">O adversário propôs empate.</span>
+            <Button size="sm" @click="gameStore.answerDraw(true)">Aceitar</Button>
+            <Button size="sm" variant="outline" @click="gameStore.answerDraw(false)"
+              >Recusar</Button
+            >
+          </div>
+          <p
+            v-if="game.status === 'playing' && isPlayer && game.drawOffer === myColor"
+            class="text-sm text-muted-foreground"
+          >
+            Proposta de empate enviada – à espera de resposta.
+          </p>
+
+          <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>
+          <p v-if="tournamentText" class="text-sm">{{ tournamentText }}</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 border-t bg-muted/50 px-4 py-2.5">
+          <template v-if="game.status === 'waiting' && isPlayer">
+            <Button v-if="!game.tournament && !game.invited" size="sm" @click="copyLink">
               <CopyIcon /> {{ copied ? 'Copiado!' : 'Copiar ligação' }}
             </Button>
-            <Button variant="ghost" size="sm" @click="gameStore.cancelGame()">
-              <XIcon /> Cancelar jogo
+            <Button variant="outline" size="sm" @click="gameStore.cancelGame()">
+              <XIcon />
+              {{ game.tournament ? 'Sair' : game.invited ? 'Cancelar convite' : 'Cancelar jogo' }}
             </Button>
+          </template>
+
+          <template v-else-if="game.status === 'playing' && isPlayer">
+            <Button
+              variant="outline"
+              size="sm"
+              :disabled="!game.canOfferDraw || !!game.drawOffer"
+              :title="
+                game.canOfferDraw
+                  ? ''
+                  : 'Apenas com 8 ou menos peças e pelo menos uma dama de cada lado'
+              "
+              @click="gameStore.offerDraw()"
+            >
+              <HandshakeIcon /> Propor empate
+            </Button>
+            <Button variant="destructive" size="sm" @click="handleResign">
+              <FlagIcon /> Desistir
+            </Button>
+          </template>
+
+          <template v-else-if="game.status === 'ended' && !showResult">
+            <Button size="sm" as-child>
+              <RouterLink :to="backLink">
+                {{ game.tournament ? 'Voltar ao torneio' : 'Voltar ao lobby' }}
+              </RouterLink>
+            </Button>
+            <Button
+              v-if="isPlayer && !game.tournament"
+              size="sm"
+              variant="outline"
+              :disabled="rematchBusy"
+              @click="handleRematch"
+            >
+              <RotateCcwIcon /> Desforra
+            </Button>
+            <Button
+              v-if="game.replayId && isPlayer && authStore.isLoggedIn"
+              size="sm"
+              variant="outline"
+              as-child
+            >
+              <RouterLink :to="{ name: 'replay', params: { id: game.replayId } }">
+                <HistoryIcon /> Rever jogo
+              </RouterLink>
+            </Button>
+          </template>
+
+          <Button
+            variant="ghost"
+            size="icon-sm"
+            class="ml-auto text-muted-foreground"
+            :title="soundOn ? 'Desligar o som' : 'Ligar o som'"
+            :aria-label="soundOn ? 'Desligar o som' : 'Ligar o som'"
+            @click="toggleSound"
+          >
+            <Volume2Icon v-if="soundOn" />
+            <VolumeXIcon v-else />
+          </Button>
+        </div>
+
+        <!-- Só nas contas de teste: acabar o jogo já, para experimentar os resultados -->
+        <details v-if="canTestFinish" class="border-t px-4 py-2 text-sm">
+          <summary class="cursor-pointer text-muted-foreground">Conta de teste</summary>
+          <div class="mt-2 flex flex-wrap gap-2">
+            <Button size="xs" variant="outline" @click="gameStore.testFinish('win')">Ganhar</Button>
+            <Button size="xs" variant="outline" @click="gameStore.testFinish('loss')"
+              >Perder</Button
+            >
+            <Button size="xs" variant="outline" @click="gameStore.testFinish('draw')"
+              >Empatar</Button
+            >
           </div>
-        </div>
+        </details>
+      </section>
 
-        <div
-          v-if="game.status === 'playing' && isPlayer && game.drawOffer === opp"
-          class="flex flex-wrap items-center gap-2 rounded-md border bg-muted px-3 py-2"
-        >
-          <span class="text-sm">O adversário propôs empate.</span>
-          <Button size="sm" @click="gameStore.answerDraw(true)">Aceitar</Button>
-          <Button size="sm" variant="outline" @click="gameStore.answerDraw(false)">Recusar</Button>
-        </div>
-
-        <p
-          v-if="game.status === 'playing' && isPlayer && game.drawOffer === myColor"
-          class="text-sm text-muted-foreground"
-        >
-          Proposta de empate enviada – à espera de resposta.
-        </p>
-
-        <div v-if="game.status === 'playing' && isPlayer" class="flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            :disabled="!game.canOfferDraw || !!game.drawOffer"
-            :title="
-              game.canOfferDraw
-                ? ''
-                : 'Apenas com 8 ou menos peças e pelo menos uma dama de cada lado'
-            "
-            @click="gameStore.offerDraw()"
-          >
-            <HandshakeIcon /> Propor empate
-          </Button>
-          <Button variant="destructive" size="sm" @click="handleResign">
-            <FlagIcon /> Desistir
-          </Button>
-        </div>
-
-        <div
-          v-if="canTestFinish"
-          class="flex flex-wrap items-center gap-2 rounded-md border border-dashed px-3 py-2"
-        >
-          <span class="text-sm text-muted-foreground">Conta de teste:</span>
-          <Button size="sm" variant="outline" @click="gameStore.testFinish('win')">Ganhar</Button>
-          <Button size="sm" variant="outline" @click="gameStore.testFinish('loss')">Perder</Button>
-          <Button size="sm" variant="outline" @click="gameStore.testFinish('draw')">Empatar</Button>
-        </div>
-
-        <p v-if="stakesText" class="text-sm">{{ stakesText }}</p>
-        <p v-if="tournamentText" class="text-sm">{{ tournamentText }}</p>
-
-        <div v-if="game.status === 'ended'" class="flex flex-wrap gap-2">
-          <Button size="sm" as-child>
-            <RouterLink :to="backLink">
-              {{ game.tournament ? 'Voltar ao torneio' : 'Voltar ao lobby' }}
-            </RouterLink>
-          </Button>
-          <Button
-            v-if="isPlayer && !game.tournament"
-            size="sm"
-            variant="outline"
-            :disabled="rematchBusy"
-            @click="handleRematch"
-          >
-            <RotateCcwIcon /> Desforra
-          </Button>
-          <Button
-            v-if="game.replayId && isPlayer && authStore.isLoggedIn"
-            size="sm"
-            variant="outline"
-            as-child
-          >
-            <RouterLink :to="{ name: 'replay', params: { id: game.replayId } }">
-              <HistoryIcon /> Rever jogo
-            </RouterLink>
-          </Button>
-        </div>
-      </div>
-
-      <GameChat v-if="game.mode !== 'bot'" :can-write="canChat" :is-player="isPlayer" />
+      <GameChat
+        v-if="game.mode !== 'bot' && game.status !== 'waiting'"
+        :can-write="canChat"
+        :is-player="isPlayer"
+      />
     </div>
 
     <MoveHistory :history="game.history" class="lg:col-start-2 xl:col-start-3 xl:row-start-1" />

@@ -9,7 +9,7 @@ Para pôr tudo a correr antes de testar, ver o [`guia.md`](guia.md). As contas d
 | `admin@example.com` | administrador (torneios) |
 | `test@example.com` | jogador com histórico, carteira e torneios já jogados (a melhor para ver dados) |
 | `second@example.com`, `player1@example.com`, `player2@example.com` | outros jogadores |
-| `teste1@example.com` a `teste4@example.com` | contas de teste: começam com 1000 Coroas e no jogo têm os botões Ganhar, Perder e Empatar, para acabar logo um jogo contra outra conta de teste ou contra o bot (também nos torneios) |
+| `teste1@example.com` a `teste4@example.com` | contas de teste: começam com 1000 Coroas e no jogo têm, em "Conta de teste" no cartão do estado, os botões Ganhar, Perder e Empatar, para acabar logo um jogo contra outra conta de teste ou contra o bot (também nos torneios) |
 
 Para testar com dois jogadores no mesmo PC: uma janela normal e outra anónima, cada uma com a sua conta.
 
@@ -96,7 +96,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Captura obrigatória | Com uma captura possível, tentar um lance simples | O lance é recusado |
 | Arrastar e clicar | Arrastar uma peça para uma casa marcada; depois clicar na peça e no destino | Os dois funcionam; largada fora de uma casa válida, a peça volta |
 | Captura em cadeia | Contra o bot, fazer uma captura dupla | A peça salta casa a casa, com som, e as capturadas desaparecem |
-| Som | Botão do altifalante | Os sons param, e continuam desligados depois de recarregar |
+| Som | Altifalante na barra do cartão do estado | Os sons param, e continuam desligados depois de recarregar |
 | Peças arrumadas | Abrir um jogo contra o bot, ou esperar que alguém se sente | As peças caem nas casas, da última fila de cada lado para a frente, com toques de madeira. Ao recarregar a meio do jogo não volta a acontecer |
 | Relógio | Jogar um lance num jogo com relógio | Depois do toque do lance ouve-se o botão do relógio (também no lance do adversário) |
 | Tic-tac | Deixar o nosso relógio descer abaixo dos 10 s | Um tic ou tac por segundo, enquanto o relógio pisca |
