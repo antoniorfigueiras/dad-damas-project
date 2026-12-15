@@ -88,7 +88,7 @@ onMounted(() => load(1))
 
   <Card class="gap-0 py-0">
     <LoadingState v-if="loading" class="p-6">A carregar os teus jogos…</LoadingState>
-    <EmptyState v-else-if="!games.length" kind="folha" class="p-6">
+    <EmptyState v-else-if="!games.length" class="p-6">
       Ainda não tens jogos guardados.
       <RouterLink to="/lobby" class="font-semibold text-primary hover:underline"
         >Vai jogar!</RouterLink

@@ -300,7 +300,7 @@ const pieceClass = (c) =>
             {{ gameStore.waitingGames.length === 1 ? 'jogador à espera' : 'jogadores à espera' }}
           </span>
         </h2>
-        <EmptyState v-if="!gameStore.waitingGames.length" kind="mesa">
+        <EmptyState v-if="!gameStore.waitingGames.length">
           Não há mesas livres de momento. Abre uma!
         </EmptyState>
         <TransitionGroup
@@ -357,7 +357,7 @@ const pieceClass = (c) =>
             {{ gameStore.liveGames.length === 1 ? 'jogo ao vivo' : 'jogos ao vivo' }}
           </span>
         </h2>
-        <EmptyState v-if="!gameStore.liveGames.length" kind="relogio">
+        <EmptyState v-if="!gameStore.liveGames.length">
           Ninguém está a jogar neste momento.
         </EmptyState>
         <Card v-else class="gap-0 py-0">

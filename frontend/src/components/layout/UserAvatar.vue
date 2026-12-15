@@ -18,6 +18,8 @@ const initial = computed(() =>
 <template>
   <Avatar class="border border-input">
     <AvatarImage v-if="image" :key="image" :src="image" :alt="user?.name" />
-    <AvatarFallback class="bg-secondary font-heading font-bold">{{ initial }}</AvatarFallback>
+    <AvatarFallback class="bg-secondary font-heading font-bold text-foreground">{{
+      initial
+    }}</AvatarFallback>
   </Avatar>
 </template>

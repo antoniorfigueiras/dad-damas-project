@@ -187,7 +187,7 @@ function closeSheet() {
           class="flex w-full items-center gap-2 rounded-t-md border border-b-0 bg-card px-4 py-2.5 text-left shadow-[0_-4px_18px_rgba(20,30,60,.18)]"
           @click="socketStore.listOpen = !socketStore.listOpen"
         >
-          <span class="text-primary">❦</span>
+          <MessageCircleIcon class="size-4 text-primary" />
           <span class="font-heading font-bold">Conversas</span>
           <span class="text-sm text-muted-foreground">
             · {{ socketStore.otherUsers.length }} online

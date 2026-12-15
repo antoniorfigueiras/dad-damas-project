@@ -16,27 +16,28 @@ Outros documentos desta pasta:
 | | |
 |---|---|
 | Nome | Dama Lusa: "dama" é a peça coroada, "lusa" porque são as damas portuguesas (tabuleiro 8×8, regras da FPD) |
-| Inspiração | um clube de damas português: azulejo azul e branco, placas das ruas de Lisboa, calçada, tabuleiro e relógio de madeira, folha de jogo escrita à mão |
-| Logótipo | uma placa de azulejo com moldura azul dupla e uma dama ao centro (`components/layout/AppLogo.vue` e `public/favicon.svg`, em SVG) |
-| Títulos das páginas | numa placa como as das ruas (`components/layout/PageHeader.vue`) |
-| Letras | Source Serif 4 nos títulos, Source Sans 3 no resto, JetBrains Mono nos relógios, Kalam (letra de mão) na folha de jogo |
+| Inspiração | um clube de damas português: parede caiada, azulejo azul e branco, letreiros pintados das lojas antigas, barras pintadas das casas do Alentejo, calçada, tabuleiro e relógio de madeira, folha de jogo escrita à mão |
+| Logótipo | um azulejo pintado à mão com uma dama (peça com coroa) ao centro (`components/layout/AppLogo.vue` e `public/favicon.svg`, em SVG) |
+| Títulos das páginas | letreiro pintado na parede: letras romanas (Bodoni Moda) em azul, com uma pincelada ocre por baixo (`components/layout/PageHeader.vue`) |
+| Letras | Bodoni Moda no nome do site e nos títulos das páginas, Source Serif 4 nos outros títulos, Source Sans 3 no resto, JetBrains Mono nos relógios, Kalam (letra de mão) na folha de jogo |
 | Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, damas com coroa |
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Coroas, com uma moeda dourada ao lado do valor |
-| Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil, avisos em bilhetes de papel presos com fita, desenhos nas páginas vazias (mesa de café, relógio parado, folha de jogo, quadro sem cartazes) |
+| Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil, avisos em bilhetes de papel presos com fita, nas páginas vazias uma fila de azulejos com um a faltar |
 | Animações | curtas: as páginas aparecem em 200 ms, os carimbos batem, o saldo de Coroas conta até ao valor novo, o relógio pisca nos últimos 10 s, as mensagens sobem, as mesas do lobby entram e saem devagar, um encontro do torneio que muda acende a dourado, os cartazes dos torneios caem no quadro um a um e o pionés entra depois, as peças caem nas casas quando o jogo começa, na promoção cai uma segunda peça por cima, o cartão do campeão bate como um carimbo, as peças capturadas levantam e saem para o lado de quem as apanhou, o lance novo é escrito na folha letra a letra, a bandeira do relógio cai quando acaba o tempo, o saco de papel sobe para o balcão da loja, os botões descem 1 px ao carregar, enquanto uma página carrega uma peça salta de casa em casa (também ao abrir o site, antes de a sessão carregar). Quem tem "reduzir movimento" ligado no sistema não as vê |
-| Barra de cima e rodapé | barra de azulejo por baixo da barra de cima; rodapé com uma faixa de calçada |
+| Barra de cima e rodapé | barra de cima azul, com o logótipo e o nome pintado; cercadura de azulejos por baixo; no fundo da página, calçada em ondas, pedra branca e preta |
+| Azulejos, parede e calçada | desenhos em SVG em `frontend/src/assets/identidade/`: azulejos pintados à mão (o traço treme um pouco), com vidrado e juntas; a parede caiada com reboco leve; a pincelada; a calçada com pedras tortas, cada uma com luz e sombra |
 
 Cores, definidas em `frontend/src/index.css`:
 
 | Cor | Valor | Onde aparece |
 |---|---|---|
-| Creme | `#efe7d6` | fundo |
-| Vidrado | `#fbf8f1` | cartões e barra de cima |
-| Tinta | `#1d2433` | texto, rodapé |
-| Azul de azulejo | `#1f4f8f` | botões, links, azulejos, placas |
+| Cal | `#f2eee5` | fundo (a parede) |
+| Vidrado | `#fffdf8` | cartões |
+| Tinta | `#1d2433` | texto |
+| Azul de azulejo | `#1f4f8f` | barra de cima, botões, links, azulejos, títulos |
 | Madeira clara / escura | `#ecd3a6` / `#7b4a28` | casas do tabuleiro |
-| Dourado | `#d9a441` | Coroas, último lance, quem tem a vez no relógio |
+| Dourado | `#d9a441` | Coroas, último lance, quem tem a vez no relógio, pincelada dos títulos, separador ativo |
 | Verde | `#3f7a55` | vitórias, valores a ganhar |
 | Vermelho tijolo | `#b8432c` | erros, Desistir, derrotas, relógio nos últimos 10 s |
 
@@ -297,7 +298,7 @@ Jogos do jogador, 15 por página, com os botões Todos, Competitivos, Casuais e 
 - variação de rating;
 - o botão Rever.
 
-Sem jogos guardados aparece o desenho de uma folha de jogo em branco com um lápis.
+Sem jogos guardados aparece uma fila de azulejos com um a faltar.
 
 ### Replay (`/history/<id>`)
 - No título: os dois jogadores e um carimbo com o resultado de quem está a ver.

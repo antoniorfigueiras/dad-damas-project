@@ -199,7 +199,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Jogo com a coleção | Com o Relvado e as Bolas em uso, abrir um replay e jogar contra o bot | O tabuleiro e as peças são os escolhidos; noutra conta sem compras vê-se a Madeira com as Clássicas |
 | Música comprada | Comprar a Gaivota, abrir a Telefonia e carregar em Seguinte várias vezes | A Gaivota entra no sorteio e aparece com "Da tua coleção" |
 | Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
-| Páginas vazias | Conta nova: abrir o Histórico; Jogar sem mesas livres nem jogos a decorrer | Aparecem os desenhos da folha de jogo em branco, da mesa de café vazia e do relógio parado |
+| Páginas vazias | Conta nova: abrir o Histórico; Jogar sem mesas livres nem jogos a decorrer | Aparece uma fila de três azulejos com o do meio a faltar, e o texto por baixo |
 | A carregar | DevTools, Network em "Slow 4G": abrir o site e depois o Histórico, os Torneios e um replay | Ao abrir aparece "A abrir o clube…" e em cada página uma peça a saltar com o texto à mão, nunca a página em branco |
 | Perfil | No computador, descer até "Apagar a conta" | O cartão de sócio acompanha o scroll ao lado dos formulários |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |

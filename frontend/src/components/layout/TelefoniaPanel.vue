@@ -96,8 +96,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
   <div ref="panel" class="relative">
     <button
       type="button"
-      class="relative flex items-center hover:text-foreground"
-      :class="onAir ? 'text-primary' : ''"
+      class="relative flex items-center hover:text-white"
+      :class="onAir ? 'text-gold' : ''"
       title="Telefonia: música e sons de ambiente"
       @click="open = !open"
     >

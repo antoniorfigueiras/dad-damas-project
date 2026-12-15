@@ -179,7 +179,7 @@ function kicker(t) {
       class="cork rounded-md border-[10px] border-[#7a4a26] p-5 shadow-[0_8px_20px_rgba(60,35,15,.25)] sm:p-7"
     >
       <LoadingState v-if="loading">A afixar os cartazes…</LoadingState>
-      <EmptyState v-else-if="!tournaments.length" kind="quadro">
+      <EmptyState v-else-if="!tournaments.length">
         <span
           class="inline-block -rotate-1 bg-[#fffdf6] px-4 py-1.5 shadow-[0_3px_6px_rgba(0,0,0,.2)]"
           >Ainda não há torneios.</span

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 60 60">
+<defs>
+<filter id="rb" x="0" y="0" width="1" height="1">
+<feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3"/>
+<feColorMatrix type="matrix" values="0 0 0 0 .55 0 0 0 0 .5 0 0 0 0 .42 .6 0 0 0 -.15"/>
+</filter>
+</defs>
+<rect width="60" height="60" fill="#d9d1bf"/>
+<rect width="60" height="60" filter="url(#rb)"/>
+<path d="M0 0 H60 V60 H0Z" fill="none" stroke="#b9ae97" stroke-width="3"/>
+<path d="M9 42 q12 -4.8 21 3 t18 -3.5999999999999996" stroke="#bfb49d" stroke-width="1.2" fill="none"/>
+</svg>
