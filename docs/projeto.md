@@ -224,7 +224,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - nos jogos com relógio ouve-se o botão do relógio depois de cada lance e, nos nossos últimos 10 s, um tic-tac;
   - quando acaba o tempo, cai a bandeira do relógio de quem perdeu, com um estalo;
   - no cartão do fim, o carimbo bate com um baque.
-- Por cima e por baixo do tabuleiro: foto (ou iniciais; o bot tem a cara da sua personagem), nome, rating e peças capturadas de cada jogador.
+- Por cima e por baixo do tabuleiro, a plaquinha de cada jogador: foto (ou iniciais; o bot tem a cara da sua personagem), a cor com que joga, nome, rating e as peças que capturou, desenhadas com as peças escolhidas no Perfil.
 - Relógio de xadrez com os dois tempos e o incremento. No telemóvel, cada tempo aparece ao lado do nome do jogador.
 - Cartão do estado: "A tua vez" ou "Vez de X", o número do lance e, quando há, "Captura obrigatória". Por baixo, todas as ações numa barra, conforme o momento:
   - à espera de adversário: Copiar ligação e Cancelar jogo (num convite, "À espera que X aceite o convite." e Cancelar convite);
@@ -232,8 +232,8 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - no fim, depois de fechar o cartão do resultado: Voltar ao lobby, Desforra e Rever jogo;
   - sempre, à direita: o altifalante, para ligar e desligar o som.
 - Contas de teste (`teste1` a `teste4@example.com`): no fundo do cartão do estado, "Conta de teste" abre os botões Ganhar, Perder e Empatar, contra outra conta de teste ou contra o bot.
-- Conversa do jogo para jogadores e espectadores, com mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot nem enquanto se espera pelo adversário.
-- Folha de jogo com os lances escritos à mão e o último marcado. O lance novo aparece letra a letra, com o som de um lápis. Os lances feitos com uma dama têm uma coroa (também no replay).
+- Conversa do jogo para jogadores e espectadores, num caderno pautado: uma mensagem por linha, as nossas a azul. Tem mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot nem enquanto se espera pelo adversário.
+- Folha de jogo, um impresso do clube com os lances escritos à mão a caneta azul e o último marcado. O lance novo aparece letra a letra, com o som de um lápis. Os lances feitos com uma dama têm uma coroa (também no replay).
 - No fim aparece por cima do tabuleiro um cartão com:
   - o resultado ("Ganhaste!", "Perdeste" ou "Empate") e o motivo;
   - a variação de rating e as Coroas ganhas ou perdidas;
