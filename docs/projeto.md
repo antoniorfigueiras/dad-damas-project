@@ -314,9 +314,9 @@ Sem jogos guardados aparece uma fila de azulejos com um a faltar.
 
 ### Carteira (`/wallet`)
 - Saldo, com o valor em euros.
-- Comprar ou Levantar:
-  - escolhe-se o método, a referência (validada enquanto se escreve) e o valor;
-  - antes de confirmar mostra quantas Coroas se recebem ou quanto sai do saldo.
+- Comprar ou Levantar, num impresso de balcão:
+  - escolhe-se a operação (circulada à mão), o método, a referência (validada enquanto se escreve) e o valor, escritos à caneta;
+  - antes de confirmar mostra as contas (valor × câmbio e a taxa do clube) e, por baixo de um traço duplo, quantas Coroas se recebem ou quanto sai do saldo.
 - Movimentos num talão, com filtro por tipo e o saldo no fim. As transações pendentes ou falhadas têm o estado por baixo; as falhadas ficam riscadas.
 
 ### Loja (`/shop`)

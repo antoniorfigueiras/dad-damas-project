@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import { useCountUp } from '@/lib/countUp'
@@ -58,6 +59,12 @@ const coins = computed(() => {
   return operation.value === 'purchase'
     ? Math.floor((base * (100 - info.value.fee_percent)) / 100)
     : Math.ceil((base * (100 + info.value.fee_percent)) / 100)
+})
+
+// Taxa do clube em Coroas, para a linha do impresso
+const feeLine = computed(() => {
+  const diff = Math.abs(coins.value - value.value * info.value.coins_per_euro)
+  return operation.value === 'purchase' ? `−${diff}` : `+${diff}`
 })
 
 const notEnoughCoins = computed(
@@ -144,100 +151,128 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
         </div>
       </Card>
 
-      <!-- Comprar ou levantar -->
+      <!-- Impresso de balcão: comprar ou levantar -->
       <Card class="gap-0 py-0">
-        <div role="tablist" class="mx-1.5 mt-1.5 flex border-b px-1">
-          <button
-            v-for="op in OPERATIONS"
-            :key="op.value"
-            type="button"
-            role="tab"
-            :aria-selected="operation === op.value"
-            class="-mb-px border-b-[3px] px-4 py-3 font-semibold transition-colors"
-            :class="
-              operation === op.value
-                ? 'border-primary text-primary'
-                : 'border-transparent text-muted-foreground hover:text-foreground'
-            "
-            @click="operation = op.value"
-          >
-            {{ op.label }}
-          </button>
+        <div class="ficha-titulo flex items-baseline justify-between">
+          <h2>Balcão</h2>
+          <span v-if="info" class="text-xs text-muted-foreground">
+            1 € = {{ info.coins_per_euro }} {{ currency }}
+          </span>
         </div>
-        <form class="space-y-4 p-5" @submit.prevent="submit">
-          <div class="space-y-1.5">
-            <p class="rotulo">
-              {{ operation === 'purchase' ? 'Pagar com' : 'Receber por' }}
-            </p>
-            <div
-              role="radiogroup"
-              aria-label="Método de pagamento"
-              class="grid grid-cols-2 gap-2 sm:grid-cols-5"
-            >
-              <button
-                v-for="(m, key) in PAYMENT_TYPES"
-                :key="key"
-                type="button"
-                role="radio"
-                :aria-checked="paymentType === key"
-                class="rounded-[2px] border bg-transparent px-2 py-2 text-sm font-semibold transition-colors"
-                :class="
-                  paymentType === key
-                    ? 'border-primary text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
-                    : 'border-dashed border-[#b3a588] hover:text-primary'
-                "
-                @click="paymentType = key"
-              >
-                {{ m.label }}
-              </button>
+        <form class="space-y-5 px-5 pt-4 pb-5" @submit.prevent="submit">
+          <!-- Linhas do impresso -->
+          <div class="space-y-4">
+            <div class="linha">
+              <p class="rotulo">Operação</p>
+              <ChoiceGroup
+                v-model="operation"
+                :options="OPERATIONS"
+                label="Operação"
+                class="max-w-60"
+              />
             </div>
-          </div>
 
-          <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_10rem]">
-            <div class="space-y-1.5">
-              <Label for="reference">Referência</Label>
-              <Input
-                id="reference"
-                v-model.trim="reference"
-                :placeholder="method.placeholder"
-                :aria-invalid="reference !== '' && !referenceIsValid"
-                autocomplete="off"
-              />
-              <p class="text-xs text-muted-foreground">{{ method.hint }}</p>
-            </div>
-            <div class="space-y-1.5">
-              <Label for="euros">
-                {{ operation === 'purchase' ? 'Valor a pagar (€)' : 'Valor a receber (€)' }}
-              </Label>
-              <Input
-                id="euros"
-                v-model="euros"
-                type="number"
-                step="1"
-                :min="info?.min_euros ?? 1"
-                :max="info?.max_euros ?? 99"
-                :aria-invalid="!valueIsValid"
-              />
-              <p v-if="!valueIsValid" class="text-xs text-destructive">
-                Valor inteiro entre {{ info?.min_euros ?? 1 }} e {{ info?.max_euros ?? 99 }} €.
+            <div class="linha">
+              <p class="rotulo">
+                {{ operation === 'purchase' ? 'Pagar com' : 'Receber por' }}
               </p>
+              <div
+                role="radiogroup"
+                aria-label="Método de pagamento"
+                class="grid grid-cols-3 gap-2 xl:grid-cols-5"
+              >
+                <button
+                  v-for="(m, key) in PAYMENT_TYPES"
+                  :key="key"
+                  type="button"
+                  role="radio"
+                  :aria-checked="paymentType === key"
+                  class="rounded-[2px] border bg-transparent px-2 py-2 text-sm font-semibold transition-colors"
+                  :class="
+                    paymentType === key
+                      ? 'border-primary text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
+                      : 'border-dashed border-[#b3a588] hover:text-primary'
+                  "
+                  @click="paymentType = key"
+                >
+                  {{ m.label }}
+                </button>
+              </div>
+            </div>
+
+            <div class="linha">
+              <Label for="reference">Referência</Label>
+              <div>
+                <Input
+                  id="reference"
+                  v-model.trim="reference"
+                  :placeholder="method.placeholder"
+                  :aria-invalid="reference !== '' && !referenceIsValid"
+                  autocomplete="off"
+                  class="caneta"
+                />
+                <p class="mt-1 text-xs text-muted-foreground">{{ method.hint }}</p>
+              </div>
+            </div>
+            <div class="linha">
+              <Label for="euros">
+                {{ operation === 'purchase' ? 'Valor a pagar' : 'Valor a receber' }}
+              </Label>
+              <div>
+                <div class="flex items-baseline gap-1.5">
+                  <Input
+                    id="euros"
+                    v-model="euros"
+                    type="number"
+                    step="1"
+                    :min="info?.min_euros ?? 1"
+                    :max="info?.max_euros ?? 99"
+                    :aria-invalid="!valueIsValid"
+                    class="caneta w-20 text-center"
+                  />
+                  <span class="text-sm">€</span>
+                </div>
+                <p v-if="!valueIsValid" class="mt-1 text-xs text-destructive">
+                  Valor inteiro entre {{ info?.min_euros ?? 1 }} e {{ info?.max_euros ?? 99 }} €.
+                </p>
+              </div>
             </div>
           </div>
 
-          <p
-            v-if="coins !== null"
-            class="flex items-center justify-between rounded-md bg-gold/15 px-4 py-2.5 text-sm"
-          >
-            <span>{{ operation === 'purchase' ? 'Recebes' : 'Sai do teu saldo' }}</span>
-            <span class="flex items-center gap-1.5 font-bold">
-              <CoinIcon /> {{ coins }} {{ currency }}
-            </span>
-          </p>
+          <!-- Contas e total -->
+          <div class="text-sm">
+            <template v-if="coins !== null">
+              <p class="flex justify-between py-1 text-muted-foreground">
+                <span>{{ value }} € × {{ info.coins_per_euro }}</span>
+                <span>{{ value * info.coins_per_euro }} {{ currency }}</span>
+              </p>
+              <p class="flex justify-between border-t border-[#e4dac6] py-1 text-muted-foreground">
+                <span>Taxa do clube ({{ info.fee_percent }}%)</span>
+                <span>{{ feeLine }} {{ currency }}</span>
+              </p>
+            </template>
+            <p
+              class="mt-1 flex items-baseline justify-between border-t-[3px] border-double border-[#c9b995] pt-2"
+            >
+              <span class="rotulo">
+                {{ operation === 'purchase' ? 'Recebes' : 'Sai do teu saldo' }}
+              </span>
+              <span class="font-hand text-2xl leading-none font-bold text-primary">
+                {{ coins ?? '–' }} {{ currency }}
+              </span>
+            </p>
+          </div>
+
           <p v-if="notEnoughCoins" class="text-sm text-destructive">Saldo insuficiente.</p>
           <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
           <p v-if="success" class="text-sm font-semibold text-moss">{{ success }}</p>
 
-          <Button type="submit" size="lg" class="w-full" :disabled="!canSubmit">
+          <Button
+            type="submit"
+            size="lg"
+            class="w-full disabled:bg-[#ebe3d1] disabled:text-ink-soft disabled:opacity-100 disabled:shadow-[inset_0_-2px_0_#d3c6ab]"
+            :disabled="!canSubmit"
+          >
             {{ busy ? 'A processar…' : submitLabel }}
           </Button>
         </form>
@@ -338,5 +373,29 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
   -webkit-mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 14px 100%
     repeat-x;
   mask: radial-gradient(circle 6px at 50% 100%, transparent 98%, #000) 0 0 / 14px 100% repeat-x;
+}
+
+/* Linha do impresso: rótulo à esquerda, campo à direita */
+.linha {
+  display: grid;
+  row-gap: 0.4rem;
+}
+@media (min-width: 40rem) {
+  .linha {
+    grid-template-columns: 8rem minmax(0, 1fr);
+    align-items: baseline;
+    column-gap: 0.75rem;
+  }
+}
+
+/* O que se preenche fica à caneta */
+.linha :deep(.caneta) {
+  font-family: var(--font-hand);
+  font-size: 1.25rem;
+  color: var(--primary);
+}
+.linha :deep(.caneta::placeholder) {
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
 }
 </style>
