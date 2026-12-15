@@ -113,7 +113,7 @@ Competitivos e torneios são sempre públicos. No casual escolhe-se. Um jogo pri
 ### Bot
 Quatro níveis. O 1 joga ao acaso; o 2, o 3 e o 4 veem 2, 4 e 6 meias-jogadas à frente (minimax com cortes alfa-beta). Na avaliação, uma dama vale 3 peões, e os peões avançados e as casas do centro valem um pouco mais. Aceita empate se não tiver mais peças do que o jogador.
 
-Cada nível é uma personagem do café, com nome e cara desenhada: Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano (do 1 ao 4).
+Cada nível é uma personagem do café, com nome e retrato desenhado numa moldura oval: Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano (do 1 ao 4).
 
 ---
 

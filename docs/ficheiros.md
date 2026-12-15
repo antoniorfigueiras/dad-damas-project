@@ -228,7 +228,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `game/CafeTable.vue` | uma mesa de café vista de cima para o lobby: tampo de mármore, cadeiras de palhinha e o tabuleiro do Perfil, ou vazia, só com uma chávena |
 | `game/ChessClock.vue` | o relógio de clube em SVG: dois mostradores com ponteiros, a bandeira que levanta e cai, e as plaquinhas com o nome e o tempo |
 | `game/PlayerBar.vue` | a plaquinha de cada jogador: foto, cor, nome, rating e peças capturadas (e o relógio, no telemóvel) |
-| `game/BotFace.vue` | a cara de cada bot do café, do nível 1 ao 4 |
+| `game/BotFace.vue` | o retrato de cada bot do café, do nível 1 ao 4 |
 | `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay): o lance novo escrito letra a letra e uma coroa nos lances de dama |
 | `game/GameChat.vue` | a conversa do jogo |
 | `game/GameResult.vue` | a ficha do resultado no fim do jogo: marcador (1 – 0, 0 – 1 ou ½ – ½), carimbo, rating e Coroas |
