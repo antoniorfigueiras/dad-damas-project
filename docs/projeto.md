@@ -20,7 +20,7 @@ Outros documentos desta pasta:
 | Logótipo | um azulejo pintado à mão com uma dama (peça com coroa) ao centro (`components/layout/AppLogo.vue` e `public/favicon.svg`, em SVG) |
 | Títulos das páginas | letreiro pintado na parede: letras romanas (Bodoni Moda) em azul, com uma pincelada ocre por baixo (`components/layout/PageHeader.vue`) |
 | Letras | Bodoni Moda no nome do site e nos títulos das páginas, Source Serif 4 nos outros títulos, Source Sans 3 no resto, JetBrains Mono nos relógios, Kalam (letra de mão) na folha de jogo |
-| Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, damas com coroa |
+| Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, a dama são duas peças empilhadas com uma coroa gravada |
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Coroas, com uma moeda dourada ao lado do valor |
 | Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil, avisos em bilhetes de papel presos com fita, nas páginas vazias uma fila de azulejos com um a faltar |
@@ -131,6 +131,7 @@ Valores em `api/config/wallet.php`, `api/config/games.php` e `api/config/shop.ph
 - Cada compra fica na carteira como movimento da loja.
 - Pacotes com 15% de desconto (a Coleção completa tem 25%). Paga-se só o que falta, arredondado às 5 Coroas. Um pacote só se vende se faltarem pelo menos 2 artigos.
 - Só se pode usar um tabuleiro ou peças que se tenha. Os administradores não compram.
+- Os tabuleiros e as peças são desenhados em SVG no browser (`lib/shop.js`), com o material de cada um: veio da madeira, grão da cortiça, tecido da toalha, granito, relva, azulejo pintado, pedras da calçada, veios do mármore. As peças têm espessura, sombra e brilho.
 
 | Artigo | Preço (Coroas) |
 |---|---|

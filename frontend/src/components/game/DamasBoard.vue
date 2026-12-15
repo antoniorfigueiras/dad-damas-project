@@ -403,7 +403,7 @@ function squareClass(cell) {
         >
           <span
             v-if="cell.sq"
-            class="pointer-events-none absolute top-px left-1 text-[9px]"
+            class="pointer-events-none absolute top-px left-1 text-[9px] [text-shadow:0_1px_1px_rgba(0,0,0,.55)]"
             :style="{ color: numberColor }"
           >
             {{ cell.sq }}
