@@ -220,17 +220,16 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - o lance do adversário anda salto a salto e as peças capturadas levantam e saem para o lado de quem as apanhou; os lances animam-se um de cada vez (o do bot espera que o nosso acabe);
   - quando o jogo começa, as peças caem nas casas, da última fila de cada lado para a frente;
   - na promoção cai outra peça por cima, como se faz a dama no tabuleiro a sério;
-  - há sons para mover, capturar, promover e para o fim do jogo, e um botão (o altifalante) para os desligar;
+  - há sons para mover, capturar, promover e para o fim do jogo; desligam-se nos Efeitos da Telefonia;
   - nos jogos com relógio ouve-se o botão do relógio depois de cada lance e, nos nossos últimos 10 s, um tic-tac;
   - quando acaba o tempo, cai a bandeira do relógio de quem perdeu, com um estalo;
   - no cartão do fim, o carimbo bate com um baque.
 - Por cima e por baixo do tabuleiro, a plaquinha de cada jogador: foto (ou iniciais; o bot tem a cara da sua personagem), a cor com que joga, nome, rating e as peças que capturou, desenhadas com as peças escolhidas no Perfil.
 - Relógio de clube: caixa de madeira, dois mostradores com ponteiros (as 12 são o fim do tempo), a bandeira que o ponteiro levanta nos últimos 3 minutos e cai no fim, e plaquinhas de latão com o nome e o tempo certo. O botão de quem tem a vez fica levantado. Por baixo, o incremento. No telemóvel, cada tempo aparece numa plaquinha ao lado do nome do jogador, com um mostrador pequeno (ponteiros e bandeira): de latão para quem tem a vez, creme para quem espera, como o botão carregado. O tempo de quem perdeu por tempo fica a vermelho.
 - Cartão do estado: "A tua vez" ou "Vez de X", o número do lance e, quando há, "Captura obrigatória". Por baixo, todas as ações numa barra, conforme o momento:
-  - à espera de adversário: Copiar ligação e Cancelar jogo (num convite, "À espera que X aceite o convite." e Cancelar convite);
-  - a jogar: Propor empate e Desistir; quando o adversário propõe empate, aparece no cartão com Aceitar e Recusar;
-  - no fim, depois de fechar o cartão do resultado: Voltar ao lobby, Desforra e Rever jogo;
-  - sempre, à direita: o altifalante, para ligar e desligar o som.
+  - à espera de adversário: Copiar ligação e a ligação cancelar jogo (num convite, "À espera que X aceite o convite." e cancelar convite);
+  - a jogar: Propor empate, com um ½ escrito à mão, e Desistir, com uma bandeira branca; quando o adversário propõe empate, aparece no cartão com Aceitar e Recusar;
+  - no fim, depois de fechar o cartão do resultado: Voltar ao lobby, Desforra (uma peça branca e uma preta a trocar de lugar) e a ligação Rever jogo.
 - Contas de teste (`teste1` a `teste4@example.com`): no fundo do cartão do estado, "Conta de teste" abre os botões Ganhar, Perder e Empatar, contra outra conta de teste ou contra o bot.
 - Conversa do jogo para jogadores e espectadores, num caderno pautado: uma mensagem por linha, as nossas a azul. Tem mensagens rápidas ("Bom jogo!", "Boa jogada!", "Obrigado!"). Não existe contra o bot nem enquanto se espera pelo adversário.
 - Folha de jogo, um impresso do clube com os lances escritos à mão a caneta azul e o último marcado. O lance novo aparece letra a letra, com o som de um lápis. Os lances feitos com uma dama têm uma coroa (também no replay).
@@ -272,7 +271,7 @@ Música e sons de ambiente enquanto se navega. Existe para todos, com ou sem ses
 
   - Ao escolher um ambiente ouve-se primeiro um rádio a sintonizar (com os efeitos ligados).
   - Cada vez que se escolhe um ambiente começa num ponto ao acaso da gravação. No fim volta ao princípio.
-- Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com mute e volume. O mute guarda o volume que lá estava; mexer no volume tira o mute. O mute dos Efeitos é o mesmo que o botão do altifalante no jogo. Ao largar o volume dos Efeitos ouve-se um lance.
+- Volumes: Música, Ambiente e Efeitos (os sons do jogo e das mensagens), cada um com mute e volume. O mute guarda o volume que lá estava; mexer no volume tira o mute. Ao largar o volume dos Efeitos ouve-se um lance.
 - A música continua ao mudar de página. Durante um jogo nosso baixa para metade, para se ouvirem os lances.
 - O browser não deixa tocar som sem um clique, por isso nada começa sozinho. Ficam guardados no browser a faixa, os três volumes e os mutes.
 - Ficheiros em `frontend/public/audio`: a música em AAC a 64 kbps; os ambientes em AAC mono a 32 kbps (cerca de 30 MB cada), todos ao mesmo volume (-26 LUFS).

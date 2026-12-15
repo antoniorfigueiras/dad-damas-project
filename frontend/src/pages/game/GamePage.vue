@@ -1,17 +1,7 @@
 <script setup>
 import { computed, nextTick, onMounted, onUnmounted, ref, watch, watchEffect } from 'vue'
 import { onBeforeRouteLeave, useRoute, useRouter } from 'vue-router'
-import {
-  ArrowLeftIcon,
-  CopyIcon,
-  FlagIcon,
-  HandshakeIcon,
-  HistoryIcon,
-  RotateCcwIcon,
-  Volume2Icon,
-  VolumeXIcon,
-  XIcon,
-} from '@lucide/vue'
+import { ArrowLeftIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -28,7 +18,7 @@ import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 import { timeLabel, MODE_LABELS, REASONS, openingLabel } from '@/lib/gameClient'
 import { roundName } from '@/lib/tournaments'
-import { playSound, soundOn, toggleSound } from '@/lib/sounds'
+import { playSound } from '@/lib/sounds'
 import { setStatusTitle } from '@/lib/title'
 import { music } from '@/lib/radio'
 
@@ -471,12 +461,15 @@ async function copyLink() {
         >
           <template v-if="game.status === 'waiting' && isPlayer">
             <Button v-if="!game.tournament && !game.invited" size="sm" @click="copyLink">
-              <CopyIcon /> {{ copied ? 'Copiado!' : 'Copiar ligação' }}
+              {{ copied ? 'Copiado!' : 'Copiar ligação' }}
             </Button>
-            <Button variant="outline" size="sm" @click="gameStore.cancelGame()">
-              <XIcon />
-              {{ game.tournament ? 'Sair' : game.invited ? 'Cancelar convite' : 'Cancelar jogo' }}
-            </Button>
+            <button
+              type="button"
+              class="text-sm text-primary underline decoration-dotted underline-offset-4 hover:decoration-solid"
+              @click="gameStore.cancelGame()"
+            >
+              {{ game.tournament ? 'sair' : game.invited ? 'cancelar convite' : 'cancelar jogo' }}
+            </button>
           </template>
 
           <template v-else-if="game.status === 'playing' && isPlayer">
@@ -491,10 +484,27 @@ async function copyLink() {
               "
               @click="gameStore.offerDraw()"
             >
-              <HandshakeIcon /> Propor empate
+              <span class="font-hand text-[17px] leading-none" aria-hidden="true">½</span>
+              Propor empate
             </Button>
             <Button variant="destructive" size="sm" @click="handleResign">
-              <FlagIcon /> Desistir
+              <!-- bandeira branca -->
+              <svg
+                viewBox="0 0 16 16"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M3.5 14.5V1.8" />
+                <path
+                  d="M3.5 2.4c2-.9 3.4.6 5.3-.1 1.4-.5 2.4-.3 3.6.2v6.1c-1.2-.5-2.2-.7-3.6-.2-1.9.7-3.3-.8-5.3.1z"
+                  fill="#fff"
+                />
+              </svg>
+              Desistir
             </Button>
           </template>
 
@@ -511,31 +521,31 @@ async function copyLink() {
               :disabled="rematchBusy"
               @click="handleRematch"
             >
-              <RotateCcwIcon /> Desforra
+              <!-- as duas peças trocam de lugar (a desforra troca as cores) -->
+              <svg viewBox="0 0 22 16" style="width: 22px; height: 16px" aria-hidden="true">
+                <path
+                  d="M6.5 4.2C8.4 1.6 13.6 1.6 15.5 4.2M15.9 1.9l-.3 2.5-2.4-.6"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+                <circle cx="6" cy="10.5" r="4" fill="#fbf3e0" stroke="#3a3128" stroke-width="1.1" />
+                <circle cx="6" cy="10.5" r="2.3" fill="none" stroke="#c9b995" stroke-width=".8" />
+                <circle cx="16" cy="10.5" r="4" fill="#2b231c" />
+                <circle cx="16" cy="10.5" r="2.3" fill="none" stroke="#5a4a3c" stroke-width=".8" />
+              </svg>
+              Desforra
             </Button>
-            <Button
+            <RouterLink
               v-if="game.replayId && isPlayer && authStore.isLoggedIn"
-              size="sm"
-              variant="outline"
-              as-child
+              :to="{ name: 'replay', params: { id: game.replayId } }"
+              class="text-sm text-primary underline decoration-dotted underline-offset-4 hover:decoration-solid"
             >
-              <RouterLink :to="{ name: 'replay', params: { id: game.replayId } }">
-                <HistoryIcon /> Rever jogo
-              </RouterLink>
-            </Button>
+              Rever jogo
+            </RouterLink>
           </template>
-
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            class="ml-auto text-muted-foreground"
-            :title="soundOn ? 'Desligar o som' : 'Ligar o som'"
-            :aria-label="soundOn ? 'Desligar o som' : 'Ligar o som'"
-            @click="toggleSound"
-          >
-            <Volume2Icon v-if="soundOn" />
-            <VolumeXIcon v-else />
-          </Button>
         </div>
 
         <!-- Só nas contas de teste: acabar o jogo já, para experimentar os resultados -->
