@@ -38,7 +38,7 @@ Cores, definidas em `frontend/src/index.css`:
 | Tinta | `#1d2433` | texto |
 | Azul de azulejo | `#1f4f8f` | barra de cima, botões, links, azulejos, títulos |
 | Madeira clara / escura | `#ecd3a6` / `#7b4a28` | casas do tabuleiro |
-| Dourado | `#d9a441` | Coroas, último lance, quem tem a vez no relógio, pincelada dos títulos, separador ativo |
+| Dourado | `#d9a441` | Coroas, último lance, peças que podem jogar e casas de destino, quem tem a vez no relógio, pincelada dos títulos, separador ativo |
 | Verde | `#3f7a55` | vitórias, valores a ganhar |
 | Vermelho tijolo | `#b8432c` | erros, Desistir, derrotas, relógio nos últimos 10 s |
 
@@ -213,7 +213,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
 ### Jogo (`/game/<id>`)
 - Tabuleiro:
   - joga-se clicando na peça e depois no destino, ou arrastando a peça;
-  - ficam marcadas as peças que podem jogar e as casas de destino;
+  - ficam marcadas as peças que podem jogar (anel dourado) e as casas de destino (sombreadas, com um ponto dourado); a peça escolhida fica numa moldura creme. As marcas têm um contorno escuro, para se verem em todos os tabuleiros;
   - numa captura em cadeia pode clicar-se logo na casa final;
   - vira-se para quem joga com as Pretas.
 - Animações e som:
@@ -225,7 +225,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
   - quando acaba o tempo, cai a bandeira do relógio de quem perdeu, com um estalo;
   - no cartão do fim, o carimbo bate com um baque.
 - Por cima e por baixo do tabuleiro, a plaquinha de cada jogador: foto (ou iniciais; o bot tem a cara da sua personagem), a cor com que joga, nome, rating e as peças que capturou, desenhadas com as peças escolhidas no Perfil.
-- Relógio de xadrez com os dois tempos e o incremento. No telemóvel, cada tempo aparece ao lado do nome do jogador.
+- Relógio de clube: caixa de madeira, dois mostradores com ponteiros (as 12 são o fim do tempo), a bandeira que o ponteiro levanta nos últimos 3 minutos e cai no fim, e plaquinhas de latão com o nome e o tempo certo. O botão de quem tem a vez fica levantado. Por baixo, o incremento. No telemóvel, cada tempo aparece numa plaquinha ao lado do nome do jogador, com um mostrador pequeno (ponteiros e bandeira): de latão para quem tem a vez, creme para quem espera, como o botão carregado. O tempo de quem perdeu por tempo fica a vermelho.
 - Cartão do estado: "A tua vez" ou "Vez de X", o número do lance e, quando há, "Captura obrigatória". Por baixo, todas as ações numa barra, conforme o momento:
   - à espera de adversário: Copiar ligação e Cancelar jogo (num convite, "À espera que X aceite o convite." e Cancelar convite);
   - a jogar: Propor empate e Desistir; quando o adversário propõe empate, aparece no cartão com Aceitar e Recusar;

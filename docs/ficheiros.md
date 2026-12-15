@@ -224,7 +224,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
 | `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a sair para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
-| `game/ChessClock.vue` | o relógio de xadrez com os dois tempos e a bandeira que cai quando acaba o tempo |
+| `game/ChessClock.vue` | o relógio de clube em SVG: dois mostradores com ponteiros, a bandeira que levanta e cai, e as plaquinhas com o nome e o tempo |
 | `game/PlayerBar.vue` | a plaquinha de cada jogador: foto, cor, nome, rating e peças capturadas (e o relógio, no telemóvel) |
 | `game/BotFace.vue` | a cara de cada bot do café, do nível 1 ao 4 |
 | `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay): o lance novo escrito letra a letra e uma coroa nos lances de dama |

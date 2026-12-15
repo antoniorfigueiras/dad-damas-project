@@ -106,7 +106,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Foto | Jogar com uma conta que tenha foto | A foto aparece ao lado do tabuleiro, no lugar das iniciais |
 | Bots do café | Abrir uma mesa contra o bot e mudar o nível | Cada nível mostra a cara e o nome (Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano); no jogo aparecem ao lado do tabuleiro |
 | Capturadas | Capturar uma peça, depois deixar o adversário capturar | A peça capturada levanta e sai para o lado de quem a apanhou (as nossas para baixo, as do adversário para cima), sem atravessar o tabuleiro |
-| Bandeira | Jogo de 30 s; o adversário deixa acabar o tempo | Cai a bandeira do relógio dele, com um estalo; a nossa fica de pé |
+| Bandeira | Jogo de 30 s; o adversário deixa acabar o tempo | Cai a bandeira do relógio dele, com um estalo; a nossa não cai |
 | Folha de jogo | Jogar um lance; depois recarregar a página | O lance aparece letra a letra, com o som de um lápis; ao recarregar não volta a escrever |
 | Coroas na folha | Rever um jogo com uma dama | Os lances feitos com a dama têm uma coroa |
 | Proposta de empate | Com muitas peças no tabuleiro | O botão está desativado (só com 8 peças ou menos e uma dama de cada lado) |
@@ -116,7 +116,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Abandono | Fechar a janela de um jogador a meio; o outro recarrega a página | O outro vê a contagem (também depois de recarregar), o aviso sai se o primeiro voltar e passado 60 s ganha |
 | F5 a meio | Carregar em F5 durante o jogo | Volta ao jogo, com a mesma cor |
 | Vez noutra aba | Mudar de separador e esperar pela nossa vez | O título passa a "A tua vez · Dama Lusa" |
-| Relógio | Jogo de 3+2, deixar o relógio chegar aos 10 s | Fica vermelho |
+| Relógio | Jogo de 3+2, deixar o relógio chegar aos 10 s | O tempo na plaquinha fica vermelho e pisca |
 | Assistir | Terceira janela (pode ser convidado): A decorrer, Assistir | Vê os lances em tempo real |
 | Chat do jogo | Escrever nas duas janelas e na do espectador | As mensagens aparecem em todas, com Brancas, Pretas ou espectador; recarregar não as apaga |
 | Bot | Modo Bot, níveis 1 a 4 | O bot joga sozinho |

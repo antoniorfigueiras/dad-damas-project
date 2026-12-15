@@ -367,13 +367,16 @@ function onPointerCancel() {
 function squareClass(cell) {
   if (!cell.sq) return ''
   const classes = []
-  if (selected.value === cell.sq) classes.push('shadow-[inset_0_0_0_3px_#7fb6e6]')
+  // Marcas em duas cores (clara com contorno escuro), para se verem em qualquer tabuleiro
+  if (selected.value === cell.sq)
+    classes.push('shadow-[inset_0_0_0_3px_#fffdf6,inset_0_0_0_4.5px_rgba(20,15,5,.6)]')
   else if (lastMoveSquares.value.has(cell.sq))
-    classes.push('shadow-[inset_0_0_0_3px_rgba(240,200,90,.65)]')
+    classes.push('shadow-[inset_0_0_0_3px_rgba(242,196,90,.9),inset_0_0_0_4.5px_rgba(20,15,5,.4)]')
   if (props.interactive && movablePieces.value.has(cell.sq) && partialPath.value.length === 0)
     classes.push('cursor-grab touch-none')
+  // Casas para onde se pode jogar: sombreadas, com a marca dourada por cima
   if (nextTargets.value.has(cell.sq) || finalTargets.value.has(cell.sq))
-    classes.push('cursor-pointer')
+    classes.push('cursor-pointer bg-[rgba(20,15,5,.3)]')
   return classes.join(' ')
 }
 </script>
@@ -421,7 +424,7 @@ function squareClass(cell) {
               promoted === cell.sq ? 'piece-promoted' : '',
               arriving?.has(cell.sq) ? 'piece-arrive' : '',
               interactive && movablePieces.has(cell.sq) && !selected
-                ? 'ring-2 ring-sky-300 hover:-translate-y-0.5'
+                ? 'shadow-[0_0_0_2.5px_#f2c45a,0_0_0_4px_rgba(20,15,5,.55)] hover:-translate-y-0.5'
                 : '',
             ]"
             :style="
@@ -439,16 +442,16 @@ function squareClass(cell) {
 
           <div
             v-else-if="nextTargets.has(cell.sq)"
-            class="size-1/3 rounded-full bg-sky-400/70 animate-in zoom-in-50 duration-150"
+            class="size-[30%] rounded-full bg-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65)] animate-in zoom-in-50 duration-150"
           />
           <div
             v-else-if="finalTargets.has(cell.sq)"
-            class="size-1/2 rounded-full border-4 border-sky-400/70 animate-in zoom-in-50 duration-150"
+            class="size-1/2 rounded-full border-4 border-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65),inset_0_0_0_2px_rgba(20,15,5,.65)] animate-in zoom-in-50 duration-150"
           />
 
           <div
             v-if="partialPath.includes(cell.sq)"
-            class="pointer-events-none absolute size-1/4 rounded-full bg-sky-200"
+            class="pointer-events-none absolute size-1/5 rounded-full bg-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65)]"
           />
         </div>
       </template>
