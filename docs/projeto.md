@@ -321,11 +321,11 @@ Sem jogos guardados aparece uma fila de azulejos com um a faltar.
 
 ### Loja (`/shop`)
 Uma papelaria portuguesa: toldo às riscas, tabuleta "Papelaria do Clube" e os artigos numa montra de vidro. As regras e os preços estão na secção 5.
-- Separadores: Tudo, Pacotes, Tabuleiros, Peças e Músicas.
+- Separadores: Tudo, Pacotes, Tabuleiros, Peças e Músicas, escritos sobre uma linha pontilhada; o escolhido fica circulado à mão.
 - Em Tudo há uma prateleira por categoria, que se arrasta para o lado (ou com as setas). Nos outros separadores os artigos ficam em prateleiras de 4.
-- Cada artigo tem a etiqueta do preço e um autocolante com o escalão (Básico, Intermédio, Premium). Os tabuleiros vêm numa caixa de jogo, as peças num saco, as músicas numa cassete e os pacotes embrulhados em papel pardo, com o desconto.
+- Cada artigo tem a etiqueta do preço, pendurada na borda da prateleira, e um autocolante com o escalão (Básico, Intermédio, Premium). Os tabuleiros vêm numa caixa de jogo, as peças num saco, as músicas numa cassete com o nome e os pacotes embrulhados em papel pardo, com o desconto.
 - Só aparece o que ainda não se tem. O que já se comprou está no Perfil, em A minha coleção.
-- Ao escolher um artigo, a página desce até ao balcão, que mostra o talão e Comprar. Sem saldo, diz quanto falta e leva à Carteira.
+- Ao escolher um artigo, o balcão fica preso ao fundo do ecrã com o talão (saldo, quanto se paga e quanto fica) e Comprar. Sem saldo, diz quanto falta e leva à Carteira.
 - Ao comprar ouve-se a caixa registadora e o artigo aparece no balcão num saco de papel, durante 3 s. Aparece também um aviso; nos tabuleiros e nas peças tem Usar já.
 - Quando já se comprou tudo, a papelaria aparece fechada: estore em baixo, placa "Fechado" e um bilhete do dono.
 - Os administradores não compram.

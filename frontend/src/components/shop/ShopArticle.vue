@@ -31,7 +31,7 @@ const bundleArt = computed(() => {
     <span v-if="a.kind === 'bundle'" class="autocolante a4">−{{ a.discount }}%</span>
     <span v-else-if="a.tier" class="autocolante" :class="`a${a.tier}`">{{ TIERS[a.tier] }}</span>
 
-    <span class="etiqueta font-hand" :class="a.kind">
+    <span class="etiqueta font-hand">
       <span v-if="a.fullPrice > a.price" class="antes">{{ a.fullPrice }}</span>
       {{ a.price }} Coroas
     </span>
@@ -58,10 +58,7 @@ const bundleArt = computed(() => {
 
     <!-- Música: cassete -->
     <span v-else-if="a.kind === 'song'" class="cassete" :style="{ '--cor': a.color }">
-      <span class="etiq font-hand">
-        {{ a.name }}<br />
-        <small>Guitarra portuguesa</small>
-      </span>
+      <span class="etiq font-hand">{{ a.name }}</span>
       <span class="janela"><i /><i /></span>
     </span>
 
@@ -111,11 +108,11 @@ const bundleArt = computed(() => {
   pointer-events: none;
 }
 
-/* Etiqueta do preço, presa com um fio */
+/* Etiqueta do preço, presa com um fio; todas à mesma altura, na borda da prateleira */
 .etiqueta {
   position: absolute;
-  bottom: 40px;
-  right: -22px;
+  bottom: -24px;
+  right: -10px;
   z-index: 4;
   background: #fffdf6;
   border: 1px solid #cdbf9f;
@@ -124,7 +121,7 @@ const bundleArt = computed(() => {
   font-size: 17px;
   color: #1d2433;
   white-space: nowrap;
-  transform: rotate(8deg);
+  transform: rotate(4deg);
   box-shadow: 1px 2px 3px rgb(0 0 0 / 0.2);
 }
 .etiqueta::before {
@@ -149,14 +146,6 @@ const bundleArt = computed(() => {
   transform: rotate(-30deg);
   transform-origin: right;
 }
-.etiqueta.bundle {
-  bottom: -16px;
-  right: -6px;
-}
-.etiqueta.song {
-  bottom: -12px;
-  right: -18px;
-}
 .antes {
   text-decoration: line-through;
   color: #8a7a5a;
@@ -170,16 +159,16 @@ const bundleArt = computed(() => {
   left: -14px;
   bottom: 24px;
   z-index: 4;
-  width: 56px;
-  height: 56px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 8px;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0;
   text-transform: uppercase;
   transform: rotate(-12deg);
   box-shadow: 1px 2px 3px rgb(0 0 0 / 0.25);
@@ -199,7 +188,7 @@ const bundleArt = computed(() => {
 .a4 {
   background: #b0302a;
   color: #fff;
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* Caixa do tabuleiro */
@@ -212,8 +201,12 @@ const bundleArt = computed(() => {
     inset 0 0 0 1px rgb(0 0 0 / 0.08);
   overflow: hidden;
 }
+/* Altura de duas linhas para todas: as caixas ficam alinhadas em cima */
 .tampa {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
   padding: 6px 10px 5px;
   color: #fff;
   font-family: var(--font-heading);
@@ -293,9 +286,6 @@ const bundleArt = computed(() => {
   font-size: 14px;
   color: #1d2433;
   line-height: 1.15;
-}
-.etiq small {
-  color: #6b7389;
 }
 .janela {
   position: absolute;
