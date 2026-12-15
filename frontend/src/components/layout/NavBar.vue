@@ -1,9 +1,9 @@
 <script setup>
 import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { TrophyIcon } from '@lucide/vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
+import RatingIcon from '@/components/layout/RatingIcon.vue'
 import TelefoniaPanel from '@/components/layout/TelefoniaPanel.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
 import { Button } from '@/components/ui/button'
@@ -85,7 +85,7 @@ async function logout() {
           class="flex items-center gap-1.5 hover:text-white"
           title="Rating"
         >
-          <TrophyIcon class="size-4 text-gold" />
+          <RatingIcon />
           <b class="text-white tabular-nums">{{ user.rating }}</b>
         </RouterLink>
         <RouterLink

@@ -218,7 +218,8 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/ChoiceGroup.vue` | opções lado a lado em que só uma fica escolhida (modo, ritmo, …), circulada à mão |
 | `layout/EmptyState.vue` | as páginas vazias: uma fila de azulejos com um a faltar e a frase por baixo |
 | `layout/LoadingState.vue` | a carregar: uma peça a saltar numa fila de casas, com o texto à mão (o CSS está no `index.css`, porque o `index.html` usa o mesmo ao arrancar) |
-| `layout/CoinIcon.vue` | a moeda das Coroas |
+| `layout/CoinIcon.vue` | a moeda das Coroas: dourada, com uma coroa cunhada e a borda serrilhada |
+| `layout/RatingIcon.vue` | a medalha do clube ao lado do rating, na barra de cima |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
