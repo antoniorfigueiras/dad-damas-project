@@ -197,7 +197,7 @@ const pieceClass = (c) =>
         </div>
 
         <div class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Modo</p>
+          <p class="rotulo">Modo</p>
           <ChoiceGroup v-model="mode" :options="modeOptions" label="Modo" />
           <p
             v-if="mode === 'ranked' && settings"
@@ -218,7 +218,7 @@ const pieceClass = (c) =>
         </div>
 
         <div class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Jogar com</p>
+          <p class="rotulo">Jogar com</p>
           <div role="radiogroup" aria-label="Jogar com" class="grid grid-cols-3 gap-2">
             <button
               v-for="c in COLORS"
@@ -226,11 +226,11 @@ const pieceClass = (c) =>
               type="button"
               role="radio"
               :aria-checked="color === c.value"
-              class="flex flex-col items-center gap-1.5 rounded-md border bg-white px-1 py-2.5 text-sm transition-colors"
+              class="flex flex-col items-center gap-1.5 rounded-[2px] border bg-transparent px-1 py-2.5 text-sm transition-colors"
               :class="
                 color === c.value
                   ? 'border-primary font-semibold text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
-                  : 'border-input text-ink-soft hover:bg-accent'
+                  : 'border-dashed border-[#b3a588] text-ink-soft hover:text-primary'
               "
               @click="color = c.value"
             >
@@ -241,7 +241,7 @@ const pieceClass = (c) =>
         </div>
 
         <div v-if="mode !== 'ranked'" class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Abertura</p>
+          <p class="rotulo">Abertura</p>
           <ChoiceGroup v-model="opening" :options="openingOptions" label="Abertura" />
           <p v-if="opening !== 'free'" class="text-xs text-muted-foreground">
             Os primeiros lances são sorteados da lista oficial da FPD.
@@ -249,7 +249,7 @@ const pieceClass = (c) =>
         </div>
 
         <div v-if="mode === 'bot'" class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Nível do bot</p>
+          <p class="rotulo">Nível do bot</p>
           <ChoiceGroup v-model="botLevel" :options="levelOptions" label="Nível do bot" />
           <div class="flex items-center gap-2.5 pt-1">
             <BotFace
@@ -265,7 +265,7 @@ const pieceClass = (c) =>
 
         <template v-else>
           <div class="space-y-1.5">
-            <p class="text-[13px] font-semibold text-ink-soft">Ritmo</p>
+            <p class="rotulo">Ritmo</p>
             <ChoiceGroup v-model="timeIndex" :options="timeOptions" label="Ritmo" />
             <p class="text-xs text-muted-foreground">Minutos por jogador + segundos por lance</p>
           </div>

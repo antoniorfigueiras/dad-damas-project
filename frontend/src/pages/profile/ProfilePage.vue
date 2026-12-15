@@ -219,7 +219,7 @@ onUnmounted(() => {
 
     <div class="space-y-6">
       <Card class="gap-0 py-0">
-        <h2 class="border-b px-5 pt-3 pb-2.5 text-lg font-bold">Dados da conta</h2>
+        <h2 class="ficha-titulo">Dados da conta</h2>
         <form class="space-y-4 p-5" @submit.prevent="saveData">
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
@@ -253,7 +253,7 @@ onUnmounted(() => {
       </Card>
 
       <Card class="gap-0 py-0">
-        <h2 class="border-b px-5 pt-3 pb-2.5 text-lg font-bold">Mudar a password</h2>
+        <h2 class="ficha-titulo">Mudar a password</h2>
         <form class="space-y-4 p-5" @submit.prevent="savePassword">
           <div class="space-y-2">
             <Label for="current">Password atual</Label>
@@ -308,9 +308,7 @@ onUnmounted(() => {
       </Card>
 
       <Card v-if="isPlayer" class="gap-0 border-[#dcb3a7] py-0">
-        <h2 class="border-b border-[#dcb3a7] px-5 pt-3 pb-2.5 text-lg font-bold text-brick">
-          Apagar a conta
-        </h2>
+        <h2 class="ficha-titulo text-brick">Apagar a conta</h2>
         <div class="p-5">
           <p class="text-sm text-ink-soft">
             Os teus jogos ficam no histórico, mas perdes a conta e as Coroas que tiveres.

@@ -215,7 +215,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/AppFooter.vue` | o rodapé: o nome e, por baixo, a calçada |
 | `layout/PageHeader.vue` | o título da página pintado como um letreiro, com o texto ao lado |
 | `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
-| `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
+| `layout/ChoiceGroup.vue` | opções lado a lado em que só uma fica escolhida (modo, ritmo, …), circulada à mão |
 | `layout/EmptyState.vue` | as páginas vazias: uma fila de azulejos com um a faltar e a frase por baixo |
 | `layout/LoadingState.vue` | a carregar: uma peça a saltar numa fila de casas, com o texto à mão (o CSS está no `index.css`, porque o `index.html` usa o mesmo ao arrancar) |
 | `layout/CoinIcon.vue` | a moeda das Coroas |
@@ -237,7 +237,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `shop/ShopShelf.vue` | uma prateleira da loja, que se arrasta para o lado |
 | `shop/MyCollection.vue` | A minha coleção, no Perfil: escolher o tabuleiro e as peças, e ver como fica |
 | `shop/ShopArticle.vue` | um artigo da montra: caixa, saco, cassete ou embrulho, com a etiqueta do preço |
-| `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos) |
+| `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos), com o aspeto de papel do clube |
 
 ### Stores (`stores/`)
 | Ficheiro | O que guarda |
@@ -274,7 +274,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `main.js` | arranca o site; primeiro recupera a sessão, depois mostra as páginas |
 | `App.vue` | a moldura: barra de cima, página atual e os avisos |
 | `index.css` | as cores, as letras, os azulejos, o letreiro dos títulos, a parede, a calçada e os avisos em bilhete |
-| `assets/identidade/` | os desenhos em SVG: painel de azulejos, cercadura, azulejo que falta, parede caiada, pincelada e calçada |
+| `assets/identidade/` | os desenhos em SVG: painel de azulejos, cercadura, azulejo que falta, parede caiada, pincelada, calçada e o círculo à mão das opções escolhidas |
 | `../public/audio/musica/` | as faixas de guitarra portuguesa e as 8 músicas da loja, `loja-01` a `loja-08` (AAC, 64 kbps) |
 | `../public/audio/ambiente/` | os 5 ambientes, 2 horas cada (AAC mono, 32 kbps, -26 LUFS) |
 | `router/index.js` | as rotas e quais pedem sessão |

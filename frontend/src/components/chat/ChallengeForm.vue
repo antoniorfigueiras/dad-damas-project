@@ -74,19 +74,19 @@ async function send() {
     <p class="font-semibold">Desafiar {{ user.name }} para um jogo</p>
     <div class="grid gap-3 @lg:grid-cols-2">
       <div class="space-y-1.5">
-        <p class="text-[13px] font-semibold text-ink-soft">Modo</p>
+        <p class="rotulo">Modo</p>
         <ChoiceGroup v-model="mode" :options="MODES" label="Modo" />
       </div>
       <div class="space-y-1.5">
-        <p class="text-[13px] font-semibold text-ink-soft">Jogar com</p>
+        <p class="rotulo">Jogar com</p>
         <ChoiceGroup v-model="color" :options="COLORS" label="Jogar com" />
       </div>
       <div class="space-y-1.5">
-        <p class="text-[13px] font-semibold text-ink-soft">Ritmo</p>
+        <p class="rotulo">Ritmo</p>
         <ChoiceGroup v-model="timeIndex" :options="timeOptions" label="Ritmo" />
       </div>
       <div v-if="mode === 'casual'" class="space-y-1.5">
-        <p class="text-[13px] font-semibold text-ink-soft">Abertura</p>
+        <p class="rotulo">Abertura</p>
         <ChoiceGroup v-model="opening" :options="OPENING_OPTIONS" label="Abertura" />
       </div>
     </div>

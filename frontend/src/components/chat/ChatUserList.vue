@@ -13,8 +13,8 @@ const emit = defineEmits(['select'])
 
 <template>
   <Card class="gap-0 py-0">
-    <div class="flex items-baseline justify-between border-b px-4 pt-3 pb-2.5">
-      <h2 class="text-lg font-bold">Online</h2>
+    <div class="ficha-titulo flex items-baseline justify-between">
+      <h2>Online</h2>
       <span class="text-xs text-muted-foreground">{{ users.length }}</span>
     </div>
     <ul v-if="users.length" class="divide-y">

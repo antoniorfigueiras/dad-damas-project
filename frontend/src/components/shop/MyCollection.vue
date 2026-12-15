@@ -41,8 +41,8 @@ onMounted(() => {
 
 <template>
   <Card class="gap-0 py-0">
-    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b px-5 pt-3 pb-2.5">
-      <h2 class="text-lg font-bold">A minha coleção</h2>
+    <div class="ficha-titulo flex flex-wrap items-baseline justify-between gap-2">
+      <h2>A minha coleção</h2>
       <RouterLink
         v-if="!shop.soldOut"
         to="/shop"

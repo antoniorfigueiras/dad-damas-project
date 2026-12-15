@@ -21,6 +21,7 @@ Outros documentos desta pasta:
 | Títulos das páginas | letreiro pintado na parede: letras romanas (Bodoni Moda) em azul, com uma pincelada ocre por baixo (`components/layout/PageHeader.vue`) |
 | Letras | Bodoni Moda no nome do site e nos títulos das páginas, Source Serif 4 nos outros títulos, Source Sans 3 no resto, JetBrains Mono nos relógios, Kalam (letra de mão) na folha de jogo |
 | Tabuleiro | madeira, moldura escura, casas escuras numeradas de 1 a 32 como nas folhas de jogo da FPD, a dama são duas peças empilhadas com uma coroa gravada |
+| Cartões e formulários | papel do clube, como os impressos: cantos retos, um filete por dentro, títulos em maiúsculas espaçadas com um filete duplo por baixo. Os campos só têm a linha por baixo, como numa ficha. Nas opções lado a lado (modo, abertura, ritmo, ambiente) a escolhida fica circulada à mão a azul; nas que são caixas (cor das peças, meio de pagamento) as outras ficam a tracejado |
 | Resultados | carimbos: Vitória a verde, Derrota a vermelho, Empate a azul |
 | Moeda | Coroas, com uma moeda dourada ao lado do valor |
 | Peças de clube | cartazes num quadro de cortiça nos torneios, talão na carteira, cartão de sócio no perfil, avisos em bilhetes de papel presos com fita, nas páginas vazias uma fila de azulejos com um a faltar |

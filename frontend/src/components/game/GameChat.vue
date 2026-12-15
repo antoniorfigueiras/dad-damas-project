@@ -56,8 +56,8 @@ watch(
 
 <template>
   <Card class="gap-0 py-0">
-    <div class="flex items-baseline justify-between border-b px-4 pt-3 pb-2.5">
-      <h3 class="text-lg font-bold">Conversa</h3>
+    <div class="ficha-titulo flex items-baseline justify-between">
+      <h3>Conversa</h3>
       <span class="text-xs text-muted-foreground">
         {{ gameStore.chat.length }} {{ gameStore.chat.length === 1 ? 'mensagem' : 'mensagens' }}
       </span>

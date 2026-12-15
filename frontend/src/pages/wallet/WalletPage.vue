@@ -146,7 +146,7 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
 
       <!-- Comprar ou levantar -->
       <Card class="gap-0 py-0">
-        <div role="tablist" class="flex border-b px-2">
+        <div role="tablist" class="mx-1.5 mt-1.5 flex border-b px-1">
           <button
             v-for="op in OPERATIONS"
             :key="op.value"
@@ -166,7 +166,7 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
         </div>
         <form class="space-y-4 p-5" @submit.prevent="submit">
           <div class="space-y-1.5">
-            <p class="text-[13px] font-semibold text-ink-soft">
+            <p class="rotulo">
               {{ operation === 'purchase' ? 'Pagar com' : 'Receber por' }}
             </p>
             <div
@@ -180,11 +180,11 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
                 type="button"
                 role="radio"
                 :aria-checked="paymentType === key"
-                class="rounded-md border bg-white px-2 py-2 text-sm font-semibold transition-colors"
+                class="rounded-[2px] border bg-transparent px-2 py-2 text-sm font-semibold transition-colors"
                 :class="
                   paymentType === key
                     ? 'border-primary text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
-                    : 'border-input hover:bg-accent'
+                    : 'border-dashed border-[#b3a588] hover:text-primary'
                 "
                 @click="paymentType = key"
               >

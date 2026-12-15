@@ -282,8 +282,8 @@ onUnmounted(() => clearInterval(timer))
 
         <!-- Prémios -->
         <Card class="gap-0 py-0">
-          <div class="flex items-baseline justify-between border-b px-5 pt-3 pb-2.5">
-            <h2 class="text-lg font-bold">Prémios</h2>
+          <div class="ficha-titulo flex items-baseline justify-between">
+            <h2>Prémios</h2>
             <span v-if="tournament.status === 'Open'" class="text-xs text-muted-foreground">
               com o quadro completo
             </span>
@@ -315,8 +315,8 @@ onUnmounted(() => clearInterval(timer))
 
         <!-- Jogadores -->
         <Card class="gap-0 py-0">
-          <div class="flex items-baseline justify-between border-b px-5 pt-3 pb-2.5">
-            <h2 class="text-lg font-bold">Jogadores</h2>
+          <div class="ficha-titulo flex items-baseline justify-between">
+            <h2>Jogadores</h2>
             <span class="text-xs text-muted-foreground">
               {{ tournament.players_count }}/{{ tournament.max_players }}
             </span>

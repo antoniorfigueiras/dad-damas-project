@@ -412,7 +412,7 @@ async function copyLink() {
       />
 
       <!-- Estado do jogo e, por baixo, todas as ações numa barra -->
-      <section class="rounded-md border bg-card">
+      <section class="papel">
         <div class="space-y-3 p-4">
           <div>
             <h2 class="text-2xl font-bold" :class="myTurn ? 'text-primary' : ''">
@@ -467,7 +467,9 @@ async function copyLink() {
           <p v-if="tournamentText" class="text-sm">{{ tournamentText }}</p>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2 border-t bg-muted/50 px-4 py-2.5">
+        <div
+          class="mx-1.5 mb-1.5 flex flex-wrap items-center gap-2 border-t-[3px] border-double border-[#c9b995] px-2.5 py-2"
+        >
           <template v-if="game.status === 'waiting' && isPlayer">
             <Button v-if="!game.tournament && !game.invited" size="sm" @click="copyLink">
               <CopyIcon /> {{ copied ? 'Copiado!' : 'Copiar ligação' }}

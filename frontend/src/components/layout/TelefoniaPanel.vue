@@ -117,7 +117,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
 
       <!-- Música -->
       <div class="mt-3 space-y-2 border-t pt-3">
-        <p class="text-[13px] font-semibold text-ink-soft">Guitarra portuguesa</p>
+        <p class="rotulo">Guitarra portuguesa</p>
         <div class="flex items-center gap-2">
           <button
             type="button"
@@ -146,12 +146,12 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
 
       <!-- Ambiente -->
       <div class="mt-3 space-y-2 border-t pt-3">
-        <p class="text-[13px] font-semibold text-ink-soft">Som de ambiente</p>
+        <p class="rotulo">Som de ambiente</p>
         <!-- Seis opções: em grelha de 3, para caberem no painel -->
         <div
           role="radiogroup"
           aria-label="Som de ambiente"
-          class="grid grid-cols-3 gap-px overflow-hidden rounded-md border border-input bg-[#ddd3bf]"
+          class="grid grid-cols-3 gap-y-1 border-b border-dotted border-[#b3a588] pb-1"
         >
           <button
             v-for="o in OPTIONS"
@@ -162,8 +162,8 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
             class="px-2 py-1.5 text-sm whitespace-nowrap transition-colors"
             :class="
               scene === o.value
-                ? 'bg-primary font-semibold text-primary-foreground'
-                : 'bg-white text-ink-soft hover:bg-accent'
+                ? 'circulado font-bold text-primary'
+                : 'text-ink-soft hover:text-primary'
             "
             @click="scene = o.value"
           >
@@ -174,7 +174,7 @@ onUnmounted(() => document.removeEventListener('pointerdown', outside))
 
       <!-- Volumes -->
       <div class="mt-3 space-y-1.5 border-t pt-3">
-        <p class="text-[13px] font-semibold text-ink-soft">Volumes</p>
+        <p class="rotulo">Volumes</p>
         <div v-for="row in MIXER" :key="row.label" class="flex items-center gap-2">
           <span class="w-16 text-xs text-muted-foreground">{{ row.label }}</span>
           <button

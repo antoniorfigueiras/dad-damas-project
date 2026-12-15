@@ -157,6 +157,43 @@
   }
 }
 
+/* Papel do clube: cartões como impressos, legendas, e a opção escolhida circulada à mão */
+@layer components {
+  .papel {
+    border-radius: 2px;
+    border: 1px solid #d3c6ab;
+    background-color: var(--card);
+    box-shadow:
+      0 1px 0 #cdbfa3,
+      0 8px 16px -10px rgba(70, 50, 20, 0.35);
+    outline: 1px solid #e2d7c1;
+    outline-offset: -6px;
+  }
+  .ficha-titulo {
+    margin: 6px 6px 0;
+    padding: 0.55rem 14px 0.5rem;
+    border-bottom: 3px double #c9b995;
+    color: var(--primary);
+  }
+  .ficha-titulo :is(h2, h3),
+  :is(h2, h3).ficha-titulo {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .rotulo {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .circulado {
+    background: url('./assets/identidade/circulo.svg') center / 100% 100% no-repeat;
+  }
+}
+
 /* Azulejos pintados à mão: o painel, a cercadura por baixo do menu, os letreiros dos títulos e a calçada do rodapé */
 .azulejos {
   background-color: #f6f1e5;

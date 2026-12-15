@@ -276,8 +276,8 @@ onUnmounted(() => {
 
     <div class="space-y-6">
       <Card class="gap-0 py-0">
-        <div class="flex items-baseline justify-between border-b px-4 pt-3 pb-2.5">
-          <h2 class="text-lg font-bold">O jogo</h2>
+        <div class="ficha-titulo flex items-baseline justify-between">
+          <h2>O jogo</h2>
           <span class="text-xs text-muted-foreground">#{{ game.id }}</span>
         </div>
         <dl class="divide-y text-sm">
