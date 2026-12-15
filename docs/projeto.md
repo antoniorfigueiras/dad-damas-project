@@ -359,6 +359,6 @@ Qualquer endereço que não existe mostra "Página não encontrada" e o botão I
 - Replay dos jogos lance a lance.
 - 60 s para voltar a um jogo depois de perder a ligação; depois disso perde por abandono.
 - Lances animados salto a salto, sons do jogo gerados no browser (sem ficheiros de áudio) e peças que se arrastam.
-- Cartão de resultado no fim do jogo, com o rating e as Coroas ganhas ou perdidas.
+- Ficha do resultado no fim do jogo: os dois jogadores e o marcador escrito à mão (1 – 0, 0 – 1 ou ½ – ½), um carimbo cheio (Vitória a verde, Derrota a vermelho, Empate a azul) e o rating e as Coroas ganhas ou perdidas. Desforra é o único botão; Voltar ao lobby e Ver o tabuleiro são ligações.
 - Telefonia: guitarra portuguesa e sons de ambiente (Lisboa, Porto, Nazaré, Sintra, Alentejo) enquanto se navega.
 - Loja com tabuleiros, peças e músicas, com pacotes e a coleção no Perfil.

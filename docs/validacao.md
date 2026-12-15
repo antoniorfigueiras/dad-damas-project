@@ -110,7 +110,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Folha de jogo | Jogar um lance; depois recarregar a página | O lance aparece letra a letra, com o som de um lápis; ao recarregar não volta a escrever |
 | Coroas na folha | Rever um jogo com uma dama | Os lances feitos com a dama têm uma coroa |
 | Proposta de empate | Com muitas peças no tabuleiro | O botão está desativado (só com 8 peças ou menos e uma dama de cada lado) |
-| Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Desforra e Voltar ao lobby |
+| Fim do jogo | Desistir | Aparece a ficha do resultado com o marcador e o carimbo, o botão Desforra e a ligação Voltar ao lobby |
 | Rever jogo | No fim de um jogo entre duas contas | Aparece "Rever jogo" e abre o replay |
 | Sair a meio | Durante um jogo, carregar em "Torneios" | Pede confirmação |
 | Abandono | Fechar a janela de um jogador a meio; o outro recarrega a página | O outro vê a contagem (também depois de recarregar), o aviso sai se o primeiro voltar e passado 60 s ganha |

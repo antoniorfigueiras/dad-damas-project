@@ -382,7 +382,6 @@ async function copyLink() {
           v-if="showResult && game.status === 'ended'"
           :game="game"
           :my-color="isPlayer ? myColor : null"
-          :stakes-text="stakesText"
           :can-rematch="isPlayer && !game.tournament"
           :rematch-busy="rematchBusy"
           :back-link="backLink"

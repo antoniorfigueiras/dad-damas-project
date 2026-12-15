@@ -230,7 +230,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `game/BotFace.vue` | a cara de cada bot do café, do nível 1 ao 4 |
 | `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay): o lance novo escrito letra a letra e uma coroa nos lances de dama |
 | `game/GameChat.vue` | a conversa do jogo |
-| `game/GameResult.vue` | o cartão de resultado no fim do jogo |
+| `game/GameResult.vue` | a ficha do resultado no fim do jogo: marcador (1 – 0, 0 – 1 ou ½ – ½), carimbo, rating e Coroas |
 | `chat/ChatUserList.vue` | lista de jogadores online |
 | `chat/ChatDock.vue` | as conversas no canto de todas as páginas: aba, lista, janelas, envelopes e, no telemóvel, o ecrã inteiro |
 | `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
