@@ -296,12 +296,13 @@ Atualiza-se a cada 5 segundos.
 - Quadro: encontros por ronda, vencedor a negrito com ✓, marca "Repetição", carimbo "Ao vivo" e botão Assistir nos jogos a decorrer. O administrador tem um botão WO para dar a vitória por falta de comparência. Num torneio terminado, o campeão fica no fim do quadro, com coroa e fita.
 
 ### Histórico (`/history`)
-Jogos do jogador, 15 por página, com os botões Todos, Competitivos, Casuais e Torneios. Cada linha tem:
+Jogos do jogador num registo de papel pautado, 15 por página, com os filtros Todos, Competitivos, Casuais e Torneios. Cada linha tem:
 - dia (Hoje, Ontem ou a data), hora e número de lances;
-- adversário, modo, ritmo e a cor com que se jogou;
-- um carimbo com o resultado;
-- variação de rating;
-- o botão Rever.
+- adversário, modo, ritmo e a peça da cor com que se jogou;
+- um carimbo cheio com o resultado (verde, vermelho ou azul);
+- variação de rating escrita à mão, a azul quando sobe e a vermelho quando desce.
+
+A linha inteira abre o replay; ao passar o rato fica sombreada e aparece "rever". No computador há colunas com títulos; no telemóvel cada jogo ocupa duas linhas. As páginas mudam com "anterior" e "seguinte".
 
 Sem jogos guardados aparece uma fila de azulejos com um a faltar.
 

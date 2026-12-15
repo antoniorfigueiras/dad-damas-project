@@ -170,7 +170,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
 | Histórico | Acabar um jogo casual entre duas contas e abrir o Histórico | O jogo aparece com o resultado certo |
-| Replay | "Rever" e andar pelos lances com as setas | No fim, o tabuleiro fica igual ao do fim do jogo |
+| Replay | Carregar na linha do jogo e andar pelos lances com as setas | No fim, o tabuleiro fica igual ao do fim do jogo |
 | Jogo privado | Abrir `/history/<id>` de um jogo casual de outras pessoas | "Este jogo é privado." |
 
 ### Outros

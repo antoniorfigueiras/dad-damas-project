@@ -214,7 +214,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/AppLogo.vue` | o logótipo |
 | `layout/AppFooter.vue` | o rodapé: o nome e, por baixo, a calçada |
 | `layout/PageHeader.vue` | o título da página pintado como um letreiro, com o texto ao lado |
-| `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
+| `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …), de contorno ou cheio |
 | `layout/ChoiceGroup.vue` | opções lado a lado em que só uma fica escolhida (modo, ritmo, …), circulada à mão |
 | `layout/EmptyState.vue` | as páginas vazias: uma fila de azulejos com um a faltar e a frase por baixo |
 | `layout/LoadingState.vue` | a carregar: uma peça a saltar numa fila de casas, com o texto à mão (o CSS está no `index.css`, porque o `index.html` usa o mesmo ao arrancar) |
