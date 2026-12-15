@@ -1,7 +1,6 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -177,118 +176,121 @@ const pieceClass = (c) =>
     <!-- Abrir mesa (ou escolher um nome de convidado) -->
     <Card class="gap-0 overflow-hidden py-0">
       <div class="azulejos h-14 border-b-[3px] border-primary" />
-      <div v-if="!myName" class="space-y-3 p-4">
-        <h2 class="text-xl font-bold">Quem és?</h2>
-        <p class="text-sm text-muted-foreground">
-          <RouterLink to="/login" class="font-semibold text-primary hover:underline"
-            >Inicia sessão</RouterLink
-          >
-          para jogos competitivos, ou joga em modo casual como convidado.
-        </p>
-        <form class="flex gap-2" @submit.prevent="playAsGuest">
-          <Input v-model="guestInput" placeholder="Nome de convidado" maxlength="20" />
-          <Button type="submit">Entrar</Button>
-        </form>
+      <div v-if="!myName">
+        <h2 class="ficha-titulo">Quem és?</h2>
+        <div class="space-y-3 p-4">
+          <p class="text-sm text-muted-foreground">
+            <RouterLink to="/login" class="font-semibold text-primary hover:underline"
+              >Inicia sessão</RouterLink
+            >
+            para jogos competitivos, ou joga em modo casual como convidado.
+          </p>
+          <form class="flex gap-2" @submit.prevent="playAsGuest">
+            <Input v-model="guestInput" placeholder="Nome de convidado" maxlength="20" />
+            <Button type="submit">Entrar</Button>
+          </form>
+        </div>
       </div>
 
-      <form v-else class="space-y-4 p-4" @submit.prevent="createGame">
-        <div>
-          <h2 class="flex items-center gap-2 text-xl font-bold">
-            Abrir mesa
-            <Badge v-if="!loggedUser" variant="secondary">Convidado</Badge>
-          </h2>
-          <!-- O convidado não tem o nome na barra de cima -->
-          <p v-if="!loggedUser" class="text-sm text-muted-foreground">{{ myName }}</p>
+      <form v-else @submit.prevent="createGame">
+        <!-- O convidado não tem o nome na barra de cima -->
+        <div class="ficha-titulo flex items-baseline justify-between gap-3">
+          <h2 class="shrink-0">Abrir mesa</h2>
+          <span v-if="!loggedUser" class="min-w-0 truncate text-xs text-muted-foreground">
+            convidado · {{ myName }}
+          </span>
         </div>
-
-        <div class="space-y-1.5">
-          <p class="rotulo">Modo</p>
-          <ChoiceGroup v-model="mode" :options="modeOptions" label="Modo" />
-          <p
-            v-if="mode === 'ranked' && settings"
-            class="flex gap-2 rounded-md bg-gold/15 px-3 py-2 text-sm text-ink-soft"
-          >
-            <CoinIcon class="mt-0.5" />
-            <span>
-              Inscrição de {{ settings.ranked_entry_fee }} {{ settings.currency }}. Quem ganha leva
-              {{ settings.ranked_prize }}; no empate a inscrição é devolvida. Conta para o rating.
-            </span>
-          </p>
-          <p v-if="cannotPayRanked" class="text-sm text-destructive">
-            Saldo insuficiente.
-            <RouterLink to="/wallet" class="font-semibold underline"
-              >Comprar {{ settings.currency }}</RouterLink
+        <div class="space-y-4 p-4">
+          <div class="space-y-1.5">
+            <p class="rotulo">Modo</p>
+            <ChoiceGroup v-model="mode" :options="modeOptions" label="Modo" />
+            <p
+              v-if="mode === 'ranked' && settings"
+              class="flex gap-2 rounded-md bg-gold/15 px-3 py-2 text-sm text-ink-soft"
             >
-          </p>
-        </div>
-
-        <div class="space-y-1.5">
-          <p class="rotulo">Jogar com</p>
-          <div role="radiogroup" aria-label="Jogar com" class="grid grid-cols-3 gap-2">
-            <button
-              v-for="c in COLORS"
-              :key="c.value"
-              type="button"
-              role="radio"
-              :aria-checked="color === c.value"
-              class="flex flex-col items-center gap-1.5 rounded-[2px] border bg-transparent px-1 py-2.5 text-sm transition-colors"
-              :class="
-                color === c.value
-                  ? 'border-primary font-semibold text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
-                  : 'border-dashed border-[#b3a588] text-ink-soft hover:text-primary'
-              "
-              @click="color = c.value"
-            >
-              <span class="size-6 rounded-full" :class="pieceClass(c.piece)" />
-              {{ c.label }}
-            </button>
-          </div>
-        </div>
-
-        <div v-if="mode !== 'ranked'" class="space-y-1.5">
-          <p class="rotulo">Abertura</p>
-          <ChoiceGroup v-model="opening" :options="openingOptions" label="Abertura" />
-          <p v-if="opening !== 'free'" class="text-xs text-muted-foreground">
-            Os primeiros lances são sorteados da lista oficial da FPD.
-          </p>
-        </div>
-
-        <div v-if="mode === 'bot'" class="space-y-1.5">
-          <p class="rotulo">Nível do bot</p>
-          <ChoiceGroup v-model="botLevel" :options="levelOptions" label="Nível do bot" />
-          <div class="flex items-center gap-2.5 pt-1">
-            <BotFace
-              :level="Number(botLevel)"
-              class="size-10 shrink-0 rounded-[3px] border border-input bg-secondary"
-            />
-            <p class="text-sm">
-              <span class="font-semibold">{{ BOTS[botLevel - 1].name }}</span>
-              <span class="text-muted-foreground"> · {{ BOTS[botLevel - 1].level }}</span>
+              <CoinIcon class="mt-0.5" />
+              <span>
+                Inscrição de {{ settings.ranked_entry_fee }} {{ settings.currency }}. Quem ganha
+                leva {{ settings.ranked_prize }}; no empate a inscrição é devolvida. Conta para o
+                rating.
+              </span>
+            </p>
+            <p v-if="cannotPayRanked" class="text-sm text-destructive">
+              Saldo insuficiente.
+              <RouterLink to="/wallet" class="font-semibold underline"
+                >Comprar {{ settings.currency }}</RouterLink
+              >
             </p>
           </div>
-        </div>
 
-        <template v-else>
           <div class="space-y-1.5">
-            <p class="rotulo">Ritmo</p>
-            <ChoiceGroup v-model="timeIndex" :options="timeOptions" label="Ritmo" />
-            <p class="text-xs text-muted-foreground">Minutos por jogador + segundos por lance</p>
+            <p class="rotulo">Jogar com</p>
+            <div role="radiogroup" aria-label="Jogar com" class="grid grid-cols-3 gap-2">
+              <button
+                v-for="c in COLORS"
+                :key="c.value"
+                type="button"
+                role="radio"
+                :aria-checked="color === c.value"
+                class="flex flex-col items-center gap-1.5 rounded-[2px] border bg-transparent px-1 py-2.5 text-sm transition-colors"
+                :class="
+                  color === c.value
+                    ? 'border-primary font-semibold text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
+                    : 'border-dashed border-[#b3a588] text-ink-soft hover:text-primary'
+                "
+                @click="color = c.value"
+              >
+                <span class="size-6 rounded-full" :class="pieceClass(c.piece)" />
+                {{ c.label }}
+              </button>
+            </div>
           </div>
 
-          <label v-if="mode === 'casual'" class="flex items-center gap-2 text-sm">
-            <input v-model="isPublic" type="checkbox" class="size-4 accent-primary" />
-            Pública (outros podem assistir)
-          </label>
-        </template>
+          <div v-if="mode !== 'ranked'" class="space-y-1.5">
+            <p class="rotulo">Abertura</p>
+            <ChoiceGroup v-model="opening" :options="openingOptions" label="Abertura" />
+            <p v-if="opening !== 'free'" class="text-xs text-muted-foreground">
+              Os primeiros lances são sorteados da lista oficial da FPD.
+            </p>
+          </div>
 
-        <Button
-          type="submit"
-          size="lg"
-          class="w-full"
-          :disabled="busy || !socketStore.isConnected || cannotPayRanked"
-        >
-          Abrir mesa
-        </Button>
+          <div v-if="mode === 'bot'" class="space-y-1.5">
+            <p class="rotulo">Nível do bot</p>
+            <ChoiceGroup v-model="botLevel" :options="levelOptions" label="Nível do bot" />
+            <div class="flex items-center gap-2.5 pt-1">
+              <BotFace
+                :level="Number(botLevel)"
+                class="size-10 shrink-0 rounded-[3px] border border-input bg-secondary"
+              />
+              <p class="text-sm">
+                <span class="font-semibold">{{ BOTS[botLevel - 1].name }}</span>
+                <span class="text-muted-foreground"> · {{ BOTS[botLevel - 1].level }}</span>
+              </p>
+            </div>
+          </div>
+
+          <template v-else>
+            <div class="space-y-1.5">
+              <p class="rotulo">Ritmo</p>
+              <ChoiceGroup v-model="timeIndex" :options="timeOptions" label="Ritmo" />
+              <p class="text-xs text-muted-foreground">Minutos por jogador + segundos por lance</p>
+            </div>
+
+            <label v-if="mode === 'casual'" class="flex items-center gap-2 text-sm">
+              <input v-model="isPublic" type="checkbox" class="size-4 accent-primary" />
+              Pública (outros podem assistir)
+            </label>
+          </template>
+
+          <Button
+            type="submit"
+            size="lg"
+            class="w-full"
+            :disabled="busy || !socketStore.isConnected || cannotPayRanked"
+          >
+            Abrir mesa
+          </Button>
+        </div>
       </form>
     </Card>
 
