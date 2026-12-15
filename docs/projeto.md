@@ -307,9 +307,10 @@ A linha inteira abre o replay; ao passar o rato fica sombreada e aparece "rever"
 Sem jogos guardados aparece uma fila de azulejos com um a faltar.
 
 ### Replay (`/history/<id>`)
-- No título: os dois jogadores e um carimbo com o resultado de quem está a ver.
+- No título: os dois jogadores e um carimbo cheio com o resultado de quem está a ver.
+- Por cima e por baixo do tabuleiro, cada jogador na mesma plaquinha do jogo; as peças capturadas mudam com o lance que se está a ver.
 - Tabuleiro com início, anterior, reproduzir, seguinte, fim, uma barra para saltar para qualquer lance e virar. As setas do teclado também funcionam, e dá para carregar num lance da folha de jogo.
-- Ao lado: data e duração, modo, abertura e resultado com o motivo.
+- Ao lado, a ficha "O jogo": os dois jogadores com a cor de cada um e o marcador escrito à mão (brancas primeiro: 1 – 0, 0 – 1 ou ½ – ½), como acabou, e depois a data e a duração, o modo e a abertura.
 
 ### Carteira (`/wallet`)
 - Saldo, com o valor em euros.

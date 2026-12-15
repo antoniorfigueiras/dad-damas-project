@@ -15,11 +15,13 @@ import { Card } from '@/components/ui/card'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import LoadingState from '@/components/layout/LoadingState.vue'
 import DamasBoard from '@/components/game/DamasBoard.vue'
+import PlayerBar from '@/components/game/PlayerBar.vue'
 import MoveHistory from '@/components/game/MoveHistory.vue'
 import { api } from '@/lib/api'
 import { END_REASONS, GAME_MODES, GAME_TYPES, playerName, resultFor } from '@/lib/history'
 import { replayPositions } from '@/lib/replay'
 import { openingLabel } from '@/lib/gameClient'
+import { pieceSvg } from '@/lib/shop'
 import { useAuthStore } from '@/stores/auth'
 
 const AUTOPLAY_MS = 900
@@ -39,14 +41,21 @@ const positions = computed(() => replayPositions(history.value))
 const position = computed(() => positions.value[ply.value])
 const total = computed(() => history.value.length)
 
-const result = computed(() => {
+// Marcador como nas folhas de jogo: brancas primeiro
+const score = computed(() => {
   const g = game.value
-  if (!g) return ''
-  if (g.status === 'Interrupted') return 'Jogo interrompido (o servidor reiniciou)'
-  const reason = END_REASONS[g.end_reason] ?? g.end_reason
-  if (g.is_draw) return `Empate${reason ? ` por ${reason}` : ''}`
-  const color = g.winner_user_id === g.player1_user_id ? 'brancas' : 'pretas'
-  return `Venceu ${playerName(g.winner)} (${color})${reason ? ` por ${reason}` : ''}`
+  if (g.status === 'Interrupted' || g.status === 'Playing') return '–'
+  if (g.is_draw) return '½ – ½'
+  return g.winner_user_id === g.player1_user_id ? '1 – 0' : '0 – 1'
+})
+
+// Como acabou, por baixo do marcador
+const reason = computed(() => {
+  const g = game.value
+  if (g.status === 'Interrupted') return 'Interrompido (o servidor reiniciou)'
+  if (g.status === 'Playing') return 'A decorrer'
+  const text = END_REASONS[g.end_reason] ?? g.end_reason ?? ''
+  return text.charAt(0).toUpperCase() + text.slice(1)
 })
 
 const status = computed(() => {
@@ -64,17 +73,23 @@ const myResult = computed(() => {
   return resultFor(g, me)
 })
 
-// Jogador de cima e de baixo do tabuleiro
+// Peças de uma cor ainda no tabuleiro, no lance mostrado
+const onBoard = (c) => position.value.board.filter((p) => p?.toLowerCase() === c).length
+
+// Jogador de cima e de baixo, na plaquinha do jogo (no replay ninguém está "ausente")
 const sides = computed(() => {
-  const white = { color: 'w', name: playerName(game.value.player1), label: 'brancas' }
-  const black = { color: 'b', name: playerName(game.value.player2), label: 'pretas' }
+  const side = (color, user) => ({
+    color,
+    player: { ...user, name: playerName(user), connected: true },
+    isMe: !!user && user.id === authStore.user?.id,
+    captured: 12 - onBoard(color === 'w' ? 'b' : 'w'),
+  })
+  const white = side('w', game.value.player1)
+  const black = side('b', game.value.player2)
   return flipped.value ? [white, black] : [black, white]
 })
 
-const pieceClass = (c) =>
-  c === 'w'
-    ? 'bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#e6d8b8)] shadow-[0_1px_0_#b39d73]'
-    : 'bg-[radial-gradient(circle_at_35%_30%,#4b4642,#161412)] shadow-[0_1px_0_#000]'
+const piece = (c) => pieceSvg(authStore.user?.custom?.pieces ?? 'classicas', c)
 
 const controls = computed(() => [
   { title: 'Início', icon: ChevronsLeftIcon, disabled: ply.value === 0, action: () => go(0) },
@@ -129,7 +144,6 @@ const details = computed(() => {
     label: 'Abertura',
     value: openingLabel(g.opening_type, g.custom?.opening_number) || 'Livre',
   })
-  rows.push({ label: 'Resultado', value: result.value })
   return rows
 })
 
@@ -190,7 +204,7 @@ onUnmounted(() => {
         <span class="font-normal text-muted-foreground">contra</span>
         {{ playerName(game.player2) }}
       </h1>
-      <ResultStamp v-if="myResult" :kind="myResult.kind">{{ myResult.label }}</ResultStamp>
+      <ResultStamp v-if="myResult" filled :kind="myResult.kind">{{ myResult.label }}</ResultStamp>
     </template>
   </div>
 
@@ -208,11 +222,7 @@ onUnmounted(() => {
     class="grid grid-cols-1 items-start gap-8 lg:grid-cols-[minmax(0,34rem)_minmax(0,1fr)]"
   >
     <div class="mx-auto w-full max-w-xl space-y-2">
-      <p class="flex items-center gap-2 text-sm">
-        <span class="size-4 rounded-full" :class="pieceClass(sides[0].color)" />
-        <b>{{ sides[0].name }}</b>
-        <span class="ml-auto text-muted-foreground">{{ sides[0].label }}</span>
-      </p>
+      <PlayerBar v-bind="sides[0]" />
 
       <DamasBoard
         :board="position.board"
@@ -221,11 +231,7 @@ onUnmounted(() => {
         :interactive="false"
       />
 
-      <p class="flex items-center gap-2 text-sm">
-        <span class="size-4 rounded-full" :class="pieceClass(sides[1].color)" />
-        <b>{{ sides[1].name }}</b>
-        <span class="ml-auto text-muted-foreground">{{ sides[1].label }}</span>
-      </p>
+      <PlayerBar v-bind="sides[1]" />
 
       <!-- Comandos do replay, numa barra de madeira escura -->
       <div
@@ -280,13 +286,37 @@ onUnmounted(() => {
           <h2>O jogo</h2>
           <span class="text-xs text-muted-foreground">#{{ game.id }}</span>
         </div>
-        <dl class="divide-y text-sm">
+
+        <!-- Marcador: quem jogou com cada cor e o resultado escrito à mão -->
+        <div
+          class="mx-4 mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-2.5 font-heading text-sm font-semibold"
+        >
+          <span class="flex min-w-0 items-center gap-1.5">
+            <span class="size-4 shrink-0" aria-hidden="true" v-html="piece('w')" />
+            <span class="truncate">{{ playerName(game.player1) }}</span>
+          </span>
+          <span class="font-hand text-[1.7rem] leading-none font-bold text-primary">
+            {{ score }}
+          </span>
+          <span class="flex min-w-0 items-center justify-end gap-1.5">
+            <span class="truncate">{{ playerName(game.player2) }}</span>
+            <span class="size-4 shrink-0" aria-hidden="true" v-html="piece('b')" />
+          </span>
+        </div>
+        <p
+          class="mx-4 border-b border-dashed border-[#d3c6ab] pt-1 pb-2.5 text-center text-sm text-muted-foreground"
+        >
+          {{ reason }}
+        </p>
+
+        <!-- O resto da ficha -->
+        <dl class="mx-4 mb-2 text-sm">
           <div
             v-for="row in details"
             :key="row.label"
-            class="flex justify-between gap-4 px-4 py-2.5"
+            class="flex items-baseline justify-between gap-4 border-b border-[#e4dac6] py-2 last:border-b-0"
           >
-            <dt class="text-muted-foreground">{{ row.label }}</dt>
+            <dt class="rotulo">{{ row.label }}</dt>
             <dd class="text-right">{{ row.value }}</dd>
           </div>
         </dl>

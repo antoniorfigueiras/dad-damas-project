@@ -198,7 +198,7 @@ Todas começam por `/api`.
 | `tournaments/TournamentsPage.vue` | lista de torneios |
 | `tournaments/TournamentPage.vue` | um torneio |
 | `history/HistoryPage.vue` | Histórico |
-| `history/ReplayPage.vue` | replay de um jogo |
+| `history/ReplayPage.vue` | replay de um jogo: plaquinhas dos jogadores, controlos e a ficha "O jogo" com o marcador |
 | `wallet/WalletPage.vue` | Carteira |
 | `profile/ProfilePage.vue` | Perfil |
 | `shop/ShopPage.vue` | Loja (a papelaria) |
