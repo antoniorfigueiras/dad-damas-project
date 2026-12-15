@@ -293,7 +293,7 @@ Atualiza-se a cada 5 segundos.
 - Inscrição, enquanto está aberto: Inscrever-me ou Sair do torneio. O administrador tem Começar agora e Cancelar torneio.
 - Prémios do campeão, do finalista e dos semifinalistas.
 - Jogadores: situação de cada um (Inscrito, Em prova, Eliminado, Campeão, …) e prémio; os eliminados ficam riscados e o campeão tem uma coroa.
-- Quadro: encontros por ronda, vencedor a negrito com ✓, marca "Repetição", carimbo "Ao vivo" e botão Assistir nos jogos a decorrer. O administrador tem um botão WO para dar a vitória por falta de comparência. Num torneio terminado, o campeão fica no fim do quadro, com coroa e fita.
+- Quadro: os nomes escritos à mão em linhas, com traços a ligar cada ronda à seguinte. Quem passa fica circulado e quem sai fica a cinzento. Antes do sorteio aparecem os lugares vazios a ponteado. Tem a marca "Repetição" e, nos jogos a decorrer, o carimbo "Ao vivo" e a ligação "assistir". O administrador tem um botão WO para dar a vitória por falta de comparência. Num torneio terminado, o campeão fica no fim do quadro, com coroa e fita.
 
 ### Histórico (`/history`)
 Jogos do jogador num registo de papel pautado, 15 por página, com os filtros Todos, Competitivos, Casuais e Torneios. Cada linha tem:
