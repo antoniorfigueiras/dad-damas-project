@@ -82,7 +82,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 ### Perfil
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Foto | Carregar no nome, "Escolher foto", "Guardar foto" | A foto aparece no perfil e na barra de cima |
+| Foto | Carregar no nome, "mudar foto" na foto do cartão, escolher o ficheiro e "guardar" | A foto aparece no perfil e na barra de cima |
 | Foto grande | Escolher um ficheiro com mais de 2 MB | "A foto tem no máximo 2 MB." |
 | Nickname novo | Mudar o nickname e abrir as Conversas noutra conta | O nome novo aparece logo na lista |
 | Password | Mudar com a password atual errada | "A password atual está errada." |
@@ -195,7 +195,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Sem saldo | Escolher a Coleção completa sem saldo | O balcão diz quantas Coroas faltam e leva à Carteira |
 | Pacote com só um em falta | Comprar as Caricas e voltar a Pacotes | O pacote Jardim deixa de aparecer |
 | Papelaria fechada | Comprar tudo | A loja aparece com o estore em baixo e a placa Fechado |
-| A minha coleção | Depois de comprar o pacote Futebol, ir ao Perfil e escolher o Relvado e as Bolas | Fica "Em uso" em cada um e Como fica mostra o Relvado com as Bolas |
+| A minha coleção | Depois de comprar o pacote Futebol, ir ao Perfil e escolher o Relvado e as Bolas | Fica com o nome circulado em cada um e Como fica mostra o Relvado com as Bolas |
 | Jogo com a coleção | Com o Relvado e as Bolas em uso, abrir um replay e jogar contra o bot | O tabuleiro e as peças são os escolhidos; noutra conta sem compras vê-se a Madeira com as Clássicas |
 | Música comprada | Comprar a Gaivota, abrir a Telefonia e carregar em Seguinte várias vezes | A Gaivota entra no sorteio e aparece com "Da tua coleção" |
 | Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |

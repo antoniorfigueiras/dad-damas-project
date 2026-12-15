@@ -140,12 +140,40 @@ onUnmounted(() => {
           </span>
         </div>
         <div class="flex gap-5 px-5 pt-5 pb-4">
-          <div class="shrink-0 bg-white p-1.5 pb-5 shadow-md">
-            <UserAvatar
-              :user="user"
-              :src="preview"
-              class="size-28 rounded-none border-0 text-4xl [&_[data-slot=avatar-fallback]]:rounded-none"
-            />
+          <!-- Foto: as ações ficam na margem da fotografia -->
+          <div class="w-[124px] shrink-0">
+            <div class="bg-white p-1.5 pb-1 shadow-md">
+              <UserAvatar
+                :user="user"
+                :src="preview"
+                class="size-28 rounded-none border-0 text-4xl [&_[data-slot=avatar-fallback]]:rounded-none"
+              />
+              <p
+                class="mt-1 flex justify-center gap-1.5 text-[11px] leading-4 text-muted-foreground [&_button]:text-primary [&_button]:underline [&_button]:decoration-dotted [&_button]:underline-offset-2 [&_button:disabled]:opacity-50 [&_button:hover]:decoration-solid"
+              >
+                <template v-if="files?.length">
+                  <button type="button" :disabled="photoState.busy" @click="savePhoto">
+                    guardar
+                  </button>
+                  ·
+                  <button type="button" @click="reset">cancelar</button>
+                </template>
+                <template v-else>
+                  <button type="button" @click="open">
+                    {{ user.photo_avatar_filename ? 'mudar' : 'mudar foto' }}
+                  </button>
+                  <template v-if="user.photo_avatar_filename">
+                    ·
+                    <button type="button" :disabled="photoState.busy" @click="removePhoto">
+                      remover
+                    </button>
+                  </template>
+                </template>
+              </p>
+            </div>
+            <p class="mt-2 text-center text-[10px] leading-snug text-muted-foreground">
+              JPG, PNG ou GIF, até 2 MB.
+            </p>
           </div>
           <div class="min-w-0 flex-1">
             <p class="truncate font-heading text-2xl font-bold">{{ user.name }}</p>
@@ -176,32 +204,16 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Foto -->
-      <div class="space-y-2 text-center">
-        <div class="flex flex-wrap justify-center gap-2">
-          <template v-if="files?.length">
-            <Button size="sm" :disabled="photoState.busy" @click="savePhoto">Guardar foto</Button>
-            <Button size="sm" variant="ghost" @click="reset">Cancelar</Button>
-          </template>
-          <template v-else>
-            <Button size="sm" variant="outline" @click="open">Escolher foto</Button>
-            <Button
-              v-if="user.photo_avatar_filename"
-              size="sm"
-              variant="ghost"
-              :disabled="photoState.busy"
-              @click="removePhoto"
-            >
-              Remover foto
-            </Button>
-          </template>
-        </div>
-        <p class="text-xs text-muted-foreground">JPG, PNG ou GIF, até 2 MB.</p>
-        <p v-if="photoState.errors.photo" class="text-xs text-destructive">
+      <!-- Resposta ao guardar a foto -->
+      <div
+        v-if="photoState.errors.photo || photoState.error || photoState.ok"
+        class="-mt-2 px-5 text-xs"
+      >
+        <p v-if="photoState.errors.photo" class="text-destructive">
           {{ photoState.errors.photo[0] }}
         </p>
-        <p v-if="photoState.error" class="text-xs text-destructive">{{ photoState.error }}</p>
-        <p v-if="photoState.ok" class="text-xs font-semibold text-moss">{{ photoState.ok }}</p>
+        <p v-if="photoState.error" class="text-destructive">{{ photoState.error }}</p>
+        <p v-if="photoState.ok" class="font-semibold text-moss">{{ photoState.ok }}</p>
       </div>
 
       <!-- Resumo dos jogos -->

@@ -332,16 +332,16 @@ Uma papelaria portuguesa: toldo às riscas, tabuleta "Papelaria do Clube" e os a
 
 ### Perfil (`/profile`)
 - Cartão de sócio: número, foto, nome, nickname, rating, Coroas e tipo (Jogador ou Administrador).
-- Foto com pré-visualização (JPG, PNG ou GIF até 2 MB).
+- Foto com pré-visualização (JPG, PNG ou GIF até 2 MB): muda-se ou tira-se com as ligações na margem da foto, dentro do cartão.
 - Jogos e vitórias.
 - Dados da conta: nome, nickname e email.
 - Mudar a password, que pede a atual.
 - Apagar conta, que pede a password. Não deixa apagar a meio de um jogo nem com um torneio por acabar.
 - A minha coleção (só jogadores): o que se comprou na Loja.
-  - Escolhe-se o tabuleiro e as peças; o que está em uso tem "Em uso" e fica gravado logo.
+  - Escolhe-se o tabuleiro e as peças; o que está em uso fica com o nome circulado à mão e fica gravado logo.
   - Ao lado, Como fica: o tabuleiro escolhido com as peças, a meio de um jogo.
   - Cada um vê os seus jogos e replays com o que escolheu; o adversário vê o que ele escolheu. Sem sessão vê-se a Madeira com as Clássicas.
-  - As músicas aparecem com "Na Telefonia".
+  - As músicas aparecem com "na Telefonia" circulado.
 
 ### Entrar e Criar conta (`/login`, `/register`)
 Um cartão sobre uma parede de azulejos. Os erros aparecem por baixo de cada campo. Depois de entrar volta-se à página onde se estava. Quem cria conta fica logo com sessão. Em Entrar há também Jogar como convidado, que leva ao lobby.
