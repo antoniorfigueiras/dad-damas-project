@@ -206,7 +206,7 @@ const formatCoins = (n) => (n > 0 ? `+${n}` : `${n}`)
                 <Input
                   id="reference"
                   v-model.trim="reference"
-                  :placeholder="method.placeholder"
+                  :placeholder="`ex.: ${method.placeholder}`"
                   :aria-invalid="reference !== '' && !referenceIsValid"
                   autocomplete="off"
                   class="caneta"
