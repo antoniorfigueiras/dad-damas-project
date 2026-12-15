@@ -80,6 +80,12 @@ onMounted(() => nextTick(update))
   font-size: 15px;
   color: #6b7389;
 }
+/* No telemóvel não cabe ao lado da etiqueta; o botão › já mostra que há mais */
+@media (max-width: 639px) {
+  .dica {
+    display: none;
+  }
+}
 .fila {
   display: flex;
   align-items: flex-end;
