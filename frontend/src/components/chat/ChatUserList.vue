@@ -13,7 +13,7 @@ const emit = defineEmits(['select'])
 
 <template>
   <Card class="gap-0 py-0">
-    <div class="ficha-titulo flex items-baseline justify-between">
+    <div class="ficha-titulo flex items-baseline justify-between text-correio">
       <h2>Online</h2>
       <span class="text-xs text-muted-foreground">{{ users.length }}</span>
     </div>
@@ -29,18 +29,9 @@ const emit = defineEmits(['select'])
           "
           @click="emit('select', user.id)"
         >
-          <span class="relative shrink-0">
-            <UserAvatar :user="user" class="size-9" />
-            <span
-              class="absolute -right-0.5 -bottom-0.5 size-3 rounded-full border-2 border-card bg-moss"
-            />
-          </span>
-          <span class="min-w-0 flex-1 truncate font-semibold">{{ user.name }}</span>
-          <span
-            v-if="unread[user.id]"
-            class="rounded-full bg-brick px-2 text-xs font-bold text-white"
-            :title="`${unread[user.id]} mensagens por ler`"
-          >
+          <UserAvatar :user="user" class="size-9 shrink-0" />
+          <span class="min-w-0 flex-1 truncate font-heading font-semibold">{{ user.name }}</span>
+          <span v-if="unread[user.id]" class="selo" :title="`${unread[user.id]} mensagens por ler`">
             {{ unread[user.id] }}
           </span>
         </button>

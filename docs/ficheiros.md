@@ -232,7 +232,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `game/GameChat.vue` | a conversa do jogo |
 | `game/GameResult.vue` | o cartão de resultado no fim do jogo |
 | `chat/ChatUserList.vue` | lista de jogadores online |
-| `chat/ChatDock.vue` | as conversas no canto de todas as páginas: barra, lista, janelas, bolhas e, no telemóvel, o ecrã inteiro |
+| `chat/ChatDock.vue` | as conversas no canto de todas as páginas: aba, lista, janelas, envelopes e, no telemóvel, o ecrã inteiro |
 | `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
 | `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
 | `shop/ShopShelf.vue` | uma prateleira da loja, que se arrasta para o lado |

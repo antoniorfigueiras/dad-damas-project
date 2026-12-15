@@ -176,9 +176,9 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 ### Outros
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Conversas | Duas contas; A abre as Conversas, escolhe B e escreve | Em B toca um som e aparece a bolha de A com o número; ao abrir, a mensagem está lá |
+| Conversas | Duas contas; A abre as Conversas, escolhe B e escreve | Em B toca um som e aparece o envelope de A com o selo; ao abrir, a mensagem está lá |
 | Mensagens por ler | A fica noutra aba, B manda uma mensagem | O título do separador de A passa a "(1) Dama Lusa" e a barra Conversas mostra 1 |
-| Durante um jogo | A e B a jogar; C manda uma mensagem a A | Em A só aumenta o número da barra, sem som nem bolha |
+| Durante um jogo | A e B a jogar; C manda uma mensagem a A | Em A só aumenta o selo da aba, sem som nem envelope |
 | Recarregar | Com uma conversa aberta, carregar em F5 | A conversa volta a abrir-se, vazia |
 | Telefonia: música | Rádio da barra de cima, Tocar, depois Seguinte | Toca a faixa mostrada; Seguinte muda de faixa; o rádio fica azul com o ponto dourado |
 | Música entre páginas | Com música a tocar, ir a Torneios e depois a Carteira | A música não pára nem recomeça |

@@ -1,19 +1,10 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import {
-  ArrowLeftIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  MessageCircleIcon,
-  MinusIcon,
-  SwordsIcon,
-  XIcon,
-} from '@lucide/vue'
+import { ArrowLeftIcon, ChevronDownIcon, ChevronUpIcon, MinusIcon, XIcon } from '@lucide/vue'
 import ChatConversation from '@/components/chat/ChatConversation.vue'
 import ChatUserList from '@/components/chat/ChatUserList.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
-import { Button } from '@/components/ui/button'
 import { playSound } from '@/lib/sounds'
 import { setUnreadTitle } from '@/lib/title'
 import { useGameStore } from '@/stores/game'
@@ -97,9 +88,9 @@ function closeSheet() {
       <section
         v-for="chat in openChats"
         :key="chat.userId"
-        class="w-80 overflow-hidden rounded-t-md border border-b-0 bg-card shadow-[0_-4px_18px_rgba(20,30,60,.18)]"
+        class="w-80 overflow-hidden rounded-t-[2px] border border-b-0 border-correio-dark bg-card shadow-[0_-4px_18px_rgba(60,30,20,.22)]"
       >
-        <header class="flex items-center gap-1 bg-primary py-1.5 pr-1.5 pl-3 text-white">
+        <header class="postal-cab flex items-center gap-1 py-1.5 pr-1.5 pl-3">
           <button
             type="button"
             class="flex min-w-0 flex-1 items-center gap-2 text-left"
@@ -107,15 +98,15 @@ function closeSheet() {
             @click="socketStore.minimizeWindow(chat.userId)"
           >
             <UserAvatar :user="chat.user" class="size-7" />
-            <span class="truncate font-semibold">{{ chat.user.name }}</span>
+            <span class="truncate font-heading font-bold">{{ chat.user.name }}</span>
           </button>
           <button
             type="button"
-            class="rounded p-1.5 hover:bg-white/15"
+            class="mr-1 text-sm underline decoration-dotted underline-offset-4 hover:decoration-solid"
             title="Desafiar para um jogo"
             @click="challengingId = challengingId === chat.userId ? null : chat.userId"
           >
-            <SwordsIcon class="size-4" />
+            desafiar
           </button>
           <button
             type="button"
@@ -146,28 +137,25 @@ function closeSheet() {
         </div>
       </section>
 
-      <div class="flex w-72 flex-col items-end">
-        <!-- Conversas minimizadas: bolhas com a foto, a dourado quando há mensagens -->
-        <div class="mb-3 flex flex-col items-end gap-2">
+      <div class="flex w-80 flex-col items-end">
+        <!-- Conversas minimizadas: envelopes com a foto e o nome, e um selo com as mensagens por ler -->
+        <div class="mb-3 flex flex-col items-end gap-2.5">
           <div v-for="chat in bubbles" :key="chat.userId" class="group relative">
             <button
               type="button"
-              class="block rounded-full shadow-md ring-2 transition-shadow"
-              :class="socketStore.unread[chat.userId] ? 'ring-gold' : 'ring-card'"
-              :title="chat.user.name"
+              class="envelope flex items-center gap-2 py-2 pr-3 pl-2.5 font-heading font-semibold"
+              :title="`Abrir a conversa com ${chat.user.name}`"
               @click="openUser(chat.userId)"
             >
-              <UserAvatar :user="chat.user" class="size-12" />
+              <UserAvatar :user="chat.user" class="size-6" />
+              {{ chat.user.name }}
+              <span v-if="socketStore.unread[chat.userId]" class="selo">
+                {{ socketStore.unread[chat.userId] }}
+              </span>
             </button>
-            <span
-              v-if="socketStore.unread[chat.userId]"
-              class="pointer-events-none absolute -top-1 -left-1 rounded-full bg-brick px-1.5 text-xs font-bold text-white"
-            >
-              {{ socketStore.unread[chat.userId] }}
-            </span>
             <button
               type="button"
-              class="absolute -top-1 -right-1 hidden size-5 items-center justify-center rounded-full border bg-card text-muted-foreground shadow group-hover:flex"
+              class="absolute -top-2 -left-2 hidden size-5 items-center justify-center rounded-full border bg-card text-muted-foreground shadow group-hover:flex"
               :title="`Fechar a conversa com ${chat.user.name}`"
               @click="closeChat(chat.userId)"
             >
@@ -177,55 +165,57 @@ function closeSheet() {
         </div>
         <ChatUserList
           v-if="socketStore.listOpen"
-          class="max-h-[60vh] w-full overflow-y-auto rounded-b-none border-b-0 shadow-none"
+          class="max-h-[60vh] w-full overflow-y-auto rounded-b-none border-b-0 shadow-[0_-4px_18px_rgba(60,30,20,.15)]"
           :users="socketStore.otherUsers"
           :unread="socketStore.unread"
           @select="openUser"
         />
+        <!-- A aba: a boca de um marco do correio -->
         <button
           type="button"
-          class="flex w-full items-center gap-2 rounded-t-md border border-b-0 bg-card px-4 py-2.5 text-left shadow-[0_-4px_18px_rgba(20,30,60,.18)]"
+          class="marco flex w-full items-center gap-2.5 px-4 py-2.5 text-left"
           @click="socketStore.listOpen = !socketStore.listOpen"
         >
-          <MessageCircleIcon class="size-4 text-primary" />
-          <span class="font-heading font-bold">Conversas</span>
-          <span class="text-sm text-muted-foreground">
-            · {{ socketStore.otherUsers.length }} online
-          </span>
+          <span class="ranhura" />
+          <span class="marco-titulo">Conversas</span>
+          <span class="text-sm whitespace-nowrap text-creme/80"
+            >{{ socketStore.otherUsers.length }} online</span
+          >
           <span
             v-if="socketStore.unreadTotal"
-            class="rounded-full bg-brick px-1.5 text-xs font-bold text-white"
+            class="selo"
             :title="`${socketStore.unreadTotal} mensagens por ler`"
           >
             {{ socketStore.unreadTotal }}
           </span>
           <component
             :is="socketStore.listOpen ? ChevronDownIcon : ChevronUpIcon"
-            class="ml-auto size-4 text-muted-foreground"
+            class="ml-auto size-4 text-creme/80"
           />
         </button>
       </div>
     </div>
 
-    <!-- Telemóvel: um botão redondo que abre as conversas no ecrã inteiro -->
+    <!-- Telemóvel: uma aba pequena no canto que abre as conversas no ecrã inteiro -->
     <template v-else>
       <button
         v-if="!socketStore.listOpen && showFab"
         type="button"
-        class="fixed right-4 bottom-4 z-40 flex size-14 items-center justify-center rounded-full bg-primary text-white shadow-lg"
-        title="Conversas"
+        class="marco fixed right-4 bottom-0 z-40 flex items-center gap-2.5 px-3.5 py-2.5"
         @click="socketStore.listOpen = true"
       >
-        <MessageCircleIcon class="size-6" />
+        <span class="ranhura" />
+        <span class="marco-titulo">Conversas</span>
         <span
           v-if="socketStore.unreadTotal"
-          class="absolute -top-1 -right-1 rounded-full bg-brick px-1.5 text-xs font-bold"
+          class="selo"
+          :title="`${socketStore.unreadTotal} mensagens por ler`"
         >
           {{ socketStore.unreadTotal }}
         </span>
       </button>
       <div v-else-if="socketStore.listOpen" class="fixed inset-0 z-50 flex flex-col bg-background">
-        <header class="flex items-center gap-2 border-b bg-card px-3 py-2.5">
+        <header class="postal-cab flex items-center gap-2 px-3 py-2.5">
           <template v-if="active">
             <button
               type="button"
@@ -236,16 +226,18 @@ function closeSheet() {
               <ArrowLeftIcon class="size-5" />
             </button>
             <UserAvatar :user="active.user" class="size-8" />
-            <span class="min-w-0 flex-1 truncate font-semibold">{{ active.user.name }}</span>
-            <Button
-              size="sm"
-              variant="outline"
+            <span class="min-w-0 flex-1 truncate font-heading font-bold">{{
+              active.user.name
+            }}</span>
+            <button
+              type="button"
+              class="px-1 text-sm underline decoration-dotted underline-offset-4"
               @click="challengingId = challengingId === active.userId ? null : active.userId"
             >
-              Desafiar
-            </Button>
+              desafiar
+            </button>
           </template>
-          <h2 v-else class="flex-1 px-1 text-lg font-bold">Conversas</h2>
+          <h2 v-else class="marco-titulo flex-1 px-1">Conversas</h2>
           <button type="button" class="rounded p-1.5" title="Fechar" @click="closeSheet">
             <XIcon class="size-5" />
           </button>

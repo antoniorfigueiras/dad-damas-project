@@ -15,6 +15,9 @@
   --color-azul-pale: var(--azul-pale);
   --color-azul-dark: var(--azul-dark);
   --color-brick: var(--brick);
+  --color-correio: var(--correio);
+  --color-correio-dark: var(--correio-dark);
+  --color-creme: var(--creme);
   --color-moss: var(--moss);
   --color-frame: var(--frame);
   --color-ink-soft: var(--ink-soft);
@@ -85,6 +88,9 @@
   --azul-pale: #dde6f2;
   --azul-dark: #163d72;
   --brick: #b8432c;
+  --correio: #b3241c;
+  --correio-dark: #7e1712;
+  --creme: #fbf3e0;
   --moss: #3f7a55;
   --frame: #4a2a16;
   --ink-soft: #4a5163;
@@ -352,6 +358,79 @@
 .mesa-leave-to {
   opacity: 0;
   translate: 0 4px;
+}
+
+/* Conversas como correio: a aba é a boca de um marco vermelho, as mensagens por ler um selo
+   picotado, as conversas minimizadas envelopes e a conversa aberta um bilhete-postal */
+.marco {
+  background: linear-gradient(rgb(255 255 255 / 0.12), transparent 45%), var(--correio);
+  border: 1px solid var(--correio-dark);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  color: var(--creme);
+  box-shadow: 0 -6px 16px -8px rgb(80 20 10 / 0.5);
+}
+.marco-titulo {
+  font-family: var(--font-letreiro);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ranhura {
+  width: 22px;
+  height: 7px;
+  flex: none;
+  border-radius: 4px;
+  background: #2a0c08;
+  box-shadow:
+    inset 0 2px 2px #000,
+    0 1px 0 rgb(255 255 255 / 0.25);
+}
+.selo {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  padding: 3px;
+  background: #f1dfbd;
+  color: var(--correio);
+  font: 700 0.8rem/1 var(--font-heading);
+  transform: rotate(-6deg);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, transparent 1.5px, #000 1.7px) -3px -3px / 6px 6px;
+}
+.selo::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--correio);
+}
+.marco .selo {
+  background: var(--creme);
+}
+.envelope {
+  position: relative;
+  overflow: hidden;
+  padding-top: 5px;
+  background: #fffefb;
+  border: 1px solid #d3c6ab;
+  border-radius: 2px;
+  box-shadow: 0 4px 10px -6px rgb(70 50 20 / 0.4);
+}
+.envelope::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, var(--correio) 0 7px, transparent 7px 13px);
+}
+.postal-cab {
+  background: linear-gradient(rgb(255 255 255 / 0.12), transparent 60%), var(--correio);
+  color: var(--creme);
 }
 
 /* Avisos (vue-sonner): bilhete de papel preso com fita */
