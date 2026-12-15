@@ -221,7 +221,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/CoinIcon.vue` | a moeda das Coroas: dourada, com uma coroa cunhada e a borda serrilhada |
 | `layout/RatingIcon.vue` | a medalha do clube ao lado do rating, na barra de cima |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
-| `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
+| `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta, com o título de ficha do impresso |
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
 | `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a sair para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
 | `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (Entrar, Criar conta e página não encontrada) |

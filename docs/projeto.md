@@ -344,7 +344,7 @@ Uma papelaria portuguesa: toldo às riscas, tabuleta "Papelaria do Clube" e os a
   - As músicas aparecem com "na Telefonia" circulado.
 
 ### Entrar e Criar conta (`/login`, `/register`)
-Um cartão sobre uma parede de azulejos. Os erros aparecem por baixo de cada campo. Depois de entrar volta-se à página onde se estava. Quem cria conta fica logo com sessão. Em Entrar há também Jogar como convidado, que leva ao lobby.
+Um cartão sobre uma parede de azulejos, com o formulário como um impresso do clube (Entrar e Proposta de sócio). O que se escreve nos campos aparece à mão. Os erros aparecem por baixo de cada campo. Depois de entrar volta-se à página onde se estava. Quem cria conta fica logo com sessão: bate um carimbo com o número de sócio e segue para o lobby. Em Entrar há também a nota "Joga já como convidado", que leva ao lobby.
 
 ### Página não encontrada
 Qualquer endereço que não existe mostra "Página não encontrada" e o botão Ir para a sala de jogo.

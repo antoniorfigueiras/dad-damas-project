@@ -2,6 +2,12 @@
 import MiniBoard from '@/components/game/MiniBoard.vue'
 import { initialBoard } from '@/lib/replay'
 
+defineProps({
+  title: { type: String, required: true },
+  // ao lado do título, pequeno
+  note: { type: String, default: '' },
+})
+
 const START = initialBoard()
 </script>
 
@@ -38,8 +44,15 @@ const START = initialBoard()
           <MiniBoard :board="START" class="w-44 rotate-[-12deg] border-8 shadow-xl" />
         </div>
       </div>
-      <div class="p-6 sm:p-8">
-        <slot />
+      <!-- Impresso do clube: título de ficha e campos escritos à caneta -->
+      <div class="relative">
+        <div class="ficha-titulo flex items-baseline justify-between gap-3">
+          <h1 class="text-[.9rem] font-bold tracking-[.1em] uppercase">{{ title }}</h1>
+          <span class="text-xs text-muted-foreground">{{ note }}</span>
+        </div>
+        <div class="px-6 pt-5 pb-6 sm:px-7">
+          <slot />
+        </div>
       </div>
     </div>
   </div>
