@@ -32,6 +32,14 @@ async function scrollToEnd() {
 }
 
 watch(() => props.messages.length, scrollToEnd)
+// O convite fica no topo da conversa
+watch(
+  () => props.challenging,
+  async (open) => {
+    await nextTick()
+    if (open && messageList.value) messageList.value.scrollTop = 0
+  },
+)
 onMounted(scrollToEnd)
 </script>
 

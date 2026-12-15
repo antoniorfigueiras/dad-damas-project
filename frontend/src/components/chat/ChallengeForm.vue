@@ -66,12 +66,23 @@ async function send() {
 </script>
 
 <template>
-  <!-- Desafio: um cartão tracejado, como um convite -->
+  <!-- Desafio: um postal de convite, com a risca do correio e o selo -->
   <form
-    class="@container space-y-3 rounded-md border border-dashed border-primary/60 bg-card p-4"
+    class="envelope @container my-2 space-y-3 px-3.5 pb-3 leading-normal"
     @submit.prevent="send"
   >
-    <p class="font-semibold">Desafiar {{ user.name }} para um jogo</p>
+    <div class="flex items-start justify-between gap-3 border-b border-[#e4dac6] pt-2 pb-2">
+      <div class="min-w-0">
+        <h3 class="font-heading text-[13px] font-bold tracking-[.12em] text-correio uppercase">
+          Convite para um jogo
+        </h3>
+        <p class="truncate">
+          <span class="rotulo mr-1.5">Para</span>
+          <span class="font-hand text-lg text-primary">{{ user.name }}</span>
+        </p>
+      </div>
+      <span class="selo selo-peca mt-1" aria-hidden="true" />
+    </div>
     <div class="grid gap-3 @lg:grid-cols-2">
       <div class="space-y-1.5">
         <p class="rotulo">Modo</p>
@@ -90,13 +101,26 @@ async function send() {
         <ChoiceGroup v-model="opening" :options="OPENING_OPTIONS" label="Abertura" />
       </div>
     </div>
-    <p v-if="mode === 'ranked'" class="text-xs text-muted-foreground">
+    <p v-if="mode === 'ranked'" class="text-xs leading-snug text-muted-foreground">
       Os dois pagam a inscrição e o jogo conta para o rating.
     </p>
-    <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
-    <div class="flex gap-2">
-      <Button type="submit" size="sm" :disabled="busy">Enviar desafio</Button>
-      <Button type="button" size="sm" variant="ghost" @click="emit('close')">Cancelar</Button>
+    <p v-if="error" class="text-sm leading-snug text-destructive">{{ error }}</p>
+    <div class="flex items-center gap-4">
+      <Button
+        type="submit"
+        size="sm"
+        class="bg-correio shadow-[inset_0_-2px_0_var(--correio-dark)] hover:bg-correio-dark"
+        :disabled="busy"
+      >
+        Enviar convite
+      </Button>
+      <button
+        type="button"
+        class="text-sm text-muted-foreground underline decoration-dotted underline-offset-4 hover:text-foreground"
+        @click="emit('close')"
+      >
+        cancelar
+      </button>
     </div>
   </form>
 </template>

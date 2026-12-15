@@ -246,7 +246,7 @@ Os convites para jogar (desforra ou desafio) aparecem no canto superior direito,
 Precisa de sessão. As mensagens não ficam guardadas.
 - No computador:
   - no canto inferior direito há a aba "Conversas", vermelha e com a boca de um marco do correio, com quantos estão online e um selo com as mensagens por ler; ao carregar abre a lista "Online", com a foto (ou a inicial) de cada jogador e um selo em quem mandou mensagens;
-  - escolher um jogador abre a conversa numa janela como um bilhete-postal: cabeçalho vermelho com desafiar (formulário com modo, cor, ritmo e abertura), minimizar e fechar, e as mensagens escritas no papel pautado, uma por linha, as nossas a azul;
+  - escolher um jogador abre a conversa numa janela como um bilhete-postal: cabeçalho vermelho com um selo com uma peça para desafiar, minimizar e fechar. O selo abre no topo da conversa um postal de convite (modo, cor, ritmo e abertura) e a janela cresce enquanto está aberto. As mensagens ficam escritas no papel pautado, uma por linha, as nossas a azul;
   - fica aberta uma conversa de cada vez (duas em ecrãs com 1900 px ou mais), para não tapar o tabuleiro; as minimizadas ficam como envelopes com a foto e o nome por cima da aba, com um selo quando há mensagens por ler;
   - uma mensagem nova toca um som e, se não houver conversa com quem a mandou, aparece o envelope dessa pessoa.
 - No telemóvel: uma aba vermelha pequena no canto, com o selo das mensagens por ler, abre as conversas no ecrã inteiro (lista e conversa, com Voltar). No jogo e no replay só aparece quando há mensagens por ler, para não tapar os botões por baixo do tabuleiro.

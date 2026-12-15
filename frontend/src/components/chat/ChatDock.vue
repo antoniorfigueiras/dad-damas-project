@@ -102,12 +102,11 @@ function closeSheet() {
           </button>
           <button
             type="button"
-            class="mr-1 text-sm underline decoration-dotted underline-offset-4 hover:decoration-solid"
+            class="selo selo-peca mr-2"
             title="Desafiar para um jogo"
+            aria-label="Desafiar para um jogo"
             @click="challengingId = challengingId === chat.userId ? null : chat.userId"
-          >
-            desafiar
-          </button>
+          />
           <button
             type="button"
             class="rounded p-1.5 hover:bg-white/15"
@@ -125,7 +124,11 @@ function closeSheet() {
             <XIcon class="size-4" />
           </button>
         </header>
-        <div class="flex h-96 flex-col">
+        <!-- Com o convite aberto, a janela cresce -->
+        <div
+          class="flex flex-col"
+          :class="challengingId === chat.userId ? 'h-[min(34rem,calc(100dvh-7rem))]' : 'h-96'"
+        >
           <ChatConversation
             :user="chat.user"
             :messages="socketStore.conversationWith(chat.userId)"
@@ -231,11 +234,11 @@ function closeSheet() {
             }}</span>
             <button
               type="button"
-              class="px-1 text-sm underline decoration-dotted underline-offset-4"
+              class="selo selo-peca mr-1"
+              title="Desafiar para um jogo"
+              aria-label="Desafiar para um jogo"
               @click="challengingId = challengingId === active.userId ? null : active.userId"
-            >
-              desafiar
-            </button>
+            />
           </template>
           <h2 v-else class="marco-titulo flex-1 px-1">Conversas</h2>
           <button type="button" class="rounded p-1.5" title="Fechar" @click="closeSheet">

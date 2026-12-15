@@ -235,7 +235,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `chat/ChatUserList.vue` | lista de jogadores online |
 | `chat/ChatDock.vue` | as conversas no canto de todas as páginas: aba, lista, janelas, envelopes e, no telemóvel, o ecrã inteiro |
 | `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
-| `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
+| `chat/ChallengeForm.vue` | o postal de convite para desafiar alguém |
 | `shop/ShopShelf.vue` | uma prateleira da loja, que se arrasta para o lado |
 | `shop/MyCollection.vue` | A minha coleção, no Perfil: escolher o tabuleiro e as peças (o que está em uso fica circulado), e ver como fica |
 | `shop/ShopArticle.vue` | um artigo da montra: caixa, saco, cassete ou embrulho, com a etiqueta do preço |

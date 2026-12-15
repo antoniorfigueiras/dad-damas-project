@@ -122,7 +122,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | Bot | Modo Bot, níveis 1 a 4 | O bot joga sozinho |
 | Abertura sorteada | Contra o bot, Abertura "3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
 | Desforra | No fim de um jogo entre duas contas, A carrega em "Desforra" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
-| Desafio | A: Conversas, escolher B, espadas (Desafiar), "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
+| Desafio | A: Conversas, escolher B, o selo com a peça (Desafiar), "Enviar convite"; B recusa | A volta ao lobby com "B recusou o convite." |
 | Telemóvel | DevTools em modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai do ecrã |
 | Mesas primeiro no telemóvel | A 390 px: B abre uma mesa; A entra em Jogar | Em A, Mesas livres aparece antes de Abrir mesa; sem mesas, Abrir mesa vem primeiro e não salta quando alguém abre uma |
 
