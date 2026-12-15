@@ -194,6 +194,12 @@ watch(gameId, (id) => {
 // Quando o jogo acaba aqui à frente, o resultado aparece por cima do tabuleiro
 // (depois de a animação do último lance acabar)
 const showResult = ref(false)
+// A barra de ações só aparece quando tem botões
+const hasActions = computed(() => {
+  const status = game.value?.status
+  if (status === 'ended') return !showResult.value
+  return isPlayer.value && (status === 'waiting' || status === 'playing')
+})
 let resultTimer = null
 watch(
   () => [game.value?.id, game.value?.status],
@@ -457,6 +463,7 @@ async function copyLink() {
         </div>
 
         <div
+          v-if="hasActions"
           class="mx-1.5 mb-1.5 flex flex-wrap items-center gap-2 border-t-[3px] border-double border-[#c9b995] px-2.5 py-2"
         >
           <template v-if="game.status === 'waiting' && isPlayer">
