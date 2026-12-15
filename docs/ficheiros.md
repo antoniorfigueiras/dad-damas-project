@@ -223,7 +223,8 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
 | `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
 | `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a sair para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
-| `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
+| `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (Entrar, Criar conta e página não encontrada) |
+| `game/CafeTable.vue` | uma mesa de café vista de cima para o lobby: tampo de mármore, cadeiras de palhinha e o tabuleiro do Perfil, ou vazia, só com uma chávena |
 | `game/ChessClock.vue` | o relógio de clube em SVG: dois mostradores com ponteiros, a bandeira que levanta e cai, e as plaquinhas com o nome e o tempo |
 | `game/PlayerBar.vue` | a plaquinha de cada jogador: foto, cor, nome, rating e peças capturadas (e o relógio, no telemóvel) |
 | `game/BotFace.vue` | a cara de cada bot do café, do nível 1 ao 4 |
@@ -255,7 +256,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `api.js` | o axios já com o endereço da API e o token |
 | `gameClient.js` | enviar eventos ao servidor WS com resposta, os ritmos, os nomes dos modos, das aberturas e dos motivos de fim |
 | `board.js` | a numeração das casas do tabuleiro |
-| `shop.js` | os nomes e os desenhos (SVG) dos tabuleiros e das peças, e as músicas da loja |
+| `shop.js` | os nomes e os desenhos (SVG) dos tabuleiros e das peças, e as músicas da loja. O tabuleiro das mesas do lobby é feito uma vez como imagem e reutilizado |
 | `replay.js` | refaz as posições de um jogo a partir dos lances guardados |
 | `countUp.js` | o saldo de Coroas a contar até ao valor novo |
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |

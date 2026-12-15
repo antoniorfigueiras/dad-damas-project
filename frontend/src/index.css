@@ -194,6 +194,49 @@
   }
 }
 
+/* Mesas de café do lobby: a mesa é o botão; ao passar o rato a cadeira livre é puxada
+   para trás e, nos jogos a decorrer, chega uma cadeira para quem vem ver */
+.mesa-cafe {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 2px;
+  text-align: center;
+  cursor: pointer;
+}
+.mesa-cafe:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.mesa-cafe:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.mesa-cafe :is(.cadeira-livre, .cadeira-espectador) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.25s;
+}
+.mesa-cafe:not(:disabled):is(:hover, :focus-visible) .cadeira-livre {
+  transform: translate(-8px, -18px) rotate(-20deg);
+}
+.mesa-cafe .cadeira-espectador {
+  opacity: 0;
+  transform: translate(14px, 4px) rotate(10deg);
+}
+.mesa-cafe:is(:hover, :focus-visible) .cadeira-espectador {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mesa-cafe :is(.cadeira-livre, .cadeira-espectador) {
+    transition: none;
+  }
+}
+
 /* Azulejos pintados à mão: o painel, a cercadura por baixo do menu, os letreiros dos títulos e a calçada do rodapé */
 .azulejos {
   background-color: #f6f1e5;

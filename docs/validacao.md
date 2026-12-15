@@ -92,7 +92,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 ### Jogo
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Jogo casual | A: Jogar, Casual, Abrir mesa. B: Sentar | O jogo começa e só aceita lances válidos |
+| Jogo casual | A: Jogar, Casual, Abrir mesa. B: carregar na mesa de A | O jogo começa e só aceita lances válidos |
 | Captura obrigatória | Com uma captura possível, tentar um lance simples | O lance é recusado |
 | Arrastar e clicar | Arrastar uma peça para uma casa marcada; depois clicar na peça e no destino | Os dois funcionam; largada fora de uma casa válida, a peça volta |
 | Captura em cadeia | Contra o bot, fazer uma captura dupla | A peça salta casa a casa, com som, e as capturadas desaparecem |
@@ -117,7 +117,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | F5 a meio | Carregar em F5 durante o jogo | Volta ao jogo, com a mesma cor |
 | Vez noutra aba | Mudar de separador e esperar pela nossa vez | O título passa a "A tua vez · Dama Lusa" |
 | Relógio | Jogo de 3+2, deixar o relógio chegar aos 10 s | O tempo na plaquinha fica vermelho e pisca |
-| Assistir | Terceira janela (pode ser convidado): A decorrer, Assistir | Vê os lances em tempo real |
+| Assistir | Terceira janela (pode ser convidado): carregar na mesa em A decorrer | Vê os lances em tempo real |
 | Chat do jogo | Escrever nas duas janelas e na do espectador | As mensagens aparecem em todas, com Brancas, Pretas ou espectador; recarregar não as apaga |
 | Bot | Modo Bot, níveis 1 a 4 | O bot joga sozinho |
 | Abertura sorteada | Contra o bot, Abertura "3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
@@ -199,7 +199,7 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | Jogo com a coleção | Com o Relvado e as Bolas em uso, abrir um replay e jogar contra o bot | O tabuleiro e as peças são os escolhidos; noutra conta sem compras vê-se a Madeira com as Clássicas |
 | Música comprada | Comprar a Gaivota, abrir a Telefonia e carregar em Seguinte várias vezes | A Gaivota entra no sorteio e aparece com "Da tua coleção" |
 | Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
-| Páginas vazias | Conta nova: abrir o Histórico; Jogar sem mesas livres nem jogos a decorrer | Aparece uma fila de três azulejos com o do meio a faltar, e o texto por baixo |
+| Páginas vazias | Conta nova: abrir o Histórico; Jogar sem mesas livres nem jogos a decorrer | No Histórico aparece uma fila de três azulejos com o do meio a faltar; em Jogar, uma mesa de café vazia. O texto vem por baixo |
 | A carregar | DevTools, Network em "Slow 4G": abrir o site e depois o Histórico, os Torneios e um replay | Ao abrir aparece "A abrir o clube…" e em cada página uma peça a saltar com o texto à mão, nunca a página em branco |
 | Perfil | No computador, descer até "Apagar a conta" | O cartão de sócio acompanha o scroll ao lado dos formulários |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |

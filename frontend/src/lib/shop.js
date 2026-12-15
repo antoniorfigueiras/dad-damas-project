@@ -836,4 +836,30 @@ export function pieceSvg(piecesId, piece) {
 }
 
 // Parte da moldura na largura do tabuleiro (para pôr as casas do jogo por cima do desenho)
+// O tabuleiro como imagem, para as mesas do lobby: feito uma vez por tabuleiro, peças e posição
+// ('inicio', 'vazio' ou 'meio') e reutilizado em todas as mesas
+const imageCache = new Map()
+export function boardImage(boardId, piecesId, pos) {
+  const key = `${boardId}|${piecesId}|${pos}`
+  if (!imageCache.has(key)) {
+    let svg =
+      pos === 'meio' ? boardSvg(boardId, { pieces: piecesId, numbers: false }) : boardSvg(boardId)
+    if (pos === 'inicio') {
+      const p = piecesById(piecesId)
+      let ps = ''
+      for (let R = 0; R < 8; R++) {
+        for (let c = 0; c < 8; c++) {
+          if ((R + c) % 2 || (R > 2 && R < 5)) continue
+          ps += p.draw(c * S + S / 2, R * S + S / 2 - 1.5, S * 0.37, R >= 5, false)
+        }
+      }
+      const i = svg.lastIndexOf('</g></svg>')
+      svg = svg.slice(0, i) + ps + svg.slice(i)
+    }
+    svg = svg.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+    imageCache.set(key, URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })))
+  }
+  return imageCache.get(key)
+}
+
 export const FRAME_PERCENT = (FRAME / W) * 100
