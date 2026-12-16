@@ -609,5 +609,15 @@ onMounted(async () => {
   .talao {
     font-size: 11.5px;
   }
+  /* A placa cabe na montra */
+  .placa {
+    padding: 14px 24px 16px;
+  }
+  .placa h2 {
+    font-size: 34px;
+  }
+  .placa p {
+    font-size: 17px;
+  }
 }
 </style>
