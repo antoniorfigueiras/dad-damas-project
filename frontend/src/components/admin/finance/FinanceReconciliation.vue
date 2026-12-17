@@ -41,7 +41,7 @@ onMounted(load)
 <template>
   <Card>
     <CardHeader>
-      <CardTitle>Saldos vs. transações</CardTitle>
+      <CardTitle>Saldos vs Transações</CardTitle>
       <CardDescription>
         Verifica todas as contas de jogador (também as apagadas e as de teste), independentemente do
         período. Para cada uma, o saldo guardado tem de ser igual à soma das transações que não
