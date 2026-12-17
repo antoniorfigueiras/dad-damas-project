@@ -6,7 +6,14 @@ import { RotateCcwIcon } from '@lucide/vue'
 import AdminTabs from '@/components/admin/AdminTabs.vue'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { api } from '@/lib/api'
@@ -139,21 +146,24 @@ onMounted(load)
     <div class="grid gap-6 lg:grid-cols-2">
       <!-- Negócio: jogos competitivos -->
       <Card>
-        <CardHeader class="flex-row items-start justify-between">
+        <CardHeader>
           <div>
             <CardTitle>Jogos competitivos</CardTitle>
             <CardDescription
               >Quem ganha leva {{ rankedPrize }} Coroas (pote menos a taxa).</CardDescription
             >
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            :disabled="busy"
-            @click="reset('ranked', 'Jogos competitivos')"
-          >
-            <RotateCcwIcon class="size-4" /> Omissão
-          </Button>
+          <!-- Botão à direita do título (o CardHeader é uma grelha) -->
+          <CardAction>
+            <Button
+              variant="ghost"
+              size="sm"
+              :disabled="busy"
+              @click="reset('ranked', 'Jogos competitivos')"
+            >
+              <RotateCcwIcon class="size-4" /> Omissão
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent class="grid gap-4 sm:grid-cols-2">
           <div
@@ -173,7 +183,7 @@ onMounted(load)
 
       <!-- Negócio: torneios -->
       <Card>
-        <CardHeader class="flex-row items-start justify-between">
+        <CardHeader>
           <div>
             <CardTitle>Torneios</CardTitle>
             <CardDescription :class="{ 'text-destructive': splitInvalid }">
@@ -182,14 +192,17 @@ onMounted(load)
               }}
             </CardDescription>
           </div>
-          <Button
-            variant="ghost"
-            size="sm"
-            :disabled="busy"
-            @click="reset('tournament', 'Torneios')"
-          >
-            <RotateCcwIcon class="size-4" /> Omissão
-          </Button>
+          <!-- Botão à direita do título (o CardHeader é uma grelha) -->
+          <CardAction>
+            <Button
+              variant="ghost"
+              size="sm"
+              :disabled="busy"
+              @click="reset('tournament', 'Torneios')"
+            >
+              <RotateCcwIcon class="size-4" /> Omissão
+            </Button>
+          </CardAction>
         </CardHeader>
         <CardContent class="space-y-4">
           <div class="grid gap-4 sm:grid-cols-3">
@@ -230,14 +243,17 @@ onMounted(load)
 
     <!-- Sistema -->
     <Card>
-      <CardHeader class="flex-row items-start justify-between">
+      <CardHeader>
         <div>
           <CardTitle>Sistema</CardTitle>
           <CardDescription>Mudanças enviadas na hora a todos os jogadores ligados.</CardDescription>
         </div>
-        <Button variant="ghost" size="sm" :disabled="busy" @click="reset('system', 'Sistema')">
-          <RotateCcwIcon class="size-4" /> Omissão
-        </Button>
+        <!-- Botão à direita do título (o CardHeader é uma grelha) -->
+        <CardAction>
+          <Button variant="ghost" size="sm" :disabled="busy" @click="reset('system', 'Sistema')">
+            <RotateCcwIcon class="size-4" /> Omissão
+          </Button>
+        </CardAction>
       </CardHeader>
       <CardContent class="grid gap-6 md:grid-cols-2">
         <div class="space-y-3">
