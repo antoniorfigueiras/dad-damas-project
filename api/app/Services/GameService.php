@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Exceptions\InsufficientCoinsException;
+use App\Exceptions\MaintenanceException;
 use App\Models\Game;
 use App\Models\User;
 use Illuminate\Support\Facades\DB;
@@ -12,12 +13,14 @@ class GameService
 {
     public function __construct(private Wallet $wallet, private TournamentService $tournaments) {}
 
-    // O vencedor leva o pote (2 inscrições) menos a taxa da plataforma: 10 + 10 -> 18
-    public static function prize(int $entryFee): int
+    // O vencedor leva o pote (2 inscrições) menos a taxa da plataforma: 10 + 10 -> 18.
+    // A taxa é a gravada no jogo quando começou (ponto 18); sem ela, a que está em vigor.
+    public static function prize(int $entryFee, ?int $feePercent = null): int
     {
         $pot = $entryFee * 2;
+        $feePercent ??= app(Settings::class)->get('ranked_platform_fee_percent');
 
-        return $pot - intdiv($pot * config('games.ranked_platform_fee_percent'), 100);
+        return $pot - intdiv($pot * $feePercent, 100);
     }
 
     // Variação Elo do jogador 1 (score: 1 vitória, 0.5 empate, 0 derrota); o jogador 2 varia o simétrico
@@ -30,8 +33,15 @@ class GameService
 
     public function start(array $data): Game
     {
-        return DB::transaction(function () use ($data) {
-            $ranked = $data['mode'] === 'Ranked';
+        $settings = app(Settings::class);
+        $ranked = $data['mode'] === 'Ranked';
+
+        // Ponto 18: em manutenção não começam jogos competitivos novos (os de torneio já começados continuam)
+        if ($ranked && $settings->get('maintenance')) {
+            throw new MaintenanceException;
+        }
+
+        return DB::transaction(function () use ($data, $ranked, $settings) {
 
             // Jogo de torneio: o encontro tem de estar pronto e com estes jogadores (player1 = brancas)
             $match = null;
@@ -43,7 +53,9 @@ class GameService
                 ...$data,
                 'status' => 'Playing',
                 'began_at' => $data['began_at'] ?? now(),
-                'entry_fee' => $ranked ? config('games.ranked_entry_fee') : 0,
+                // Inscrição e taxa em vigor neste momento ficam gravadas no jogo
+                'entry_fee' => $ranked ? $settings->get('ranked_entry_fee') : 0,
+                'platform_fee_percent' => $ranked ? $settings->get('ranked_platform_fee_percent') : null,
             ]);
 
             $match?->update(['game_id' => $game->id]);
@@ -137,7 +149,7 @@ class GameService
             }
         } else {
             $winner = (int) $game->winner_user_id === $player1->id ? $player1 : $player2;
-            $this->wallet->credit($winner, self::prize($game->entry_fee), [
+            $this->wallet->credit($winner, self::prize($game->entry_fee, $game->platform_fee_percent), [
                 'type' => 'Prize',
                 'game_id' => $game->id,
                 'description' => "Vitória no jogo competitivo #{$game->id}",

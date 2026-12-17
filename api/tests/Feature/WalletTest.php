@@ -62,8 +62,10 @@ test('pagamento recusado pelo gateway não altera o saldo', function () {
         'value' => 5,
     ])->assertUnprocessable();
 
+    // O saldo não muda, mas a tentativa fica registada como falhada (auditoria, ponto 20)
     expect($user->fresh()->coins_balance)->toBe(0)
-        ->and(CoinTransaction::count())->toBe(0);
+        ->and(CoinTransaction::count())->toBe(1)
+        ->and(CoinTransaction::first()->status)->toBe('Failed');
 });
 
 test('levantamento debita o valor mais a taxa de 10%', function () {

@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\MaintenanceException;
 use App\Models\User;
+use App\Services\Settings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -11,6 +13,11 @@ class AuthController extends Controller
 {
     public function register(Request $request)
     {
+        // Ponto 18: o administrador pode fechar o registo de contas novas
+        if (! app(Settings::class)->get('registration_open')) {
+            throw new MaintenanceException('O registo de novas contas está fechado de momento.');
+        }
+
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|unique:users,email',

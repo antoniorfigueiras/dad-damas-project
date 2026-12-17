@@ -2,8 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\MaintenanceException;
 use App\Exceptions\PaymentFailedException;
+use App\Models\CoinTransaction;
 use App\Services\PaymentGateway;
+use App\Services\Settings;
 use App\Services\Wallet;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -45,11 +48,32 @@ class WalletController extends Controller
         $user = $request->user();
         abort_if($user->isAdmin(), 403, 'Os administradores não têm carteira.');
 
+        // Ponto 18: o administrador pode suspender as compras (ex.: problemas no gateway)
+        if (! app(Settings::class)->get('purchases_enabled')) {
+            throw new MaintenanceException('As compras de '.config('wallet.currency').' estão suspensas de momento.');
+        }
+
         $data = $this->validatePayment($request);
         $euros = (int) $data['value'];
         $coins = intdiv($euros * config('wallet.coins_per_euro') * (100 - config('wallet.fee_percent')), 100);
 
-        $this->gateway->payment($data['type'], $data['reference'], $euros);
+        try {
+            $this->gateway->payment($data['type'], $data['reference'], $euros);
+        } catch (PaymentFailedException $e) {
+            // Ponto 20: a tentativa recusada fica no livro-razão como Failed, sem mexer no saldo
+            CoinTransaction::create([
+                'user_id' => $user->id,
+                'type' => 'Purchase',
+                'status' => 'Failed',
+                'coins' => $coins,
+                'euros' => $euros,
+                'fee_euros' => $this->fee($euros),
+                'payment_type' => $data['type'],
+                'payment_reference' => $data['reference'],
+                'description' => mb_substr($e->getMessage(), 0, 255),
+            ]);
+            throw $e;
+        }
 
         $transaction = $this->wallet->credit($user, $coins, [
             'type' => 'Purchase',
@@ -71,6 +95,11 @@ class WalletController extends Controller
     {
         $user = $request->user();
         abort_if($user->isAdmin(), 403, 'Os administradores não têm carteira.');
+
+        // Ponto 18: o administrador pode suspender os levantamentos (ex.: durante uma auditoria)
+        if (! app(Settings::class)->get('withdrawals_enabled')) {
+            throw new MaintenanceException('Os levantamentos estão suspensos de momento.');
+        }
 
         $data = $this->validatePayment($request);
         $euros = (int) $data['value'];
