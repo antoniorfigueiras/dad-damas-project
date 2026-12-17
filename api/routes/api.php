@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\UserAdminController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\GameController;
 use App\Http\Controllers\MatchController;
+use App\Http\Controllers\RankingController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\ShopController;
 use App\Http\Controllers\StatisticsController;
@@ -24,6 +25,8 @@ Route::post('/login', [AuthController::class, 'login']);
 Route::post('/register', [AuthController::class, 'register']);
 Route::get('/statistics', [StatisticsController::class, 'summary']);
 Route::get('/leaderboards', [StatisticsController::class, 'leaderboards']);
+// Ponto 14: ranking público (rating Elo dos competitivos e torneios)
+Route::get('/ranking', [RankingController::class, 'index']);
 Route::get('/settings', [SettingsController::class, 'show']);
 Route::get('/tournaments', [TournamentController::class, 'index']);
 Route::get('/tournaments/{tournament}', [TournamentController::class, 'show']);

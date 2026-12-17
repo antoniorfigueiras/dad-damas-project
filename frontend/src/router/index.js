@@ -10,6 +10,7 @@ import HistoryPage from '@/pages/history/HistoryPage.vue'
 import ReplayPage from '@/pages/history/ReplayPage.vue'
 import TournamentsPage from '@/pages/tournaments/TournamentsPage.vue'
 import TournamentPage from '@/pages/tournaments/TournamentPage.vue'
+import RankingPage from '@/pages/ranking/RankingPage.vue'
 import NotFoundPage from '@/pages/NotFoundPage.vue'
 import AdminUsersPage from '@/pages/admin/AdminUsersPage.vue'
 import AdminUserPage from '@/pages/admin/AdminUserPage.vue'
@@ -70,6 +71,12 @@ const router = createRouter({
       path: '/tournaments/:id',
       name: 'tournament',
       component: TournamentPage,
+    },
+    // Ponto 14: ranking público (também para quem não tem conta)
+    {
+      path: '/ranking',
+      name: 'ranking',
+      component: RankingPage,
     },
     {
       path: '/profile',
