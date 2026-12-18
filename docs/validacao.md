@@ -9,6 +9,7 @@ Para pôr tudo a correr antes de testar, ver o [`guia.md`](guia.md). As contas d
 | `admin@example.com` | administrador (torneios) |
 | `test@example.com` | jogador com histórico, carteira e torneios já jogados (a melhor para ver dados) |
 | `second@example.com`, `player1@example.com`, `player2@example.com` | outros jogadores |
+| `teste1@example.com` a `teste4@example.com` | contas de teste: começam com 1000 Coroas e no jogo têm os botões Ganhar, Perder e Empatar, para acabar logo um jogo contra outra conta de teste ou contra o bot (também nos torneios) |
 
 Para testar com dois jogadores no mesmo PC: uma janela normal e outra anónima, cada uma com a sua conta.
 
@@ -23,18 +24,18 @@ cd frontend && npm run build                                      # o site compi
 cd frontend && npx eslint src --ignore-pattern "src/components/ui/**"   # o código do site segue as regras
 ```
 
-### API: 52 casos (Pest)
+### API: 67 casos (Pest)
 Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de pagamentos é simulado. Precisam de PHP 8.5.
 
 | Ficheiro | O que confirma |
 |---|---|
-| `ApiTest.php` (5) | registo, login, perfil e logout; uma conta bloqueada não entra; os jogadores não conseguem criar nem alterar jogos; as rotas do servidor WS pedem o token certo; estatísticas e rankings |
-| `WalletTest.php` (15) | a compra credita o valor menos 10%; 9 referências ou valores inválidos são recusados sem chamar o gateway; um pagamento recusado não mexe no saldo; o levantamento debita o valor mais 10%; sem saldo é recusado; levantamento recusado devolve os Peões; cada um só vê a sua carteira; administradores não compram |
+| `ApiTest.php` (6) | registo, login, perfil e logout; só as contas de teste vêm marcadas como tal; uma conta bloqueada não entra; os jogadores não conseguem criar nem alterar jogos; as rotas do servidor WS pedem o token certo; estatísticas e rankings |
+| `WalletTest.php` (16) | a compra credita o valor menos 10%; 9 referências ou valores inválidos são recusados sem chamar o gateway; um pagamento recusado não mexe no saldo; o levantamento debita o valor mais 10%; sem saldo é recusado; levantamento recusado devolve as Coroas; cada um só vê a sua carteira; administradores não compram |
 | `RankedGameTest.php` (11) | prémio e Elo certos; inscrição cobrada aos dois; sem saldo o jogo não começa e ninguém paga; o prémio e o rating só são aplicados uma vez; empate devolve as inscrições; o vencedor tem de ser um dos jogadores; casuais não mexem em nada; reinício do servidor WS interrompe e devolve; contas apagadas continuam a receber; ranking só com quem jogou competitivos |
 | `TournamentTest.php` (12) | só administradores criam; repartição do pote; inscrição paga e arranque com o quadro completo; sem saldo não há inscrição; sair e cancelar devolvem; com 3 jogadores há um isento; torneio jogado até ao fim com prémios; empate repete com cores trocadas e ao segundo passam as Pretas; o jogo só começa com o encontro pronto; jogo interrompido volta a "pronto"; vitória por falta de comparência |
 | `ProfileTest.php` (5) | a foto nova substitui a antiga; só imagens até 2 MB; mudar a password pede a atual; não se apaga a conta a meio de um jogo ou torneio; apagar a conta apaga a foto e um administrador não apaga a sua |
+| `ShopTest.php` (15) | os artigos gratuitos já vêm com a conta; comprar debita e fica na carteira como Loja; não se compra o que já se tem nem o que é gratuito; sem saldo nada muda; artigos e pacotes que não existem são recusados; o pacote cobra só o que falta, com desconto arredondado aos 5; pacote com só um artigo em falta não se vende; a Coleção completa tem 25%; só se usa o que se tem; administradores não compram; a loja pede sessão |
 | `HistoryTest.php` (2) | o histórico mostra só os meus jogos, sem os lances, e filtra por modo; o detalhe traz os lances e um jogo casual só o veem os jogadores |
-| `ExampleTest.php` (1 + 1) | os testes de exemplo do Laravel |
 
 ### Servidor WS: 24 testes (`node --test`)
 Última execução: 24 passam, 0 falham.
@@ -46,7 +47,7 @@ Usam uma base de dados em memória, por isso não mexem na nossa. O gateway de p
 
 ### Site
 - `npm run build`: compila sem erros.
-- `eslint` no nosso código: sem erros. Os componentes base gerados pelo shadcn-vue (`src/components/ui/`) dão 9 avisos da regra que pede nomes com duas palavras (`Button`, `Card`, …). São ficheiros gerados, por isso ficam de fora da verificação.
+- `eslint` no nosso código: sem erros. Os componentes base gerados pelo shadcn-vue (`src/components/ui/`) dão 7 erros da regra que pede nomes com duas palavras (`Button`, `Card`, …). São ficheiros gerados, por isso ficam de fora da verificação.
 
 ---
 
@@ -59,7 +60,8 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 | O replay do site chega às mesmas posições que o motor do servidor | 300 jogos, mais de 22 000 lances, comparados posição a posição |
 | O bot nunca escolhe um lance pior por causa dos cortes na pesquisa | 780 escolhas comparadas com uma pesquisa completa; antes da correção falhava 102 vezes, agora nenhuma |
 | Os 180 jogos do seeder são todos válidos | cada lance passado pelo motor, e o replay comparado com o motor |
-| Aberturas, convites, revanches e chat do jogo funcionam de ponta a ponta | vários clientes Socket.IO ligados ao servidor WS, com uma API simulada |
+| Aberturas, convites, desforras e chat do jogo funcionam de ponta a ponta | vários clientes Socket.IO ligados ao servidor WS, com uma API simulada |
+| As animações correm e desligam-se com "reduzir movimento" | no Chrome: o carimbo e a entrada da página aparecem no histórico, o saldo passa de 245 para 345 em cerca de 600 ms, e com `prefers-reduced-motion: reduce` a duração fica a 0 |
 | Nenhuma página sai para fora do ecrã no telemóvel | capturas a 390 px de largura das páginas Jogar, jogo, Carteira e torneio |
 
 ---
@@ -82,7 +84,7 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 |---|---|---|
 | Foto | Carregar no nome, "Escolher foto", "Guardar foto" | A foto aparece no perfil e na barra de cima |
 | Foto grande | Escolher um ficheiro com mais de 2 MB | "A foto tem no máximo 2 MB." |
-| Nickname novo | Mudar o nickname e abrir o Chat | O nome novo aparece logo na lista |
+| Nickname novo | Mudar o nickname e abrir as Conversas noutra conta | O nome novo aparece logo na lista |
 | Password | Mudar com a password atual errada | "A password atual está errada." |
 | Apagar conta a meio | Inscrito num torneio, tentar apagar a conta | Mensagem a pedir para sair do torneio primeiro |
 | Apagar conta | Com uma conta nova, apagar | Volta ao lobby sem sessão e já não entra com ela |
@@ -90,25 +92,37 @@ Coisas que confirmámos com scripts, fora dos testes automáticos.
 ### Jogo
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Jogo casual | A: Jogar, Casual, Criar. B: Entrar | O jogo começa e só aceita lances válidos |
+| Jogo casual | A: Jogar, Casual, Abrir mesa. B: Sentar | O jogo começa e só aceita lances válidos |
 | Captura obrigatória | Com uma captura possível, tentar um lance simples | O lance é recusado |
 | Arrastar e clicar | Arrastar uma peça para uma casa marcada; depois clicar na peça e no destino | Os dois funcionam; largada fora de uma casa válida, a peça volta |
 | Captura em cadeia | Contra o bot, fazer uma captura dupla | A peça salta casa a casa, com som, e as capturadas desaparecem |
 | Som | Botão do altifalante | Os sons param, e continuam desligados depois de recarregar |
+| Peças arrumadas | Abrir um jogo contra o bot, ou esperar que alguém se sente | As peças caem nas casas, da última fila de cada lado para a frente, com toques de madeira. Ao recarregar a meio do jogo não volta a acontecer |
+| Relógio | Jogar um lance num jogo com relógio | Depois do toque do lance ouve-se o botão do relógio (também no lance do adversário) |
+| Tic-tac | Deixar o nosso relógio descer abaixo dos 10 s | Um tic ou tac por segundo, enquanto o relógio pisca |
+| Promoção | Levar uma peça à última fila (ou rever um jogo com promoção) | Cai outra peça por cima e as duas ficam dama, com a coroa |
+| Carimbo | Acabar um jogo | O carimbo Vitória, Derrota ou Empate bate no cartão com um baque |
+| Sineta | B pede uma desforra a A | O aviso aparece a A com uma sineta |
+| Foto | Jogar com uma conta que tenha foto | A foto aparece ao lado do tabuleiro, no lugar das iniciais |
+| Bots do café | Abrir uma mesa contra o bot e mudar o nível | Cada nível mostra a cara e o nome (Zé Aprendiz, D. Rosa, Sr. Fonseca e Mestre Albano); no jogo aparecem ao lado do tabuleiro |
+| Capturadas | Capturar uma peça, depois deixar o adversário capturar | A peça capturada voa para as capturadas de quem a apanhou: as nossas para baixo, as do adversário para cima |
+| Bandeira | Jogo de 30 s; o adversário deixa acabar o tempo | Cai a bandeira do relógio dele, com um estalo; a nossa fica de pé |
+| Folha de jogo | Jogar um lance; depois recarregar a página | O lance aparece letra a letra, com o som de um lápis; ao recarregar não volta a escrever |
+| Coroas na folha | Rever um jogo com uma dama | Os lances feitos com a dama têm uma coroa |
 | Proposta de empate | Com muitas peças no tabuleiro | O botão está desativado (só com 8 peças ou menos e uma dama de cada lado) |
-| Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Revanche e Voltar ao lobby |
+| Fim do jogo | Desistir | Aparece o cartão com o resultado e os botões Desforra e Voltar ao lobby |
 | Rever jogo | No fim de um jogo entre duas contas | Aparece "Rever jogo" e abre o replay |
 | Sair a meio | Durante um jogo, carregar em "Torneios" | Pede confirmação |
-| Abandono | Fechar a janela de um jogador a meio | O outro vê a contagem e passado 60 s ganha |
+| Abandono | Fechar a janela de um jogador a meio; o outro recarrega a página | O outro vê a contagem (também depois de recarregar), o aviso sai se o primeiro voltar e passado 60 s ganha |
 | F5 a meio | Carregar em F5 durante o jogo | Volta ao jogo, com a mesma cor |
 | Vez noutra aba | Mudar de separador e esperar pela nossa vez | O título passa a "A tua vez · Dama Lusa" |
 | Relógio | Jogo de 3+2, deixar o relógio chegar aos 10 s | Fica vermelho |
-| Assistir | Terceira janela (pode ser convidado): Jogos ao vivo, Assistir | Vê os lances em tempo real |
+| Assistir | Terceira janela (pode ser convidado): A decorrer, Assistir | Vê os lances em tempo real |
 | Chat do jogo | Escrever nas duas janelas e na do espectador | As mensagens aparecem em todas, com Brancas, Pretas ou espectador; recarregar não as apaga |
-| Bot | Treinar contra Bot, níveis 1 a 4 | O bot joga sozinho |
-| Abertura sorteada | Contra o bot, Abertura "Sorteada a 3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
-| Revanche | No fim de um jogo entre duas contas, A carrega em "Revanche" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
-| Desafio | A: Chat, escolher B, "Desafiar", "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
+| Bot | Modo Bot, níveis 1 a 4 | O bot joga sozinho |
+| Abertura sorteada | Contra o bot, Abertura "3 lances" | O tabuleiro já tem 3 lances jogados e a vez é das Pretas |
+| Desforra | No fim de um jogo entre duas contas, A carrega em "Desforra" | B recebe o aviso; ao aceitar, o jogo começa com as cores trocadas |
+| Desafio | A: Conversas, escolher B, espadas (Desafiar), "Enviar desafio"; B recusa | A volta ao lobby com "B recusou o convite." |
 | Telemóvel | DevTools em modo telemóvel (390 px): Jogar, jogo, Carteira, torneio | Nada sai do ecrã |
 
 ### Jogos competitivos
@@ -116,23 +130,23 @@ Com o mesmo `WS_API_TOKEN` na API e no servidor WS.
 
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Inscrição | A e B com pelo menos 10 Peões; A cria um Competitivo e B entra | Os dois ficam com menos 10 Peões |
-| Prémio e rating | A desiste | A desce 16 de rating; B sobe 16 e recebe 18 Peões |
-| Sem saldo | Com uma conta sem Peões, abrir Jogar e escolher Competitivo | O botão fica desativado e aparece "Saldo insuficiente" |
-| Servidor WS reinicia | A meio de um competitivo, parar e voltar a arrancar o servidor WS | O jogo fica interrompido e os dois recebem os 10 Peões |
-| Saldo na barra | Acompanhar o número de Peões na barra de cima | Desce quando o jogo começa e sobe no fim para quem ganha |
+| Inscrição | A e B com pelo menos 10 Coroas; A cria um Competitivo e B entra | Os dois ficam com menos 10 Coroas |
+| Prémio e rating | A desiste | A desce 16 de rating; B sobe 16 e recebe 18 Coroas |
+| Sem saldo | Com uma conta sem Coroas, abrir Jogar e escolher Competitivo | O botão fica desativado e aparece "Saldo insuficiente" |
+| Servidor WS reinicia | A meio de um competitivo, parar e voltar a arrancar o servidor WS | O jogo fica interrompido e os dois recebem as 10 Coroas; a página do jogo diz que foi interrompido e que a inscrição foi devolvida |
+| Saldo na barra | Acompanhar o número de Coroas na barra de cima | Desce quando o jogo começa e sobe no fim para quem ganha |
 
 ### Carteira
 Com o gateway real da cadeira e a conta `test@example.com`.
 
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Compra | 5 € por MB WAY `915785345` | Mais 45 Peões, e a compra aparece nas transações |
+| Compra | 5 € por MB WAY `915785345` | Mais 45 Coroas, com moedas a cair, e a compra aparece nas transações |
 | Conta que não existe | MB WAY `901645932` | Erro, o saldo não muda |
 | Acima do limite | 6 € por MB WAY `915785345` | O gateway recusa (limite de 5 € no MB WAY) |
 | Referência inválida | Escrever `12345` | O botão fica desativado |
-| Levantamento | 2 € para o IBAN `PT50123456781234567812349` | Custa 22 Peões |
-| Levantamento recusado | IBAN `XX50123456781234567812349` | Fica "Falhado" e os Peões voltam |
+| Levantamento | 2 € para o IBAN `PT50123456781234567812349` | Custa 22 Coroas |
+| Levantamento recusado | IBAN `XX50123456781234567812349` | Fica riscado no talão, com "falhada", e as Coroas voltam |
 | Saldo a mais | Levantar mais do que se tem | "Saldo insuficiente" |
 | Mudar de conta | Abrir a Carteira, sair, entrar com outra conta | Só aparecem os dados da segunda conta |
 
@@ -140,13 +154,16 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
 | Criar | `admin@example.com`: Torneios, "Taça de teste", inscrição 10, 4 jogadores | O torneio aparece com "Inscrições abertas" |
-| Inscrição | `test@example.com` e `second@example.com` inscrevem-se | O saldo de cada um desce 10 |
+| Inscrição | `test@example.com` e `second@example.com` inscrevem-se | O saldo de cada um desce 10, com o som de uma moeda |
+| Cartazes | Abrir Torneios a partir de outra página | Os cartazes caem um a um e cada pionés entra com um toque |
 | Começar mais cedo | O admin carrega em "Começar agora" | Com 2 inscritos, o quadro fica só com a final |
 | Jogar | Os dois carregam em "Jogar" | O jogo começa quando os dois estão na página; numa terceira janela aparece em "Ao vivo" |
 | Chegarem ao mesmo tempo | Os dois carregam em "Jogar" quase juntos | Os dois ficam a jogar, nenhum fica a assistir |
 | Sair antes de começar | O primeiro volta à página do torneio antes de o segundo entrar | O jogo só começa quando o primeiro voltar a carregar em "Jogar" |
-| Prémios | Um dos jogadores desiste | O torneio termina; o campeão recebe 13 Peões e o finalista 5 |
+| Prémios | Um dos jogadores desiste | O torneio termina; o campeão recebe 13 Coroas e o finalista 5 |
 | Empate | Acabar o jogo empatado | O encontro volta a estar disponível com as cores trocadas |
+| Campeão | Abrir um torneio terminado | O campeão aparece no fim do quadro, com coroa e fita, e com coroa na lista de jogadores |
+| Torneio rápido | Torneio de 4 só com `teste1` a `teste4`; em cada encontro um deles carrega em Ganhar | O quadro avança a cada jogo e no fim os prémios são pagos |
 
 ### Histórico e replay
 | O que testar | Como | O que deve acontecer |
@@ -158,8 +175,29 @@ Com o gateway real da cadeira e a conta `test@example.com`.
 ### Outros
 | O que testar | Como | O que deve acontecer |
 |---|---|---|
-| Chat | Duas contas no Chat | As mensagens aparecem na outra janela |
-| Mensagens por ler | A fica em Jogar, B manda uma mensagem | Aparece o número ao lado de "Chat" na janela A |
+| Conversas | Duas contas; A abre as Conversas, escolhe B e escreve | Em B toca um som e aparece a bolha de A com o número; ao abrir, a mensagem está lá |
+| Mensagens por ler | A fica noutra aba, B manda uma mensagem | O título do separador de A passa a "(1) Dama Lusa" e a barra Conversas mostra 1 |
+| Durante um jogo | A e B a jogar; C manda uma mensagem a A | Em A só aumenta o número da barra, sem som nem bolha |
+| Recarregar | Com uma conversa aberta, carregar em F5 | A conversa volta a abrir-se, vazia |
+| Telefonia: música | Rádio da barra de cima, Tocar, depois Seguinte | Toca a faixa mostrada; Seguinte muda de faixa; o rádio fica azul com o ponto dourado |
+| Música entre páginas | Com música a tocar, ir a Torneios e depois a Carteira | A música não pára nem recomeça |
+| Música no jogo | Com música a tocar, começar um jogo | A música baixa para metade; ao sair do jogo volta ao volume escolhido |
+| Ambientes | Escolher Lisboa, Porto, Nazaré, Sintra e Alentejo, um de cada vez | Ouve-se um rádio a sintonizar e o ambiente começa logo, sem música; ao voltar a escolher o mesmo, começa noutro ponto da gravação |
+| Desligar | Escolher Desligado e carregar em Pausa | Deixa de haver som e o rádio volta ao normal |
+| Volumes | Música baixa, Ambiente sem som (mute), Efeitos no máximo; fazer um lance | A música ouve-se baixa, o ambiente não se ouve e o lance ouve-se alto |
+| Preferências | Mudar a faixa, os volumes e os mutes, carregar em F5 | Fica tudo como estava; nada toca até se carregar em Tocar |
+| Telemóvel | DevTools a 390 px: botão redondo, escolher um jogador, Voltar | A lista e a conversa ocupam o ecrã inteiro |
+| Menos movimento | DevTools, Rendering, "prefers-reduced-motion: reduce", e abrir o Histórico | Os carimbos aparecem logo, sem animação |
+| Loja | Jogador com saldo abre a Loja | Aparecem as prateleiras com o que ainda não tem; cada uma arrasta-se para o lado |
+| Comprar | Escolher o pacote Futebol e carregar em Comprar | O saldo desce 205, ouve-se a caixa registadora, o pacote aparece num saco de papel no balcão, aparece o aviso (um bilhete com fita) com Usar já; o Relvado e as Bolas saem da montra; na Carteira aparece um movimento Loja |
+| Sem saldo | Escolher a Coleção completa sem saldo | O balcão diz quantas Coroas faltam e leva à Carteira |
+| Pacote com só um em falta | Comprar as Caricas e voltar a Pacotes | O pacote Jardim deixa de aparecer |
+| Papelaria fechada | Comprar tudo | A loja aparece com o estore em baixo e a placa Fechado |
+| A minha coleção | Depois de comprar o pacote Futebol, ir ao Perfil e escolher o Relvado e as Bolas | Fica "Em uso" em cada um e Como fica mostra o Relvado com as Bolas |
+| Jogo com a coleção | Com o Relvado e as Bolas em uso, abrir um replay e jogar contra o bot | O tabuleiro e as peças são os escolhidos; noutra conta sem compras vê-se a Madeira com as Clássicas |
+| Música comprada | Comprar a Gaivota, abrir a Telefonia e carregar em Seguinte várias vezes | A Gaivota entra no sorteio e aparece com "Da tua coleção" |
+| Fotos nas Conversas | A tem foto, B não; os dois abrem as Conversas | Na janela de B aparece a foto de A; na de A aparece a inicial de B |
+| Páginas vazias | Conta nova: abrir o Histórico; Jogar sem mesas livres | Aparecem os desenhos da folha de jogo em branco e da mesa de café vazia |
 | Página que não existe | Abrir `http://localhost:5173/abc` | "Página não encontrada" |
 | Seeder | `php artisan migrate:fresh --seed` e depois `php artisan db:seed` outra vez | Da primeira cria tudo; da segunda avisa que já há jogos e não repete nada |
 | Deploy | Ver o [`guia.md`](guia.md), secção 3 | |

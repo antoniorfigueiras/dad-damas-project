@@ -205,7 +205,7 @@ test('leaderboard de rating só inclui jogadores com jogos competitivos', functi
 test('definições públicas mostram inscrição e prémio', function () {
     $this->getJson('/api/settings')
         ->assertOk()
-        ->assertJsonPath('currency', 'Peões')
+        ->assertJsonPath('currency', 'Coroas')
         ->assertJsonPath('ranked_entry_fee', 10)
         ->assertJsonPath('ranked_prize', 18);
 });

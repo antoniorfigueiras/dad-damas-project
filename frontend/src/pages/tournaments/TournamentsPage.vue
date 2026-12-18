@@ -1,13 +1,16 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
-import { PlusIcon, TrophyIcon, UsersIcon } from '@lucide/vue'
-import { Badge } from '@/components/ui/badge'
+import { PlusIcon } from '@lucide/vue'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import EmptyState from '@/components/layout/EmptyState.vue'
+import PageHeader from '@/components/layout/PageHeader.vue'
+import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
+import { playSound } from '@/lib/sounds'
 import { TOURNAMENT_SIZES, TOURNAMENT_STATUS, tournamentTime } from '@/lib/tournaments'
 import { useAuthStore } from '@/stores/auth'
 import { useSettingsStore } from '@/stores/settings'
@@ -22,7 +25,9 @@ const error = ref('')
 const busy = ref(false)
 
 const isAdmin = computed(() => authStore.isLoggedIn && authStore.user?.type === 'A')
-const currency = computed(() => settingsStore.settings?.currency ?? 'Peões')
+const currency = computed(() => settingsStore.settings?.currency ?? 'Coroas')
+// Ponto 18: o administrador escolhe os tamanhos permitidos
+const sizes = computed(() => settingsStore.settings?.tournament_sizes ?? TOURNAMENT_SIZES)
 
 const form = ref({
   name: '',
@@ -40,6 +45,8 @@ async function load() {
   try {
     const response = await api.get('/tournaments')
     tournaments.value = response.data
+    // Um "toc" por pionés, quando cada cartaz fica pregado
+    tournaments.value.slice(0, MAX_STAGGER).forEach((_, i) => playSound('pin', pinAt(i)))
   } catch {
     error.value = 'Não foi possível carregar os torneios.'
   } finally {
@@ -70,15 +77,36 @@ onMounted(() => {
   settingsStore.load().catch(() => {})
   load()
 })
+
+// Cartazes um pouco tortos, como se tivessem sido pregados à mão
+const TILT = [-1.2, 0.8, -0.4, 1.1, -0.9, 0.5]
+
+// Os cartazes entram um a um (os primeiros 8; os outros ao mesmo tempo que o 8.º)
+const MAX_STAGGER = 8
+const delayOf = (i) => Math.min(i, MAX_STAGGER - 1) * 0.12
+const pinAt = (i) => delayOf(i) + 0.36
+const ACTION = {
+  Open: 'Ver e inscrever',
+  Running: 'Ver quadro',
+  Finished: 'Ver resultados',
+  Cancelled: 'Ver torneio',
+}
+
+const shortDate = (iso) =>
+  new Date(iso).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' })
+
+// Linha por cima do nome do torneio
+function kicker(t) {
+  if (t.status === 'Open') return 'Começa quando encher'
+  if (t.status === 'Running')
+    return t.started_at ? `Desde ${shortDate(t.started_at)}` : 'A decorrer'
+  if (t.status === 'Finished' && t.ended_at) return shortDate(t.ended_at)
+  return TOURNAMENT_STATUS[t.status].label
+}
 </script>
 
 <template>
-  <div class="mb-6">
-    <h2 class="text-2xl font-semibold">Torneios</h2>
-    <p class="text-sm text-muted-foreground">
-      Eliminação direta: inscreve-te, joga os teus encontros e chega à final. Os jogos são públicos.
-    </p>
-  </div>
+  <PageHeader title="Torneios" subtitle="Eliminação direta" />
 
   <p
     v-if="error"
@@ -87,7 +115,10 @@ onMounted(() => {
     {{ error }}
   </p>
 
-  <div class="grid grid-cols-1 items-start gap-6" :class="isAdmin ? 'md:grid-cols-[20rem_minmax(0,1fr)]' : ''">
+  <div
+    class="grid grid-cols-1 items-start gap-6"
+    :class="isAdmin ? 'md:grid-cols-[20rem_minmax(0,1fr)]' : ''"
+  >
     <Card v-if="isAdmin">
       <CardHeader>
         <CardTitle>Novo torneio</CardTitle>
@@ -111,7 +142,7 @@ onMounted(() => {
             <div class="space-y-2">
               <Label for="size">Jogadores</Label>
               <select id="size" v-model="form.max_players" :class="selectClass">
-                <option v-for="n in TOURNAMENT_SIZES" :key="n" :value="n">{{ n }}</option>
+                <option v-for="n in sizes" :key="n" :value="n">{{ n }}</option>
               </select>
             </div>
             <div class="space-y-2">
@@ -144,38 +175,87 @@ onMounted(() => {
       </CardContent>
     </Card>
 
-    <div class="space-y-3">
-      <p v-if="loading" class="text-sm text-muted-foreground">A carregar…</p>
-      <p v-else-if="!tournaments.length" class="text-sm text-muted-foreground">
-        Ainda não há torneios.
-      </p>
+    <!-- Quadro de cortiça com um cartaz por torneio -->
+    <div
+      class="cork rounded-md border-[10px] border-[#7a4a26] p-5 shadow-[0_8px_20px_rgba(60,35,15,.25)] sm:p-7"
+    >
+      <p v-if="loading" class="rounded bg-card/90 p-3 text-sm text-muted-foreground">A carregar…</p>
+      <EmptyState v-else-if="!tournaments.length" kind="quadro">
+        <span
+          class="inline-block -rotate-1 bg-[#fffdf6] px-4 py-1.5 shadow-[0_3px_6px_rgba(0,0,0,.2)]"
+          >Ainda não há torneios.</span
+        >
+      </EmptyState>
 
-      <RouterLink
-        v-for="t in tournaments"
-        :key="t.id"
-        :to="{ name: 'tournament', params: { id: t.id } }"
-        class="block"
-      >
-        <Card class="py-0 transition-colors hover:bg-muted/50">
-          <CardContent class="flex flex-wrap items-center gap-4 py-4">
-            <TrophyIcon class="size-5 text-amber-500" />
-            <div class="min-w-0 flex-1">
-              <p class="truncate font-medium">{{ t.name }}</p>
-              <p class="text-xs text-muted-foreground">
-                Inscrição {{ t.entry_fee }} {{ currency }} · {{ tournamentTime(t) }} · campeão
-                recebe {{ t.prizes.champion }} {{ currency }}
-                <template v-if="t.winner"> · venceu {{ t.winner.name }}</template>
-              </p>
+      <ul class="grid grid-cols-1 gap-7 sm:grid-cols-2 xl:grid-cols-3">
+        <li
+          v-for="(t, i) in tournaments"
+          :key="t.id"
+          class="cartaz relative"
+          :style="{ transform: `rotate(${TILT[i % TILT.length]}deg)`, '--delay': `${delayOf(i)}s` }"
+        >
+          <!-- Pionés -->
+          <span
+            class="pione absolute -top-2 left-1/2 z-10 size-4 -translate-x-1/2 rounded-full bg-[radial-gradient(circle_at_35%_30%,#f08a6c,#b8432c)] shadow-[0_2px_3px_rgba(0,0,0,.35)]"
+          />
+          <article class="overflow-hidden bg-card shadow-[0_8px_16px_rgba(40,25,10,.3)]">
+            <div class="azulejos relative h-16 border-b-[3px] border-primary">
+              <ResultStamp
+                :kind="TOURNAMENT_STATUS[t.status].kind"
+                class="absolute top-3 right-3 bg-card/95 text-[11px]"
+              >
+                {{ TOURNAMENT_STATUS[t.status].label }}
+              </ResultStamp>
             </div>
-            <span class="flex items-center gap-1 text-sm text-muted-foreground">
-              <UsersIcon class="size-4" /> {{ t.players_count }}/{{ t.max_players }}
-            </span>
-            <Badge :variant="TOURNAMENT_STATUS[t.status].variant">
-              {{ TOURNAMENT_STATUS[t.status].label }}
-            </Badge>
-          </CardContent>
-        </Card>
-      </RouterLink>
+            <div class="px-5 pt-4 pb-5 text-center">
+              <p class="font-heading text-xs font-bold tracking-[.12em] text-brick uppercase">
+                {{ kicker(t) }}
+              </p>
+              <h2 class="mt-1 text-2xl leading-tight font-bold text-primary">{{ t.name }}</h2>
+              <dl class="my-4 grid grid-cols-3 border-y py-3">
+                <div class="flex flex-col-reverse">
+                  <dt class="text-xs text-muted-foreground">jogadores</dt>
+                  <dd class="font-heading text-xl font-bold">
+                    {{ t.players_count }}/{{ t.max_players }}
+                  </dd>
+                </div>
+                <div class="flex flex-col-reverse">
+                  <dt class="text-xs text-muted-foreground">ritmo</dt>
+                  <dd class="font-heading text-xl font-bold">
+                    {{ tournamentTime(t).replace(/ /g, '') }}
+                  </dd>
+                </div>
+                <div class="flex flex-col-reverse">
+                  <dt class="text-xs text-muted-foreground">inscrição</dt>
+                  <dd class="font-heading text-xl font-bold">{{ t.entry_fee }}</dd>
+                </div>
+              </dl>
+              <p class="text-sm text-ink-soft">
+                <template v-if="t.winner">
+                  Campeão: <b>{{ t.winner.name }}</b>
+                </template>
+                <template v-else>
+                  Campeão leva <b>{{ t.prizes.champion }} {{ currency }}</b>
+                </template>
+              </p>
+              <Button class="mt-4" :variant="t.status === 'Open' ? 'default' : 'outline'" as-child>
+                <RouterLink :to="{ name: 'tournament', params: { id: t.id } }">
+                  {{ ACTION[t.status] }}
+                </RouterLink>
+              </Button>
+            </div>
+          </article>
+        </li>
+      </ul>
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Cortiça: fundo areia com pontinhos */
+.cork {
+  background-color: #d9c49b;
+  background-image: radial-gradient(rgb(120 90 50 / 0.25) 1px, transparent 1.2px);
+  background-size: 7px 7px;
+}
+</style>

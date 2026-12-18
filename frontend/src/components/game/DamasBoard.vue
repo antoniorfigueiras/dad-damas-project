@@ -1,9 +1,9 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
-import { CrownIcon } from '@lucide/vue'
 import { COORDS, squareAt } from '@/lib/board'
+import { FRAME_PERCENT, boardById, boardSvg, pieceSvg } from '@/lib/shop'
 import { playSound } from '@/lib/sounds'
-import { BOARD_SKINS, PIECE_SKINS, selectedBoardSkin, selectedPieceSkin } from '@/lib/skins'
+import { useAuthStore } from '@/stores/auth'
 
 const props = defineProps({
   board: { type: Array, required: true },
@@ -11,16 +11,23 @@ const props = defineProps({
   lastMove: { type: Object, default: null },
   flipped: { type: Boolean, default: false },
   interactive: { type: Boolean, default: false },
+  // Jogo com relógio: depois de cada lance ouve-se o botão do relógio
+  clock: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['move'])
 
+// Tabuleiro e peças escolhidos no Perfil (cada um vê os seus); sem sessão, os de sempre
+const authStore = useAuthStore()
+const boardId = computed(() => authStore.user?.custom?.board ?? 'madeira')
+const piecesId = computed(() => authStore.user?.custom?.pieces ?? 'classicas')
+const background = computed(() => boardSvg(boardId.value))
+const numberColor = computed(() => boardById(boardId.value).num)
+const pieceArt = (p) => pieceSvg(piecesId.value, p)
+
 const selected = ref(null)
 const partialPath = ref([])
 const grid = ref(null)
-
-const boardTheme = computed(() => BOARD_SKINS[selectedBoardSkin.value] ?? BOARD_SKINS.nogueira)
-const pieceTheme = computed(() => PIECE_SKINS[selectedPieceSkin.value] ?? PIECE_SKINS.torneada)
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 const nextFrame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))
@@ -88,9 +95,12 @@ const HOP_MS = 330 // cada salto de uma captura
 const STEP_MS = 230 // um lance simples
 const shown = ref([...props.board]) // tabuleiro desenhado
 const flying = ref(null) // { piece, sq, hop, ms }: a peça em movimento
-const taken = ref(new Set()) // capturadas a desaparecer
+const taken = ref(new Set()) // capturadas já tiradas da casa
+const ghosts = ref([]) // capturadas a voar para o lado de quem as apanhou
 const landed = ref(null) // casa onde a peça acabou de pousar
 const promoted = ref(null) // casa onde a peça passou a dama
+const crowning = ref(null) // casa onde está a cair a segunda peça que faz a dama
+const arriving = ref(null) // Map casa -> atraso (ms) das peças a serem arrumadas no início
 let run = 0
 let held = null // lance arrastado à espera da confirmação do servidor
 let heldTimer = null
@@ -106,20 +116,83 @@ function followsFrom(prev, next, move) {
   return sameBoard(expected, next)
 }
 
+// A peça capturada voa para as capturadas de quem a apanhou (data-tray na PlayerBar)
+const CELL = (100 - 2 * FRAME_PERCENT) / 8
+const root = ref(null)
+let ghostId = 0
+function sendAway(sq, piece) {
+  taken.value = new Set([...taken.value, sq])
+  if (reducedMotion()) return
+  const { x, y } = gridPos(sq)
+  const left = FRAME_PERCENT + x * CELL
+  const top = FRAME_PERCENT + y * CELL
+  // Sem barra (replay): sai pelo canto de cima ou de baixo
+  const up = piece.toLowerCase() === (props.flipped ? 'b' : 'w')
+  let toLeft = 96 - CELL
+  let toTop = up ? -9 : 103
+  const tray = document.querySelector(`[data-tray="${piece.toLowerCase() === 'w' ? 'b' : 'w'}"]`)
+  const box = root.value?.getBoundingClientRect()
+  const r = tray?.getBoundingClientRect()
+  if (box?.width && r?.width) {
+    toLeft = ((r.right - 7 - box.left) / box.width) * 100 - CELL / 2
+    toTop = ((r.top + r.height / 2 - box.top) / box.width) * 100 - CELL / 2
+  }
+  const ghost = {
+    id: ++ghostId,
+    piece,
+    style: {
+      left: `${left}%`,
+      top: `${top}%`,
+      width: `${CELL}%`,
+      '--tx': `${((toLeft - left) / CELL) * 100}%`,
+      '--ty': `${((toTop - top) / CELL) * 100}%`,
+    },
+  }
+  ghosts.value = [...ghosts.value, ghost]
+  setTimeout(() => (ghosts.value = ghosts.value.filter((g) => g.id !== ghost.id)), 700)
+}
+
 function showNow(board) {
   flying.value = null
   taken.value = new Set()
   shown.value = [...board]
 }
 
+const CROWN_MS = 420 // a segunda peça a cair, na promoção
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+
 function settle(sq, prevPiece, nextPiece) {
   landed.value = sq
   setTimeout(() => landed.value === sq && (landed.value = null), 250)
+  if (props.clock) playSound('clock', 0.15)
   if (!isKing(prevPiece) && isKing(nextPiece)) {
-    promoted.value = sq
-    playSound('promote')
-    setTimeout(() => promoted.value === sq && (promoted.value = null), 700)
+    if (reducedMotion()) return playSound('promote')
+    // Como no tabuleiro a sério: cai outra peça por cima e as duas fazem a dama
+    crowning.value = sq
+    setTimeout(() => {
+      if (crowning.value !== sq) return
+      crowning.value = null
+      playSound('move')
+      playSound('promote', 0.05)
+      promoted.value = sq
+      setTimeout(() => promoted.value === sq && (promoted.value = null), 700)
+    }, CROWN_MS)
   }
+}
+
+// Início do jogo: as peças vão sendo postas nas casas, da última fila de cada lado para a frente
+function arrange() {
+  if (reducedMotion()) return
+  const delays = new Map()
+  shown.value.forEach((piece, sq) => {
+    if (!piece) return
+    const [r, c] = COORDS[sq]
+    const row = piece.toLowerCase() === 'w' ? r : 7 - r
+    delays.set(sq, row * 150 + c * 18)
+  })
+  arriving.value = delays
+  playSound('setup')
+  setTimeout(() => arriving.value === delays && (arriving.value = null), 1400)
 }
 
 watch(
@@ -145,7 +218,7 @@ watch(
     if (!prev || !followsFrom(prev, next, move)) return showNow(next)
     const piece = prev[move.from]
     const capture = move.captured?.length > 0
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (reducedMotion()) {
       playSound(capture ? 'capture' : 'move')
       showNow(next)
       return settle(move.to, piece, next[move.to])
@@ -165,7 +238,7 @@ watch(
       await sleep(ms)
       if (id !== run) return
       playSound(capture ? 'capture' : 'move')
-      if (move.captured?.[i]) taken.value = new Set([...taken.value, move.captured[i]])
+      if (move.captured?.[i]) sendAway(move.captured[i], prev[move.captured[i]])
     }
     await sleep(120)
     if (id !== run) return
@@ -187,6 +260,7 @@ function send(move, dragged) {
     // Fica já na casa de destino; se o servidor recusar, volta (cancelPending)
     const board = [...shown.value]
     const piece = board[move.from]
+    move.captured.forEach((sq) => board[sq] && sendAway(sq, board[sq]))
     board[move.from] = null
     move.captured.forEach((sq) => (board[sq] = null))
     board[move.to] = piece
@@ -205,7 +279,7 @@ function cancelPending() {
   clearTimeout(heldTimer)
   showNow(props.board)
 }
-defineExpose({ cancelPending })
+defineExpose({ cancelPending, arrange })
 
 // Escolhe a casa de destino (o próximo salto ou logo a casa final); devolve se serviu
 function chooseTarget(sq, dragged = false) {
@@ -291,16 +365,12 @@ function onPointerCancel() {
   drag.value = null
 }
 
-function pieceClass(p) {
-  const white = p === 'w' || p === 'W'
-  return white ? pieceTheme.value.white : pieceTheme.value.black
-}
-
 function squareClass(cell) {
-  if (!cell.sq) return boardTheme.value.light
-  const classes = [boardTheme.value.dark]
-  if (lastMoveSquares.value.has(cell.sq)) classes.push('ring-4 ring-inset ring-yellow-300/50')
-  if (selected.value === cell.sq) classes.push('ring-4 ring-inset ring-sky-400')
+  if (!cell.sq) return ''
+  const classes = []
+  if (selected.value === cell.sq) classes.push('shadow-[inset_0_0_0_3px_#7fb6e6]')
+  else if (lastMoveSquares.value.has(cell.sq))
+    classes.push('shadow-[inset_0_0_0_3px_rgba(240,200,90,.65)]')
   if (props.interactive && movablePieces.value.has(cell.sq) && partialPath.value.length === 0)
     classes.push('cursor-grab touch-none')
   if (nextTargets.value.has(cell.sq) || finalTargets.value.has(cell.sq))
@@ -310,13 +380,16 @@ function squareClass(cell) {
 </script>
 
 <template>
+  <!-- O desenho do tabuleiro (moldura e casas) por baixo; as casas do jogo, transparentes, por cima -->
   <div
-    class="relative aspect-square w-full overflow-hidden rounded-xl border-[10px] shadow-lg ring-1 ring-black/15 select-none"
-    :class="boardTheme.frame"
+    ref="root"
+    class="relative aspect-square w-full rounded-[5px] shadow-[0_14px_28px_rgba(60,35,15,.3)] select-none"
   >
+    <div class="absolute inset-0" aria-hidden="true" v-html="background" />
     <div
       ref="grid"
-      class="relative grid h-full w-full grid-cols-8 grid-rows-8"
+      class="absolute grid grid-cols-8 grid-rows-8 overflow-hidden"
+      :style="{ inset: `${FRAME_PERCENT}%` }"
       :class="drag ? 'cursor-grabbing' : ''"
       @pointerdown="onPointerDown"
       @pointermove="onPointerMove"
@@ -332,33 +405,39 @@ function squareClass(cell) {
         >
           <span
             v-if="cell.sq"
-            class="pointer-events-none absolute top-0 left-0.5 text-[9px]"
-            :class="boardTheme.numColor"
+            class="pointer-events-none absolute top-px left-1 text-[9px]"
+            :style="{ color: numberColor }"
           >
             {{ cell.sq }}
           </span>
 
           <div
             v-if="cell.sq && shown[cell.sq]"
-            class="flex size-[78%] items-center justify-center rounded-full border-2 transition duration-200"
+            class="size-[78%] rounded-full transition duration-200"
             :class="[
-              pieceClass(shown[cell.sq]),
               selected === cell.sq && !drag ? '-translate-y-1 scale-110' : '',
               drag?.sq === cell.sq ? 'opacity-30' : '',
               pendingCaptures.has(cell.sq) ? 'opacity-40' : '',
-              taken.has(cell.sq) ? 'piece-taken' : '',
+              taken.has(cell.sq) ? 'opacity-0' : '',
               landed === cell.sq ? 'piece-landed' : '',
+              promoted === cell.sq ? 'piece-promoted' : '',
+              arriving?.has(cell.sq) ? 'piece-arrive' : '',
               interactive && movablePieces.has(cell.sq) && !selected
                 ? 'ring-2 ring-sky-300 hover:-translate-y-0.5'
                 : '',
             ]"
-          >
-            <CrownIcon
-              v-if="isKing(shown[cell.sq])"
-              class="size-1/2"
-              :class="promoted === cell.sq ? 'crown-pop' : ''"
-            />
-          </div>
+            :style="
+              arriving?.has(cell.sq) ? { animationDelay: `${arriving.get(cell.sq)}ms` } : null
+            "
+            v-html="pieceArt(crowning === cell.sq ? shown[cell.sq].toLowerCase() : shown[cell.sq])"
+          />
+          <!-- A segunda peça a cair por cima, na promoção -->
+          <div
+            v-if="crowning === cell.sq && shown[cell.sq]"
+            class="piece-crown-drop pointer-events-none absolute size-[78%] rounded-full"
+            :style="{ animationDuration: `${CROWN_MS}ms` }"
+            v-html="pieceArt(shown[cell.sq].toLowerCase())"
+          />
 
           <div
             v-else-if="nextTargets.has(cell.sq)"
@@ -387,12 +466,11 @@ function squareClass(cell) {
       >
         <div
           :key="flying.hop"
-          class="flex size-[78%] items-center justify-center rounded-full border-2"
-          :class="[pieceClass(flying.piece), flying.hop ? 'piece-hop' : '']"
+          class="size-[78%] rounded-full"
+          :class="flying.hop ? 'piece-hop' : ''"
           :style="{ animationDuration: `${flying.ms}ms` }"
-        >
-          <CrownIcon v-if="isKing(flying.piece)" class="size-1/2" />
-        </div>
+          v-html="pieceArt(flying.piece)"
+        />
       </div>
 
       <!-- Peça a ser arrastada -->
@@ -401,13 +479,18 @@ function squareClass(cell) {
         class="pointer-events-none absolute z-20 flex size-[12.5%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
         :style="{ left: `${drag.x}%`, top: `${drag.y}%` }"
       >
-        <div
-          class="flex size-[86%] items-center justify-center rounded-full border-2 drop-shadow-xl"
-          :class="pieceClass(drag.piece)"
-        >
-          <CrownIcon v-if="isKing(drag.piece)" class="size-1/2" />
-        </div>
+        <div class="size-[86%] rounded-full drop-shadow-xl" v-html="pieceArt(drag.piece)" />
       </div>
+    </div>
+
+    <!-- Capturadas a voar (fora da grelha, para poderem sair do tabuleiro) -->
+    <div
+      v-for="g in ghosts"
+      :key="g.id"
+      class="piece-away pointer-events-none absolute z-30 flex aspect-square items-center justify-center"
+      :style="g.style"
+    >
+      <div class="size-[78%] rounded-full" v-html="pieceArt(g.piece)" />
     </div>
   </div>
 </template>
@@ -430,17 +513,21 @@ function squareClass(cell) {
   }
 }
 
-/* Peça capturada: incha um pouco e some */
-.piece-taken {
-  animation: taken 260ms ease-in forwards;
+/* Peça capturada: levanta e voa para o lado de quem a apanhou */
+.piece-away {
+  animation: away 650ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
 }
-@keyframes taken {
+@keyframes away {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
   30% {
-    transform: scale(1.12);
+    transform: translate(calc(var(--tx) * 0.15), calc(var(--ty) * 0.15 - 25%)) scale(1.15);
+    filter: drop-shadow(0 12px 8px rgb(0 0 0 / 0.35));
   }
   100% {
-    transform: scale(0.2);
-    opacity: 0;
+    transform: translate(var(--tx), var(--ty)) scale(0.25);
+    opacity: 0.3;
   }
 }
 
@@ -454,24 +541,54 @@ function squareClass(cell) {
   }
 }
 
-/* Promoção: a coroa aparece a rodar */
-.crown-pop {
-  animation: crown 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
+/* Promoção: a peça cresce com um brilho dourado e volta ao tamanho */
+.piece-promoted {
+  animation: promoted 600ms cubic-bezier(0.34, 1.56, 0.64, 1);
 }
-@keyframes crown {
-  0% {
-    transform: scale(0) rotate(-90deg);
+@keyframes promoted {
+  40% {
+    transform: scale(1.25);
+    filter: drop-shadow(0 0 10px rgb(240 200 90 / 0.9));
   }
-  100% {
-    transform: scale(1) rotate(0);
+}
+
+/* Promoção: a segunda peça cai de cima e fica por cima da primeira */
+.piece-crown-drop {
+  animation: crown-drop ease-in both;
+}
+@keyframes crown-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-35%) scale(1.45);
+    filter: drop-shadow(0 16px 10px rgb(0 0 0 / 0.35));
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-7%) scale(1);
+    filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.35));
+  }
+}
+
+/* Início do jogo: cada peça desce para a sua casa */
+.piece-arrive {
+  animation: arrive 260ms ease-out backwards;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-28%) scale(1.3);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .piece-crown-drop,
+  .piece-arrive,
   .piece-hop,
-  .piece-taken,
+  .piece-away,
   .piece-landed,
-  .crown-pop {
+  .piece-promoted {
     animation: none;
   }
 }

@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Database\Factories\UserFactory;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -28,6 +29,8 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasApiTokens, SoftDeletes;
 
+    protected $appends = ['tester'];
+
     protected function casts(): array
     {
         return [
@@ -45,9 +48,32 @@ class User extends Authenticatable
         return $this->hasMany(CoinTransaction::class);
     }
 
+    // Está a jogar um jogo gravado que ainda não terminou? (usado ao apagar contas)
+    public function isPlaying(): bool
+    {
+        return Game::where('status', 'Playing')
+            ->where(fn ($q) => $q->where('player1_user_id', $this->id)->orWhere('player2_user_id', $this->id))
+            ->exists();
+    }
+
+    // Inscrito num torneio por começar, ou ainda em prova num torneio a decorrer
+    public function isInActiveTournament(): bool
+    {
+        return TournamentPlayer::where('user_id', $this->id)
+            ->whereNull('eliminated_round')
+            ->whereHas('tournament', fn ($q) => $q->whereIn('status', ['Open', 'Running']))
+            ->exists();
+    }
+
     public function isAdmin(): bool
     {
         return $this->type === 'A';
+    }
+
+    // Conta de teste (config/games.php)
+    protected function tester(): Attribute
+    {
+        return Attribute::get(fn () => in_array($this->email, config('games.test_accounts'), true));
     }
 
     public function gamesAsPlayer1(): HasMany

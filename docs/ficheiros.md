@@ -33,7 +33,7 @@ Para que serve cada ferramenta que usámos e o que faz cada ficheiro do projeto.
 | axios | os pedidos à API |
 | socket.io-client | a ligação ao servidor WS |
 | Tailwind CSS 4 | o estilo das páginas |
-| shadcn-vue (com reka-ui, class-variance-authority e cn) | os componentes base: botões, cartões, tabelas, campos, avatar |
+| shadcn-vue (com reka-ui, class-variance-authority e cn) | os componentes base: botões, cartões, campos, avatar, avisos |
 | tw-animate-css | as animações de entrada das páginas e dos cartões |
 | @lucide/vue | os ícones |
 | @vueuse/core | a janela de escolher ficheiro, na foto de perfil |
@@ -52,8 +52,8 @@ Para que serve cada ferramenta que usámos e o que faz cada ficheiro do projeto.
 ### Serviços de fora
 | Serviço | Para que o usamos |
 |---|---|
-| Gateway de pagamentos da cadeira | compras e levantamentos de Peões (`https://dad-payments-api.vercel.app`) |
-| Google Fonts | as letras Fraunces e Instrument Sans |
+| Gateway de pagamentos da cadeira | compras e levantamentos de Coroas (`https://dad-payments-api.vercel.app`) |
+| Google Fonts | as letras Source Serif 4, Source Sans 3, JetBrains Mono e Kalam |
 
 ---
 
@@ -64,7 +64,6 @@ Para que serve cada ferramenta que usámos e o que faz cada ficheiro do projeto.
 | `README.md` | apresentação curta e arranque rápido |
 | `justfile` | atalhos do `just` para build, push e deploy |
 | `database_schema.png` | o esquema da base de dados de que partimos |
-| `UploadKubernet.md` | apontamentos com os comandos de build e push (os mesmos do `justfile`) |
 | `docs/` | esta documentação |
 | `deployment/` | Dockerfiles e ficheiros do Kubernetes (ver a secção 6) |
 
@@ -80,6 +79,7 @@ Recebem os pedidos, validam os dados e respondem. O trabalho mais pesado está n
 | `AuthController.php` | registo, login e logout. Uma conta bloqueada não entra |
 | `UserController.php` | o próprio perfil: ver, mudar dados e password, foto, apagar a conta |
 | `WalletController.php` | saldo, transações, compras e levantamentos |
+| `ShopController.php` | a loja: catálogo, compras e o tabuleiro e as peças em uso |
 | `GameController.php` | lista de jogos (com filtros) e detalhe de um jogo com os lances, para o replay. Os jogos casuais só os veem os dois jogadores |
 | `MatchController.php` | consulta da tabela `matches` (vinha do esquema inicial) |
 | `TournamentController.php` | lista, detalhe, inscrição e, para o administrador, criar, começar, cancelar e dar vitória por falta de comparência |
@@ -92,21 +92,23 @@ A lógica do dinheiro e dos resultados está aqui, e não nos controllers. O see
 
 | Ficheiro | O que faz |
 |---|---|
-| `Wallet.php` | creditar e debitar Peões. Cada movimento fica registado e o saldo nunca fica negativo, mesmo com dois pedidos ao mesmo tempo |
+| `Wallet.php` | creditar e debitar Coroas. Cada movimento fica registado e o saldo nunca fica negativo, mesmo com dois pedidos ao mesmo tempo |
 | `PaymentGateway.php` | valida as referências (MB WAY, PayPal, IBAN, MB, Visa) e fala com o gateway da cadeira |
 | `GameService.php` | início e fim dos jogos: cobra inscrições, paga prémios, devolve no empate, calcula o Elo. O fim só é tratado uma vez |
 | `TournamentService.php` | inscrições, sorteio do quadro, avanço dos vencedores, repetição nos empates e prémios |
+| `Shop.php` | o que cada jogador tem, o preço dos pacotes e as compras (débito e artigos na mesma transação) |
 
 ### Outros ficheiros da API
 | Ficheiro | O que faz |
 |---|---|
 | `app/Http/Middleware/EnsureUserIsAdmin.php` | só deixa passar administradores |
 | `app/Http/Middleware/VerifyWsToken.php` | só deixa passar o servidor WS (confirma o `WS_API_TOKEN`) |
-| `app/Exceptions/InsufficientCoinsException.php` | erro "X não tem N Peões para a inscrição." |
+| `app/Exceptions/InsufficientCoinsException.php` | erro "X não tem N Coroas para a inscrição." |
 | `app/Exceptions/PaymentFailedException.php` | erro quando o gateway recusa ou não responde |
-| `app/Models/` | um modelo por tabela: `User`, `Game`, `GameMatch`, `CoinTransaction`, `Tournament`, `TournamentPlayer`, `TournamentMatch` |
+| `app/Models/` | um modelo por tabela: `User`, `Game`, `GameMatch`, `CoinTransaction`, `Tournament`, `TournamentPlayer`, `TournamentMatch`, `UserItem` |
 | `config/games.php` | Elo, rating mínimo, inscrição e prémio dos competitivos, tamanhos e prémios dos torneios |
-| `config/wallet.php` | moeda, Peões por euro, taxa, limites e endereço do gateway |
+| `config/wallet.php` | moeda, Coroas por euro, taxa, limites e endereço do gateway |
+| `config/shop.php` | os artigos da loja com o preço e os pacotes com o desconto |
 | `config/services.php` | onde se lê o `WS_API_TOKEN` |
 | `routes/api.php` | todas as rotas da API |
 | `database/migrations/` | as tabelas (ver abaixo) |
@@ -126,15 +128,17 @@ Todas começam por `/api`.
 | Com sessão (carteira) | `GET /wallet`, `GET /wallet/transactions`, `POST /wallet/purchases`, `POST /wallet/withdrawals` |
 | Com sessão (jogos) | `GET /games`, `GET /games/{id}`, `GET /matches`, `GET /matches/{id}` |
 | Com sessão (torneios) | `POST` e `DELETE /tournaments/{id}/registration` |
+| Com sessão (loja) | `GET /shop`, `POST /shop/purchases`, `PUT /users/me/collection` |
 | Administrador | `POST /tournaments`, `POST /tournaments/{id}/start`, `POST /tournaments/{id}/cancel`, `POST /tournament-matches/{id}/walkover` |
 | Só o servidor WS | `GET /ws/users/{id}`, `GET /ws/tournament-matches/{id}`, `POST /ws/games`, `POST /ws/games/{id}/end`, `POST /ws/games/interrupt` |
 
 ### Tabelas
 | Tabela | O que guarda |
 |---|---|
-| `users` | contas: tipo (A administrador, P jogador), nickname, foto, bloqueado, saldo de Peões, rating. As contas apagadas ficam marcadas (soft delete), para o histórico dos outros não se estragar |
+| `users` | contas: tipo (A administrador, P jogador), nickname, foto, bloqueado, saldo de Coroas, rating. As contas apagadas ficam marcadas (soft delete), para o histórico dos outros não se estragar |
 | `games` | cada jogo: jogadores (`player1` joga de Brancas), modo, ritmo, abertura, resultado, motivo, lances, capturas, inscrição e variação de rating |
-| `coin_transactions` | cada movimento de Peões: tipo, estado, euros, método e referência de pagamento, jogo ou torneio a que se refere |
+| `user_items` | o que cada jogador comprou na loja (ex.: `board:azulejo`) e a transação em que pagou |
+| `coin_transactions` | cada movimento de Coroas: tipo (inclui `Shop`, as compras na loja), estado, euros, método e referência de pagamento, jogo ou torneio a que se refere |
 | `tournaments` | torneios: inscrição, tamanho, ritmo, estado, vencedor |
 | `tournament_players` | inscritos em cada torneio: ronda em que saíram, posição final, prémio |
 | `tournament_matches` | encontros do quadro: ronda, posição, jogadores, vencedor, jogo, repetições |
@@ -152,7 +156,7 @@ Todas começam por `/api`.
 | `api.js` | faz os pedidos à API. Nunca lança erro, devolve sempre `{ ok, status, data }` |
 | `events/connection.js` | quando alguém se liga: confirma o token na API, mantém a lista de quem está online |
 | `events/chat.js` | o chat privado entre jogadores |
-| `events/game.js` | tudo o que é jogo: lobby, criar e entrar, lances, relógios, empates, desistências, abandono, espectadores, chat do jogo, revanche, desafios e torneios |
+| `events/game.js` | tudo o que é jogo: lobby, criar e entrar, lances, relógios, empates, desistências, abandono, espectadores, chat do jogo, desforra, desafios e torneios |
 | `game/engine.js` | o motor das regras da FPD. Não depende de nada: recebe uma posição e devolve os lances legais e a posição seguinte |
 | `game/bot.js` | o bot (minimax com cortes alfa-beta, 4 níveis) |
 | `game/openings.js` | as 43 aberturas a 2 lances e as 301 a 3 lances da FPD, e o código que as joga |
@@ -176,7 +180,7 @@ Todas começam por `/api`.
 | `game:move` | jogar um lance |
 | `game:resign`, `game:draw-offer`, `game:draw-answer` | desistir e propor ou responder a empate |
 | `game:chat` | mensagem no chat do jogo |
-| `game:rematch`, `game:challenge`, `game:decline` | revanche, desafio e recusar um convite |
+| `game:rematch`, `game:challenge`, `game:decline` | desforra, desafio e recusar um convite |
 | `game:tournament`, `game:leave` | abrir o jogo de um encontro do torneio e largar o lugar |
 | `game:state`, `game:ended` | o servidor manda o estado do jogo e o resultado |
 | `game:player-away`, `game:player-back` | um jogador saiu ou voltou |
@@ -191,13 +195,13 @@ Todas começam por `/api`.
 |---|---|
 | `game/LobbyPage.vue` | Jogar |
 | `game/GamePage.vue` | o jogo |
-| `chat/ChatPage.vue` | Chat |
 | `tournaments/TournamentsPage.vue` | lista de torneios |
 | `tournaments/TournamentPage.vue` | um torneio |
 | `history/HistoryPage.vue` | Histórico |
 | `history/ReplayPage.vue` | replay de um jogo |
 | `wallet/WalletPage.vue` | Carteira |
 | `profile/ProfilePage.vue` | Perfil |
+| `shop/ShopPage.vue` | Loja (a papelaria) |
 | `auth/LoginPage.vue`, `auth/RegisterPage.vue` | Entrar e Criar conta |
 | `NotFoundPage.vue` | Página não encontrada |
 
@@ -208,26 +212,41 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 |---|---|
 | `layout/NavBar.vue` | a barra de cima |
 | `layout/AppLogo.vue` | o logótipo |
+| `layout/AppFooter.vue` | o rodapé com a faixa de calçada |
+| `layout/PageHeader.vue` | o título da página numa placa, com o texto ao lado |
+| `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
+| `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
+| `layout/EmptyState.vue` | o desenho das páginas vazias: mesa de café (lobby), folha de jogo (histórico), quadro sem cartazes (torneios) |
+| `layout/CoinIcon.vue` | a moeda das Coroas |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
-| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto |
-| `game/PlayerBar.vue` | nome, rating e relógio de cada jogador |
-| `game/MoveHistory.vue` | a lista de lances (no jogo e no replay) |
-| `game/GameChat.vue` | o chat do jogo |
+| `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
+| `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
+| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a voar para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
+| `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
+| `game/ChessClock.vue` | o relógio de xadrez com os dois tempos e a bandeira que cai quando acaba o tempo |
+| `game/PlayerBar.vue` | foto, nome, rating e peças capturadas de cada jogador (e o relógio, no telemóvel) |
+| `game/BotFace.vue` | a cara de cada bot do café, do nível 1 ao 4 |
+| `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay): o lance novo escrito letra a letra e uma coroa nos lances de dama |
+| `game/GameChat.vue` | a conversa do jogo |
 | `game/GameResult.vue` | o cartão de resultado no fim do jogo |
 | `chat/ChatUserList.vue` | lista de jogadores online |
-| `chat/ChatWindow.vue` | a conversa com um jogador |
+| `chat/ChatDock.vue` | as conversas no canto de todas as páginas: barra, lista, janelas, bolhas e, no telemóvel, o ecrã inteiro |
+| `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
 | `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
-| `ui/` | os componentes base do shadcn-vue (botão, cartão, tabela, campo, avatar, …) |
+| `shop/ShopShelf.vue` | uma prateleira da loja, que se arrasta para o lado |
+| `shop/MyCollection.vue` | A minha coleção, no Perfil: escolher o tabuleiro e as peças, e ver como fica |
+| `shop/ShopArticle.vue` | um artigo da montra: caixa, saco, cassete ou embrulho, com a etiqueta do preço |
+| `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos) |
 
 ### Stores (`stores/`)
 | Ficheiro | O que guarda |
 |---|---|
 | `auth.js` | a sessão: token, utilizador, login, registo, perfil. Guarda o token no browser para aguentar um F5 |
-| `socket.js` | a ligação ao servidor WS, quem está online e o chat privado |
+| `socket.js` | a ligação ao servidor WS, quem está online, o chat privado e as conversas abertas no canto |
 | `game.js` | o jogo atual, o lobby, o nome de convidado, os convites e o chat do jogo |
 | `wallet.js` | saldo e transações; atualiza o saldo da barra de cima |
 | `settings.js` | as regras públicas que vêm da API (moeda, inscrição, prémio) |
-| `counter.js` | exemplo que veio com o Vite; não é usado |
+| `shop.js` | a loja: o que há, o que se tem, comprar e escolher o tabuleiro e as peças |
 
 ### Ajudas (`lib/`)
 | Ficheiro | O que faz |
@@ -235,11 +254,16 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `api.js` | o axios já com o endereço da API e o token |
 | `gameClient.js` | enviar eventos ao servidor WS com resposta, os ritmos, os nomes dos modos, das aberturas e dos motivos de fim |
 | `board.js` | a numeração das casas do tabuleiro |
+| `shop.js` | os nomes e os desenhos (SVG) dos tabuleiros e das peças, e as músicas da loja |
 | `replay.js` | refaz as posições de um jogo a partir dos lances guardados |
+| `countUp.js` | o saldo de Coroas a contar até ao valor novo |
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
 | `payments.js` | os métodos de pagamento e a validação das referências |
 | `tournaments.js` | estados, tamanhos e nomes das rondas dos torneios |
-| `sounds.js` | os sons do jogo e o botão para os desligar |
+| `sounds.js` | os sons do jogo, da mensagem nova, das moedas, dos pionés, do relógio, da sineta, do carimbo, da bandeira, do lápis, da caixa registadora e do rádio a sintonizar, o volume e o botão para os desligar |
+| `title.js` | o título do separador: mensagens por ler e "A tua vez" |
+| `radio.js` | a música da Telefonia: lista de faixas (mais as compradas na loja), um só leitor para o site todo, volume, baixar durante o jogo |
+| `ambience.js` | os sons de ambiente: a lista, um só leitor que começa num ponto ao acaso da gravação, volume |
 | `avatar.js` | o endereço da foto de cada jogador |
 | `utils.js` | juntar classes CSS |
 
@@ -248,7 +272,9 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 |---|---|
 | `main.js` | arranca o site; primeiro recupera a sessão, depois mostra as páginas |
 | `App.vue` | a moldura: barra de cima, página atual e os avisos |
-| `index.css` | as cores, as letras e o padrão de azulejo |
+| `index.css` | as cores, as letras, o padrão de azulejo e os avisos em bilhete |
+| `../public/audio/musica/` | as faixas de guitarra portuguesa e as 8 músicas da loja, `loja-01` a `loja-08` (AAC, 64 kbps) |
+| `../public/audio/ambiente/` | os 5 ambientes, 2 horas cada (AAC mono, 32 kbps, -26 LUFS) |
 | `router/index.js` | as rotas e quais pedem sessão |
 | `../.env.development`, `../.env.production` | os endereços da API e do servidor WS, no PC e no cluster |
 | `../nginx.conf` | o servidor web dentro da imagem do site |
@@ -266,6 +292,5 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `kubernetes-ws.yml` | o servidor WS, que vai buscar o `WS_API_TOKEN` ao secret |
 | `kubernetes-vue.yml` | o site |
 | `kubernetes-ingress.yml` | os endereços `web-`, `api-` e `ws-dad-group-37-172.22.21.253.sslip.io` |
-| `extra_examples/kubernetes-mysql.yml` | exemplo com MySQL que veio no projeto de partida; não é usado |
 
 Os passos de deploy estão no [`guia.md`](guia.md), secção 3.

@@ -9,7 +9,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            // Saldo em Peões (moeda virtual da plataforma)
+            // Saldo em Coroas (moeda virtual da plataforma)
             $table->unsignedInteger('coins_balance')->default(0);
         });
 
@@ -21,7 +21,7 @@ return new class extends Migration
             $table->enum('type', ['Purchase', 'Withdrawal', 'EntryFee', 'Prize', 'Refund', 'Bonus']);
             $table->enum('status', ['Pending', 'Completed', 'Failed'])->default('Completed');
 
-            // Peões: positivo = crédito, negativo = débito
+            // Coroas: positivo = crédito, negativo = débito
             $table->integer('coins');
 
             // Só para Purchase e Withdrawal

@@ -71,7 +71,7 @@ export async function tournamentMatch(matchId) {
 // Devolve { ok, apiGameId } ou { ok: false, error, userId } (userId = jogador sem saldo)
 export async function gameStarted(game) {
   if (!isRegisteredGame(game)) return { ok: true, apiGameId: null };
-  // Competitivos e torneios só começam se ficarem gravados (há Peões e rating em jogo)
+  // Competitivos e torneios só começam se ficarem gravados (há Coroas e rating em jogo)
   const ranked = game.mode !== 'casual';
   if (!hasServiceToken()) return ranked ? { ok: false, error: RANKED_UNAVAILABLE } : { ok: true, apiGameId: null };
 
@@ -93,6 +93,8 @@ export async function gameStarted(game) {
   if (res.status === 422 && res.data?.user_id) {
     return { ok: false, error: res.data.message, userId: res.data.user_id };
   }
+  // Ponto 18: a plataforma está em manutenção (a API explica porquê)
+  if (res.status === 503 && res.data?.maintenance) return { ok: false, error: res.data.message };
   if (game.mode === 'tournament' && res.data?.message) return { ok: false, error: res.data.message };
   if (ranked) return { ok: false, error: RANKED_UNAVAILABLE };
 

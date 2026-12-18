@@ -1,7 +1,10 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import { toast } from 'vue-sonner'
+import router from '@/router'
 import { api, setApiToken } from '@/lib/api'
-import { useSocketStore } from './socket'
+import { socket, useSocketStore } from './socket'
+import { useShopStore } from './shop'
 import { useWalletStore } from './wallet'
 
 const TOKEN_KEY = 'damas-token'
@@ -28,12 +31,26 @@ export const useAuthStore = defineStore('auth', () => {
     setApiToken(null)
     localStorage.removeItem(TOKEN_KEY)
     useWalletStore().reset()
+    useShopStore().reset()
   }
 
   // Token revoked or account deleted: the API answers 401 and we log out here too
   api.interceptors.response.use(undefined, (error) => {
     if (error.response?.status === 401 && token.value) clearSession()
     return Promise.reject(error)
+  })
+
+  // Conta bloqueada ou apagada por um administrador: o servidor WS avisa antes de desligar o socket.
+  // Termina a sessão aqui, mostra o motivo e vai para o login (ponto 17)
+  socket.on('account-blocked', ({ reason } = {}) => {
+    if (!token.value) return
+    clearSession()
+    toast.error(
+      reason === 'deleted'
+        ? 'A tua conta foi apagada por um administrador.'
+        : 'A tua conta foi bloqueada por um administrador.',
+    )
+    router.push({ name: 'login' })
   })
 
   async function login(credentials) {

@@ -30,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
     'player1_rating_change',
     'player2_rating_change',
     'tournament_match_id',
+    'platform_fee_percent',
 ])]
 class Game extends Model
 {
@@ -46,6 +47,7 @@ class Game extends Model
             'player2_captures' => 'integer',
             'total_moves' => 'integer',
             'entry_fee' => 'integer',
+            'platform_fee_percent' => 'integer',
             'player1_rating_change' => 'integer',
             'player2_rating_change' => 'integer',
             'moves_notation' => 'array',

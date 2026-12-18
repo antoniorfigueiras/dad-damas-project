@@ -1,95 +1,121 @@
 <script setup>
-import { computed, onMounted } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { TrophyIcon } from '@lucide/vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
+import CoinIcon from '@/components/layout/CoinIcon.vue'
+import TelefoniaPanel from '@/components/layout/TelefoniaPanel.vue'
 import UserAvatar from '@/components/layout/UserAvatar.vue'
+import { Button } from '@/components/ui/button'
+import { useCountUp } from '@/lib/countUp'
+import { playSound } from '@/lib/sounds'
 import { useAuthStore } from '@/stores/auth'
-import { useSocketStore } from '@/stores/socket'
-import { useSettingsStore } from '@/stores/settings'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
-const socketStore = useSocketStore()
-const settingsStore = useSettingsStore()
 
 const user = computed(() => (authStore.isLoggedIn ? authStore.user : null))
-const currency = computed(() => settingsStore.settings?.currency ?? 'Peões')
+const balance = useCountUp(() => user.value?.coins_balance)
+
+// Moedas a cair quando o saldo sobe, uma moeda quando desce (não ao entrar na conta;
+// na loja toca a caixa registadora)
+watch(
+  () => user.value?.coins_balance,
+  (to, from) => {
+    if (to < from && route.path === '/shop') return
+    if (typeof to === 'number' && typeof from === 'number' && to !== from) {
+      playSound(to > from ? 'coins' : 'coin')
+    }
+  },
+)
 
 const links = computed(() => [
-  { to: '/lobby', label: 'Jogar' },
+  { to: '/lobby', label: 'Jogar', also: '/game' },
   { to: '/tournaments', label: 'Torneios' },
-  { to: '/rules', label: 'Regras' },
-  { to: '/chat', label: 'Chat', count: socketStore.unreadTotal },
+  { to: '/ranking', label: 'Ranking' },
   ...(user.value?.type === 'P'
     ? [
         { to: '/history', label: 'Histórico' },
         { to: '/wallet', label: 'Carteira' },
+        { to: '/shop', label: 'Loja' },
       ]
     : []),
+  // Administração: só para administradores (pontos 17–20)
+  ...(user.value?.type === 'A' ? [{ to: '/admin', label: 'Administração' }] : []),
 ])
 
-const isActive = (link) => route.path.startsWith(link.to)
+// Dentro de um jogo, o separador ativo é o Jogar
+const isActive = (link) =>
+  route.path.startsWith(link.to) || (link.also && route.path.startsWith(link.also))
 
 async function logout() {
   await authStore.logout().catch(() => {})
   if (route.meta.requiresAuth) router.push({ name: 'lobby' })
 }
-
-onMounted(() => {
-  settingsStore.load().catch(() => {})
-})
 </script>
 
 <template>
-  <header class="border-b-2 border-foreground bg-card">
-    <nav class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-      <RouterLink to="/" class="flex items-center gap-2 font-heading text-xl font-bold">
-        <AppLogo class="size-8" />
+  <header class="bg-card">
+    <nav class="mx-auto flex min-h-[62px] max-w-6xl flex-wrap items-stretch gap-x-7 px-4">
+      <RouterLink to="/" class="flex items-center gap-2.5 py-2 font-heading text-xl font-bold">
+        <AppLogo class="size-9" />
         <span>Dama <em class="font-medium text-primary">Lusa</em></span>
       </RouterLink>
 
-      <div class="flex max-w-full gap-1 overflow-x-auto">
+      <!-- Separadores: o ativo fica sublinhado a azul -->
+      <div class="order-last flex w-full gap-5 overflow-x-auto sm:order-none sm:w-auto">
         <RouterLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="rounded-full px-2 py-1.5 text-sm font-semibold transition-colors sm:px-3"
+          class="flex items-center gap-1.5 border-b-[3px] py-2 font-semibold whitespace-nowrap transition-colors"
           :class="
             isActive(link)
-              ? 'bg-foreground text-background'
-              : 'text-muted-foreground hover:text-foreground'
+              ? 'border-primary text-primary'
+              : 'border-transparent text-ink-soft hover:text-foreground'
           "
         >
           {{ link.label }}
-          <span
-            v-if="link.count"
-            class="ml-1 rounded-full bg-primary px-1.5 text-xs text-primary-foreground"
-            :title="`${link.count} mensagens por ler`"
-          >
-            {{ link.count }}
-          </span>
         </RouterLink>
       </div>
 
-      <div class="ml-auto flex items-center gap-3 text-sm font-semibold">
+      <div class="ml-auto flex items-center gap-4 text-ink-soft">
+        <TelefoniaPanel />
+        <RouterLink
+          v-if="user?.type === 'P'"
+          to="/profile"
+          class="flex items-center gap-1.5 hover:text-foreground"
+          title="Rating"
+        >
+          <TrophyIcon class="size-4 text-gold" />
+          <b class="text-foreground tabular-nums">{{ user.rating }}</b>
+        </RouterLink>
         <RouterLink
           v-if="user?.type === 'P'"
           to="/wallet"
-          class="rounded-full border-2 border-foreground bg-gold/40 px-3 py-0.5"
+          class="flex items-center gap-1.5 hover:text-foreground"
+          title="Carteira"
         >
-          {{ user.coins_balance }} {{ currency }}
+          <CoinIcon />
+          <b class="text-foreground tabular-nums">{{ balance }}</b> Coroas
         </RouterLink>
         <template v-if="user">
-          <RouterLink to="/profile" class="flex items-center gap-2 hover:underline">
+          <RouterLink
+            to="/profile"
+            class="flex items-center gap-2 font-semibold text-foreground hover:underline"
+          >
             <UserAvatar :user="user" class="size-7" />
-            {{ user.nickname ?? user.name }}
+            <span class="hidden sm:inline">{{ user.nickname ?? user.name }}</span>
           </RouterLink>
-          <button class="text-muted-foreground hover:text-foreground" @click="logout">Sair</button>
+          <button class="hover:text-foreground" @click="logout">Sair</button>
         </template>
-        <RouterLink v-else :to="{ name: 'login' }" class="hover:underline">Entrar</RouterLink>
+        <Button v-else as-child size="sm">
+          <RouterLink :to="{ name: 'login' }">Entrar</RouterLink>
+        </Button>
       </div>
     </nav>
-    <div class="azulejo h-2.5 border-t-2 border-foreground" />
+    <!-- Barra de azulejo por baixo da barra de cima -->
+    <div class="barra-azulejo" />
   </header>
 </template>

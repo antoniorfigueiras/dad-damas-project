@@ -5,7 +5,7 @@
 // O servidor é autoritativo: os clientes apenas enviam intenções, cada lance é
 // validado pelo motor de regras FPD e o relógio corre aqui.
 // =============================================================================
-import { getUser, getUsers, isOnline } from '../state/connection.js';
+import { getUser, getUsers, isOnline, isTester } from '../state/connection.js';
 import { userRoom } from './connection.js';
 import { createGame, getGame, allGames, gamesOfPlayer, scheduleCleanup, removeGame } from '../state/games.js';
 import { initialState, play, applyMove, legalMoves, resign, timeout, forfeit, agreeDraw, canOfferDraw, opponent } from '../game/engine.js';
@@ -17,6 +17,8 @@ const LOBBY_ROOM = 'lobby';
 const DISCONNECT_GRACE_MS = 60 * 1000;
 const BOT_DELAY_MS = 600;
 const DEFAULT_TIME = { base: 5 * 60 * 1000, increment: 3 * 1000 };
+// Os bots do café, do nível 1 ao 4
+const BOT_NAMES = ['Zé Aprendiz', 'D. Rosa', 'Sr. Fonseca', 'Mestre Albano'];
 const MODES = ['casual', 'ranked', 'bot'];
 const CHAT_MAX_LENGTH = 200;
 const CHAT_INTERVAL_MS = 700; // no máximo uma mensagem a cada 0,7 s por ligação
@@ -31,7 +33,7 @@ export const gameRoom = (id) => `game:${id}`;
 
 function identity(socket) {
   const user = getUser(socket.id);
-  if (user) return { key: `u:${user.id}`, id: user.id, name: user.name, guest: false };
+  if (user) return { key: `u:${user.id}`, id: user.id, name: user.name, guest: false, photo: user.photo_avatar_filename };
   const g = socket.data.guest;
   if (g) return { key: `g:${g.id}`, id: null, name: g.name, guest: true };
   return null;
@@ -47,8 +49,14 @@ function publicPlayer(p) {
     name: p.name,
     guest: !!p.guest,
     bot: !!p.bot,
+    botLevel: p.botLevel ?? null,
+    // Foto de perfil (nome do ficheiro na API), para aparecer ao lado do tabuleiro
+    photo_avatar_filename: p.photo ?? null,
     rating: p.rating ?? null,
+    tester: !!p.id && isTester(p.id),
     connected: p.bot || p.sockets.size > 0,
+    // Saiu a meio do jogo: hora (do servidor) em que perde por abandono
+    leaveAt: p.leaveAt ?? null,
   };
 }
 
@@ -84,6 +92,7 @@ function view(game) {
       : [],
     clocks: currentClocks(game),
     serverTime: Date.now(),
+    startedAt: game.startedAt ?? null,
     drawOffer: game.drawOffer,
     canOfferDraw: game.status === 'playing' && canOfferDraw(s),
     ratingChange: game.ratingChange ?? null,
@@ -98,7 +107,7 @@ function broadcastLobby() {
     .filter((g) => g.status !== 'ended' && g.mode !== 'bot' && (g.isPublic || g.status === 'waiting'))
     // Um jogo de torneio à espera está reservado aos dois jogadores do encontro
     .filter((g) => !(g.tournament && g.status === 'waiting'))
-    // Um convite (revanche ou desafio) só é para o convidado
+    // Um convite (desforra ou desafio) só é para o convidado
     .filter((g) => !(g.invited && g.status === 'waiting'))
     .map(summary);
   io.to(LOBBY_ROOM).emit('game:lobby', list);
@@ -231,7 +240,9 @@ function attachSocket(game, color, socket) {
   if (player.leaveTimer) {
     clearTimeout(player.leaveTimer);
     player.leaveTimer = null;
+    player.leaveAt = null;
     io.to(gameRoom(game.id)).emit('game:player-back', { gameId: game.id, color });
+    broadcastState(game);
   }
 }
 
@@ -255,6 +266,7 @@ function detachSocket(game, color, socketId) {
 function startLeaveTimer(game, color) {
   const player = game.players[color];
   clearTimeout(player.leaveTimer);
+  player.leaveAt = Date.now() + DISCONNECT_GRACE_MS;
   io.to(gameRoom(game.id)).emit('game:player-away', { gameId: game.id, color, graceMs: DISCONNECT_GRACE_MS });
   player.leaveTimer = setTimeout(() => {
     if (game.status === 'playing' && player.sockets.size === 0) finish(game, forfeit(game.state, color));
@@ -285,7 +297,7 @@ const reply = (ack, data) => typeof ack === 'function' && ack(data);
 const fail = (ack, error) => reply(ack, { ok: false, error });
 
 function newPlayer(me, rating = null) {
-  return { key: me.key, id: me.id, name: me.name, guest: me.guest, rating, sockets: new Set(), leaveTimer: null };
+  return { key: me.key, id: me.id, name: me.name, guest: me.guest, photo: me.photo ?? null, rating, sockets: new Set(), leaveTimer: null };
 }
 
 // Encontros de torneio cujo jogo está a ser criado (evita dois jogos se os dois jogadores entrarem ao mesmo tempo)
@@ -300,7 +312,7 @@ async function createTournamentGame(matchId, me) {
   if (m.white.id !== me.id && m.black.id !== me.id) return { ok: false, error: 'Não és jogador deste encontro.' };
 
   // Os dois lugares ficam reservados; as cores são as do quadro (player1 = brancas)
-  const reserved = (p) => newPlayer({ key: `u:${p.id}`, id: p.id, name: p.name, guest: false }, p.rating);
+  const reserved = (p) => newPlayer({ key: `u:${p.id}`, id: p.id, name: p.name, guest: false, photo: p.photo_avatar_filename }, p.rating);
   const game = createGame({
     mode: 'tournament',
     isPublic: true,
@@ -353,7 +365,7 @@ function parseTimeControl(tc) {
   return { base, increment };
 }
 
-// Cria um jogo (criar no lobby, revanche ou desafio). Contra o bot começa logo; os outros ficam à espera
+// Cria um jogo (criar no lobby, desforra ou desafio). Contra o bot começa logo; os outros ficam à espera
 // do adversário (num convite, só o convidado pode entrar).
 async function setupGame(socket, me, opts) {
   const mode = MODES.includes(opts.mode) ? opts.mode : 'casual';
@@ -396,7 +408,7 @@ async function setupGame(socket, me, opts) {
   attachSocket(game, color, socket);
 
   if (mode === 'bot') {
-    game.players[opponent(color)] = { key: 'bot', id: null, name: `Bot (nível ${game.botLevel})`, bot: true, sockets: new Set() };
+    game.players[opponent(color)] = { key: 'bot', id: null, name: BOT_NAMES[game.botLevel - 1], bot: true, botLevel: game.botLevel, sockets: new Set() };
     startGame(game);
   } else {
     broadcastLobby();
@@ -438,16 +450,16 @@ export const handleGameEvents = (ioServer, socket) => {
     reply(ack, { ok: true, gameId: res.game.id, color: res.color });
   });
 
-  // Revanche: jogo novo com o mesmo adversário, as cores trocadas e a mesma abertura
+  // Desforra: jogo novo com o mesmo adversário, as cores trocadas e a mesma abertura
   socket.on('game:rematch', async ({ gameId } = {}, ack) => {
     const me = identity(socket);
     const old = getGame(gameId);
     const color = old && me && colorOf(old, me.key);
     if (!color) return fail(ack, 'Não jogaste esta partida.');
     if (old.status !== 'ended') return fail(ack, 'O jogo ainda não terminou.');
-    if (old.tournament) return fail(ack, 'Nos torneios não há revanche.');
+    if (old.tournament) return fail(ack, 'Nos torneios não há desforra.');
 
-    // Os dois carregaram em "Revanche": o segundo entra no jogo que o primeiro criou
+    // Os dois carregaram em "Desforra": o segundo entra no jogo que o primeiro criou
     const pending = old.rematchId && getGame(old.rematchId);
     if (pending && pending.status !== 'ended') return reply(ack, { ok: true, gameId: pending.id });
 
@@ -497,7 +509,7 @@ export const handleGameEvents = (ioServer, socket) => {
     reply(ack, { ok: true, gameId: res.game.id, color: res.color });
   });
 
-  // O convidado recusa a revanche ou o desafio
+  // O convidado recusa a desforra ou o desafio
   socket.on('game:decline', ({ gameId } = {}, ack) => {
     const me = identity(socket);
     const game = getGame(gameId);
@@ -720,6 +732,25 @@ export const handleGameEvents = (ioServer, socket) => {
       game.drawOffer = null;
       broadcastState(game);
     }
+    reply(ack, { ok: true });
+  });
+
+  // Só para as contas de teste: acaba o jogo já, com o resultado escolhido
+  socket.on('game:test-finish', ({ gameId, result } = {}, ack) => {
+    const me = identity(socket);
+    const game = getGame(gameId);
+    const color = game && me && colorOf(game, me.key);
+    if (!color) return fail(ack, 'Não estás a jogar esta partida.');
+    if (!isTester(me.id)) return fail(ack, 'Só as contas de teste podem fazer isto.');
+    if (game.status !== 'playing') return fail(ack, 'O jogo não está a decorrer.');
+    const other = game.players[opponent(color)];
+    if (!other.bot && !(other.id && isTester(other.id))) {
+      return fail(ack, 'Só funciona contra outra conta de teste ou contra o bot.');
+    }
+    if (result === 'win') finish(game, resign(game.state, opponent(color)));
+    else if (result === 'loss') finish(game, resign(game.state, color));
+    else if (result === 'draw') finish(game, agreeDraw(game.state));
+    else return fail(ack, 'Resultado inválido.');
     reply(ack, { ok: true });
   });
 

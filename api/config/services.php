@@ -37,6 +37,8 @@ return [
 
     'ws' => [
         'token' => env('WS_API_TOKEN'),
+        // Endereço do servidor WS para os avisos da API (ex.: desligar um utilizador bloqueado)
+        'url' => env('WS_URL', 'http://localhost:3000'),
     ],
 
 ];

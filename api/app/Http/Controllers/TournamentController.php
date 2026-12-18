@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Models\User;
+use App\Services\Settings;
 use App\Services\TournamentService;
 use Illuminate\Http\Request;
 
@@ -72,7 +73,7 @@ class TournamentController extends Controller
             'name' => 'required|string|max:80',
             'description' => 'nullable|string|max:1000',
             'entry_fee' => 'required|integer|min:0|max:1000',
-            'max_players' => 'required|integer|in:'.implode(',', config('games.tournament_sizes')),
+            'max_players' => 'required|integer|in:'.implode(',', app(Settings::class)->get('tournament_sizes')),
             'time_base_minutes' => 'required|integer|min:1|max:60',
             'time_increment_seconds' => 'required|integer|min:0|max:60',
         ]);
@@ -85,6 +86,8 @@ class TournamentController extends Controller
             'time_base_seconds' => $data['time_base_minutes'] * 60,
             'time_increment_seconds' => $data['time_increment_seconds'],
             'created_by' => $request->user()->id,
+            // Ponto 18: as percentagens em vigor ficam gravadas no torneio
+            'prize_rules' => app(Settings::class)->tournamentRules(),
         ]);
 
         return response()->json($this->summary($tournament->fresh()), 201);
@@ -138,7 +141,7 @@ class TournamentController extends Controller
                 'id', 'name', 'description', 'entry_fee', 'max_players', 'players_count', 'status', 'rounds',
                 'time_base_seconds', 'time_increment_seconds', 'winner_user_id', 'started_at', 'ended_at', 'created_at',
             ]),
-            'prizes' => TournamentService::prizes($t->entry_fee, $players),
+            'prizes' => TournamentService::prizes($t->entry_fee, $players, $t->prize_rules),
         ];
     }
 

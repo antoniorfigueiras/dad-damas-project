@@ -80,7 +80,7 @@ export function openingMoves(type, number) {
   return OPENINGS[type]?.[number - 1] ?? null;
 }
 
-// Abertura com um número já escolhido (ex.: a revanche repete a abertura) ou sorteada
+// Abertura com um número já escolhido (ex.: a desforra repete a abertura) ou sorteada
 export function pickOpening(type, number = null) {
   const list = OPENINGS[type];
   if (!list) return null;
