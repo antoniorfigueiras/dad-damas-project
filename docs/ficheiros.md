@@ -133,6 +133,8 @@ Todas começam por `/api`.
 | Só o servidor WS | `GET /ws/users/{id}`, `GET /ws/tournament-matches/{id}`, `POST /ws/games`, `POST /ws/games/{id}/end`, `POST /ws/games/interrupt` |
 
 ### Tabelas
+![Diagrama da base de dados](base-de-dados.png)
+
 | Tabela | O que guarda |
 |---|---|
 | `users` | contas: tipo (A administrador, P jogador), nickname, foto, bloqueado, saldo de Coroas, rating. As contas apagadas ficam marcadas (soft delete), para o histórico dos outros não se estragar |
@@ -143,6 +145,8 @@ Todas começam por `/api`.
 | `tournament_players` | inscritos em cada torneio: ronda em que saíram, posição final, prémio |
 | `tournament_matches` | encontros do quadro: ronda, posição, jogadores, vencedor, jogo, repetições |
 | `matches` | vinha do esquema inicial (partidas com vários jogos). A API deixa consultá-la, mas os jogos da plataforma não a preenchem |
+| `admin_logs` | ações dos administradores: quem fez, ação, utilizador afetado, motivo e pormenores |
+| `settings` | definições da plataforma (chave e valor) e quem as mudou |
 | `personal_access_tokens` | os tokens do Sanctum |
 
 ---

@@ -76,7 +76,7 @@ Todas com a password `password`:
 | `player2@example.com` | jogador |
 | `teste1@example.com` a `teste4@example.com` | contas de teste: começam com 1000 Coroas e no jogo têm os botões Ganhar, Perder e Empatar, para acabar logo um jogo contra outra conta de teste ou contra o bot (também nos torneios) |
 
-O seeder cria também 30 jogadores de exemplo, com a mesma password e o email `nome.apelido@example.com` (por exemplo `rui.mendes@example.com`). Há ainda cerca de 140 jogos dos últimos 90 dias, compras e levantamentos de Coroas (alguns recusados pelo gateway), compras na loja e cinco torneios: três terminados, um cancelado e um com inscrições abertas. Três jogadores de exemplo ficam bloqueados, escolhidos ao acaso.
+O seeder cria também 30 jogadores de exemplo, com a mesma password e o email `nome.apelido@example.com` (por exemplo `rui.mendes@example.com`). Há ainda cerca de 140 jogos dos últimos 90 dias, compras e levantamentos de Coroas (alguns recusados pelo gateway), compras na loja e cinco torneios: três terminados, um cancelado e um com inscrições abertas. O administrador bloqueou quatro jogadores de exemplo, escolhidos ao acaso: três continuam bloqueados e um foi desbloqueado uma semana depois. Cada bloqueio e desbloqueio fica nos registos de administração, com o motivo.
 
 A conta `test@example.com` é a da apresentação: aparece em muitos desses jogos, jogou os torneios terminados, já tem o Pacote Azulejo e duas músicas e fica com 5000 Coroas.
 
