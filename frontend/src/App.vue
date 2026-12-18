@@ -8,7 +8,14 @@ import { Toaster } from '@/components/ui/sonner'
 </script>
 
 <template>
-  <div class="flex min-h-screen flex-col">
+  <div class="parede flex min-h-screen flex-col">
+    <!-- Pincel: as letras dos azulejos tremem um pouco, como pintadas à mão -->
+    <svg class="absolute size-0" aria-hidden="true">
+      <filter id="pincel">
+        <feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="4" />
+        <feDisplacementMap in="SourceGraphic" scale="1.2" />
+      </filter>
+    </svg>
     <NavBar />
     <!-- Ponto 18: aviso global e modo manutenção -->
     <AnnouncementBar />

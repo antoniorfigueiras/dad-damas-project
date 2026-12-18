@@ -27,10 +27,19 @@ const form = ref({
 const errors = ref({})
 const error = ref('')
 const busy = ref(false)
+// Número de sócio no carimbo, antes de ir para o lobby
+const memberNo = ref(null)
 
 const fields = [
   { key: 'name', label: 'Nome', type: 'text', autocomplete: 'name', maxlength: 255 },
-  { key: 'nickname', label: 'Nickname', type: 'text', autocomplete: 'nickname', maxlength: 20 },
+  {
+    key: 'nickname',
+    label: 'Nickname',
+    type: 'text',
+    autocomplete: 'nickname',
+    maxlength: 20,
+    hint: 'o nome que os outros jogadores veem',
+  },
   { key: 'email', label: 'Email', type: 'email', autocomplete: 'email' },
   { key: 'password', label: 'Password', type: 'password', autocomplete: 'new-password' },
   {
@@ -47,6 +56,8 @@ async function register() {
   error.value = ''
   try {
     await authStore.register(form.value)
+    memberNo.value = authStore.user?.id
+    await new Promise((resolve) => setTimeout(resolve, 900))
     router.push(route.query.redirect || { name: 'lobby' })
   } catch (e) {
     errors.value = e.response?.data?.errors ?? {}
@@ -60,26 +71,15 @@ async function register() {
 </script>
 
 <template>
-  <AuthPanel>
-    <h1 class="text-2xl font-bold">Criar conta</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      Já tens conta?
-      <RouterLink
-        :to="{ name: 'login', query: route.query }"
-        class="font-semibold text-primary hover:underline"
-      >
-        Entra
-      </RouterLink>
-      · O nickname é o nome que os outros jogadores veem.
-    </p>
-    <!-- Ponto 18: o administrador pode fechar o registo -->
+  <AuthPanel title="Proposta de sócio" note="criar conta">
+    <!-- O administrador pode fechar o registo -->
     <p
       v-if="registrationClosed"
-      class="mt-6 rounded-md bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive"
+      class="rounded-md bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive"
     >
       O registo de novas contas está fechado de momento. Tenta mais tarde.
     </p>
-    <form v-else class="mt-6 grid gap-4 sm:grid-cols-2" @submit.prevent="register">
+    <form v-else class="grid gap-x-6 gap-y-5 sm:grid-cols-2" @submit.prevent="register">
       <div
         v-for="field in fields"
         :key="field.key"
@@ -94,15 +94,35 @@ async function register() {
           :autocomplete="field.autocomplete"
           :maxlength="field.maxlength"
           required
+          class="h-10 font-hand text-lg text-primary md:text-lg"
         />
         <p v-if="errors[field.key]" class="text-xs text-destructive">
           {{ errors[field.key][0] }}
         </p>
+        <p v-else-if="field.hint" class="text-xs text-muted-foreground">{{ field.hint }}</p>
       </div>
       <p v-if="error" class="text-sm text-destructive sm:col-span-2">{{ error }}</p>
       <Button type="submit" size="lg" class="w-full sm:col-span-2" :disabled="busy">
         Criar conta
       </Button>
     </form>
+    <p class="mt-4 border-t pt-3 text-sm text-muted-foreground">
+      Já és sócio?
+      <RouterLink
+        :to="{ name: 'login', query: route.query }"
+        class="font-semibold text-primary hover:underline"
+      >
+        Entra
+      </RouterLink>
+    </p>
+    <!-- Conta criada: carimbo com o número de sócio -->
+    <div
+      v-if="memberNo"
+      class="carimbo absolute right-6 bottom-18 rotate-[-8deg] border-[3px] border-double border-moss bg-white/60 px-3.5 pt-1.5 pb-1 text-center text-[13px] leading-tight font-extrabold tracking-[.14em] text-moss uppercase"
+    >
+      Sócio n.º
+      <b class="block font-heading text-2xl tracking-wide">{{ memberNo }}</b>
+      admitido
+    </div>
   </AuthPanel>
 </template>

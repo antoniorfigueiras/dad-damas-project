@@ -82,31 +82,23 @@ watch(
 </script>
 
 <template>
-  <!-- Folha de jogo: os lances escritos à mão numa folha pautada, presa com fita -->
-  <div class="relative rotate-[0.4deg] pt-3">
-    <span
-      class="absolute top-0 left-1/2 z-10 h-6 w-24 -translate-x-1/2 -rotate-2 bg-[#e8d9b5]/80"
-      aria-hidden="true"
-    />
-    <div class="border border-[#e6dcc6] bg-[#fffdf6] pb-2 shadow-[0_6px_14px_rgba(60,45,20,.12)]">
-      <h3 class="px-4 pt-4 pb-1 text-[13px] font-bold tracking-[.12em] text-primary uppercase">
-        Folha de jogo
-      </h3>
-      <div
-        class="grid grid-cols-[2.25rem_1fr_1fr] border-b-2 border-[#9db3d4] px-1 text-[11px] text-muted-foreground"
-      >
-        <span class="pl-2">#</span>
-        <span class="pl-3">Brancas</span>
-        <span class="pl-3">Pretas</span>
+  <!-- Folha de jogo: um impresso do clube, com os lances escritos à mão a caneta azul -->
+  <div>
+    <div class="papel pb-2">
+      <h3 class="ficha-titulo">Folha de jogo</h3>
+      <div class="mx-1.5 grid grid-cols-[2rem_1fr_1fr] px-1 pt-1.5 pb-1">
+        <span class="rotulo pl-2">N.º</span>
+        <span class="rotulo pl-3">Brancas</span>
+        <span class="rotulo pl-3">Pretas</span>
       </div>
       <ol ref="list" class="relative max-h-[26rem] overflow-y-auto">
         <li
           v-for="row in rows"
           :key="row.n"
-          class="grid h-[30px] grid-cols-[2.25rem_1fr_1fr] items-center border-b border-[#d7e0ee] px-1"
+          class="mx-1.5 grid h-[30px] grid-cols-[2rem_1fr_1fr] items-center border-t border-[#e4dac6] px-1"
         >
           <span
-            class="h-full border-r-2 border-[#e8b4a8] pt-1.5 pl-2 text-[11px] text-muted-foreground"
+            class="h-full border-r-[3px] border-double border-[#c9b995] pt-1.5 pl-2 text-[11px] text-muted-foreground"
           >
             {{ row.n }}
           </span>
@@ -114,7 +106,7 @@ watch(
             <button
               v-if="selectable && cell.text"
               type="button"
-              class="mx-1 flex w-fit items-center gap-0.5 px-1.5 text-left font-hand text-lg leading-none hover:text-primary"
+              class="mx-0.5 flex w-fit items-center gap-0.5 px-1 whitespace-nowrap text-left font-hand text-lg leading-none text-primary hover:text-azul-dark"
               :data-current="cell.ply === current || null"
               :class="cell.ply === current ? 'marker' : ''"
               @click="emit('select', cell.ply)"
@@ -128,7 +120,7 @@ watch(
             <!-- No jogo ao vivo o último lance fica marcado -->
             <span
               v-else
-              class="mx-1 flex w-fit items-center gap-0.5 px-1.5 font-hand text-lg leading-none"
+              class="mx-0.5 flex w-fit items-center gap-0.5 px-1 whitespace-nowrap font-hand text-lg leading-none text-primary"
               :class="[
                 !selectable && cell.text && cell.ply === history.length ? 'marker' : '',
                 cell.text && cell.ply === writing ? 'escrever' : '',

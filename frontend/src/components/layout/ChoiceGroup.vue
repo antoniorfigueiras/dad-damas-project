@@ -9,11 +9,11 @@ const model = defineModel({ type: null })
 </script>
 
 <template>
-  <!-- Botões lado a lado em que só um fica escolhido -->
+  <!-- Opções lado a lado, como num impresso: a escolhida fica circulada à mão -->
   <div
     role="radiogroup"
     :aria-label="label || undefined"
-    class="flex overflow-hidden rounded-md border border-input bg-white"
+    class="flex border-b border-dotted border-[#b3a588]"
   >
     <button
       v-for="o in options"
@@ -23,11 +23,9 @@ const model = defineModel({ type: null })
       :aria-checked="model === o.value"
       :disabled="o.disabled"
       :title="o.title"
-      class="flex-1 border-r border-[#ddd3bf] px-2 py-1.5 text-sm whitespace-nowrap transition-colors last:border-r-0 disabled:cursor-not-allowed disabled:text-muted-foreground/60"
+      class="flex-1 px-2 py-1.5 text-sm whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:text-muted-foreground/60"
       :class="
-        model === o.value
-          ? 'bg-primary font-semibold text-primary-foreground'
-          : 'text-ink-soft hover:bg-accent'
+        model === o.value ? 'circulado font-bold text-primary' : 'text-ink-soft hover:text-primary'
       "
       @click="model = o.value"
     >

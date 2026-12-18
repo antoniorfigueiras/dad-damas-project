@@ -1,6 +1,7 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import { toast } from 'vue-sonner'
+import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
 import ShopArticle from '@/components/shop/ShopArticle.vue'
 import ShopShelf from '@/components/shop/ShopShelf.vue'
@@ -14,11 +15,11 @@ const authStore = useAuthStore()
 const shop = useShopStore()
 
 const TABS = [
-  { id: 'tudo', label: 'Tudo' },
-  { id: 'pacotes', label: 'Pacotes' },
-  { id: 'tabuleiros', label: 'Tabuleiros' },
-  { id: 'pecas', label: 'Peças' },
-  { id: 'musicas', label: 'Músicas' },
+  { value: 'tudo', label: 'Tudo' },
+  { value: 'pacotes', label: 'Pacotes' },
+  { value: 'tabuleiros', label: 'Tabuleiros' },
+  { value: 'pecas', label: 'Peças' },
+  { value: 'musicas', label: 'Músicas' },
 ]
 const tab = ref('tudo')
 const chosen = ref(null)
@@ -117,6 +118,7 @@ function rowsOf(items) {
   return rows
 }
 
+// Escolher um artigo põe o talão no balcão, que fica preso ao fundo do ecrã
 function choose(article) {
   chosen.value = chosen.value?.id === article.id ? null : article
   error.value = ''
@@ -174,18 +176,13 @@ onMounted(async () => {
         <h1>PAPELARIA DO CLUBE</h1>
         <p>Tabuleiros · Peças · Músicas</p>
       </div>
-      <div v-if="shop.loaded && !shop.soldOut" class="separadores" role="tablist">
-        <button
-          v-for="t in TABS"
-          :key="t.id"
-          role="tab"
-          :aria-selected="tab === t.id"
-          :class="{ on: tab === t.id }"
-          @click="tab = t.id"
-        >
-          {{ t.label }}
-        </button>
-      </div>
+      <ChoiceGroup
+        v-if="shop.loaded && !shop.soldOut"
+        v-model="tab"
+        :options="TABS"
+        label="Secções da papelaria"
+        class="separadores"
+      />
     </div>
 
     <div class="montra">
@@ -245,21 +242,32 @@ onMounted(async () => {
     </div>
 
     <!-- Balcão: saldo e o talão do artigo escolhido -->
-    <div v-if="!isAdmin" class="balcao">
-      <div class="flex items-center gap-2 text-lg">
+    <div
+      v-if="!isAdmin"
+      class="balcao"
+      :class="{ 'a-pagar': chosen || bagged, 'com-saco': bagged }"
+    >
+      <div v-if="!chosen" class="flex items-center gap-2 text-lg">
         <CoinIcon class="size-5" />
         No teu porta-moedas: <b class="tabular-nums">{{ balance }} Coroas</b>
       </div>
 
-      <div v-if="chosen" class="flex flex-wrap items-center gap-4">
+      <div v-if="chosen" class="flex items-start gap-3 sm:items-center sm:gap-4">
         <div class="talao">
           PAPELARIA DO CLUBE<br />
           {{ chosen.name }}<br />
+          NO PORTA-MOEDAS {{ balance }}<br />
           <b>A PAGAR {{ chosen.price }} COROAS</b>
+          <template v-if="balance >= chosen.price"
+            ><br />FICAM {{ balance - chosen.price }}</template
+          >
         </div>
         <div class="flex flex-col items-start gap-1">
           <Button v-if="balance >= chosen.price" :disabled="buying" @click="buy">
-            {{ buying ? 'A comprar…' : `Comprar por ${chosen.price} Coroas` }}
+            <template v-if="buying">A comprar…</template>
+            <span v-else
+              >Comprar<span class="hidden sm:inline"> por {{ chosen.price }} Coroas</span></span
+            >
           </Button>
           <template v-else>
             <span class="font-hand">Faltam {{ chosen.price - balance }} Coroas.</span>
@@ -354,29 +362,10 @@ onMounted(async () => {
   text-transform: uppercase;
   color: #e9dfc6;
 }
+/* Separadores como os impressos do site: o escolhido fica circulado */
 .separadores {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-  margin-top: 20px;
-  padding: 0 12px;
-}
-.separadores button {
-  padding: 6px 18px 7px;
-  background: #fbf8f1;
-  border: 1px solid #cdbf9f;
-  border-radius: 3px;
-  font-family: var(--font-heading);
-  font-size: 16px;
-  color: #55607a;
-  box-shadow: 0 2px 0 #d9cdb4;
-}
-.separadores button.on {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-  box-shadow: 0 2px 0 #163a69;
+  max-width: 36rem;
+  margin: 18px auto 0;
 }
 .montra {
   background: #6b4428;
@@ -405,6 +394,7 @@ onMounted(async () => {
     rgb(255 255 255 / 0.35) 61%,
     transparent 64%
   );
+  opacity: 0.4;
   pointer-events: none;
 }
 .vidro.fechada {
@@ -535,6 +525,14 @@ onMounted(async () => {
   border-radius: 0 0 8px 8px;
   box-shadow: 0 10px 18px rgb(60 35 15 / 0.3);
 }
+/* Com um artigo escolhido fica preso ao fundo do ecrã; as Conversas ficam por cima */
+.balcao.a-pagar {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  justify-content: flex-start;
+  box-shadow: 0 -10px 18px -6px rgb(60 35 15 / 0.45);
+}
 /* Saco de papel: sobe para o balcão e abana */
 .saco {
   animation: saco 600ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
@@ -583,5 +581,43 @@ onMounted(async () => {
     5% 100%,
     0 88%
   );
+}
+
+/* Telemóvel: fachada mais baixa e o subtítulo numa linha */
+@media (max-width: 639px) {
+  .toldo {
+    height: 40px;
+  }
+  .tabuleta {
+    margin-top: 24px;
+    padding: 8px 14px 10px;
+  }
+  .tabuleta p {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+  }
+  .separadores {
+    margin: 14px 12px 0;
+  }
+  .balcao.a-pagar {
+    padding: 12px 14px 14px;
+  }
+  /* O saco fica acima da aba das Conversas */
+  .balcao.com-saco {
+    padding-bottom: 54px;
+  }
+  .talao {
+    font-size: 11.5px;
+  }
+  /* A placa cabe na montra */
+  .placa {
+    padding: 14px 24px 16px;
+  }
+  .placa h2 {
+    font-size: 34px;
+  }
+  .placa p {
+    font-size: 17px;
+  }
 }
 </style>

@@ -32,46 +32,63 @@ async function scrollToEnd() {
 }
 
 watch(() => props.messages.length, scrollToEnd)
+// O convite fica no topo da conversa
+watch(
+  () => props.challenging,
+  async (open) => {
+    await nextTick()
+    if (open && messageList.value) messageList.value.scrollTop = 0
+  },
+)
 onMounted(scrollToEnd)
 </script>
 
 <template>
   <div class="flex min-h-0 flex-1 flex-col">
-    <!-- Folha pautada com as mensagens (e o desafio por cima, quando aberto) -->
-    <div ref="messageList" class="paper min-h-0 flex-1 space-y-2.5 overflow-y-auto p-4">
+    <!-- Bilhete-postal pautado: uma mensagem por linha, as minhas a azul (e o desafio por cima) -->
+    <div ref="messageList" class="postal min-h-0 flex-1 overflow-y-auto px-4 py-2 text-sm">
       <ChallengeForm v-if="challenging" :user="user" @close="emit('close-challenge')" />
-      <p v-if="!messages.length" class="text-sm text-muted-foreground">
+      <p v-if="!messages.length" class="text-muted-foreground">
         Ainda não há mensagens. As mensagens perdem-se ao sair ou ao recarregar a página.
       </p>
-      <div
+      <p
         v-for="message in messages"
         :key="`${message.from.id}-${message.sentAt}`"
-        class="flex animate-in duration-150 fade-in slide-in-from-bottom-1"
-        :class="{ 'justify-end': message.from.id === currentUserId }"
+        class="animate-in wrap-break-word duration-150 fade-in"
+        :class="{ 'text-primary': message.from.id === currentUserId }"
       >
-        <div
-          class="max-w-[85%] rounded-xl border px-3 py-1.5 text-sm wrap-break-word shadow-xs"
-          :class="message.from.id === currentUserId ? 'border-[#c9d6ea] bg-azul-pale' : 'bg-white'"
+        <time class="float-right pl-2 text-[11px] text-muted-foreground">{{
+          formatTime(message.sentAt)
+        }}</time>
+        <span class="font-semibold"
+          >{{ message.from.id === currentUserId ? 'tu' : user.name }}:</span
         >
-          <p>{{ message.text }}</p>
-          <p class="mt-0.5 text-right text-[11px] text-muted-foreground">
-            {{ formatTime(message.sentAt) }}
-          </p>
-        </div>
-      </div>
+        {{ message.text }}
+      </p>
     </div>
-    <form class="flex gap-2 border-t bg-card px-3 py-2.5" @submit.prevent="send">
+    <form
+      class="flex gap-2 border-t border-dashed border-[#d9c7ad] bg-card px-3 py-2.5"
+      @submit.prevent="send"
+    >
       <Input v-model="text" placeholder="Escreve…" :aria-label="`Mensagem para ${user.name}`" />
-      <Button type="submit">Enviar</Button>
+      <Button
+        type="submit"
+        class="bg-correio shadow-[inset_0_-2px_0_var(--correio-dark)] hover:bg-correio-dark"
+      >
+        Enviar
+      </Button>
     </form>
   </div>
 </template>
 
 <style scoped>
-/* Linhas de caderno por trás das mensagens */
-.paper {
-  background-color: #f6f1e5;
-  background-image: repeating-linear-gradient(transparent 0 25px, #e6dcc6 25px 26px);
+/* Linhas do postal: andam com o scroll e acertam com a altura das linhas */
+.postal {
+  line-height: 24px;
+  background-color: var(--card);
+  background-image: linear-gradient(transparent 23px, #e7d9c4 23px);
+  background-size: 100% 24px;
+  background-position: 0 8px;
   background-attachment: local;
 }
 </style>

@@ -119,7 +119,8 @@ onUnmounted(() => {
     v-if="user"
     class="grid grid-cols-1 items-start gap-8 md:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]"
   >
-    <div class="space-y-5">
+    <!-- O cartão acompanha o scroll enquanto se preenchem os formulários ao lado -->
+    <div class="space-y-5 md:sticky md:top-6">
       <!-- Cartão de sócio -->
       <div
         class="-rotate-1 overflow-hidden rounded-lg border border-[#c9bda4] bg-card shadow-[0_12px_24px_rgba(60,45,20,.2)]"
@@ -139,12 +140,40 @@ onUnmounted(() => {
           </span>
         </div>
         <div class="flex gap-5 px-5 pt-5 pb-4">
-          <div class="shrink-0 bg-white p-1.5 pb-5 shadow-md">
-            <UserAvatar
-              :user="user"
-              :src="preview"
-              class="size-28 rounded-none border-0 text-4xl [&_[data-slot=avatar-fallback]]:rounded-none"
-            />
+          <!-- Foto: as ações ficam na margem da fotografia -->
+          <div class="w-[124px] shrink-0">
+            <div class="bg-white p-1.5 pb-1 shadow-md">
+              <UserAvatar
+                :user="user"
+                :src="preview"
+                class="size-28 rounded-none border-0 text-4xl [&_[data-slot=avatar-fallback]]:rounded-none"
+              />
+              <p
+                class="mt-1 flex justify-center gap-1.5 text-[11px] leading-4 text-muted-foreground [&_button]:text-primary [&_button]:underline [&_button]:decoration-dotted [&_button]:underline-offset-2 [&_button:disabled]:opacity-50 [&_button:hover]:decoration-solid"
+              >
+                <template v-if="files?.length">
+                  <button type="button" :disabled="photoState.busy" @click="savePhoto">
+                    guardar
+                  </button>
+                  ·
+                  <button type="button" @click="reset">cancelar</button>
+                </template>
+                <template v-else>
+                  <button type="button" @click="open">
+                    {{ user.photo_avatar_filename ? 'mudar' : 'mudar foto' }}
+                  </button>
+                  <template v-if="user.photo_avatar_filename">
+                    ·
+                    <button type="button" :disabled="photoState.busy" @click="removePhoto">
+                      remover
+                    </button>
+                  </template>
+                </template>
+              </p>
+            </div>
+            <p class="mt-2 text-center text-[10px] leading-snug text-muted-foreground">
+              JPG, PNG ou GIF, até 2 MB.
+            </p>
           </div>
           <div class="min-w-0 flex-1">
             <p class="truncate font-heading text-2xl font-bold">{{ user.name }}</p>
@@ -175,32 +204,16 @@ onUnmounted(() => {
         </div>
       </div>
 
-      <!-- Foto -->
-      <div class="space-y-2 text-center">
-        <div class="flex flex-wrap justify-center gap-2">
-          <template v-if="files?.length">
-            <Button size="sm" :disabled="photoState.busy" @click="savePhoto">Guardar foto</Button>
-            <Button size="sm" variant="ghost" @click="reset">Cancelar</Button>
-          </template>
-          <template v-else>
-            <Button size="sm" variant="outline" @click="open">Escolher foto</Button>
-            <Button
-              v-if="user.photo_avatar_filename"
-              size="sm"
-              variant="ghost"
-              :disabled="photoState.busy"
-              @click="removePhoto"
-            >
-              Remover foto
-            </Button>
-          </template>
-        </div>
-        <p class="text-xs text-muted-foreground">JPG, PNG ou GIF, até 2 MB.</p>
-        <p v-if="photoState.errors.photo" class="text-xs text-destructive">
+      <!-- Resposta ao guardar a foto -->
+      <div
+        v-if="photoState.errors.photo || photoState.error || photoState.ok"
+        class="-mt-2 px-5 text-xs"
+      >
+        <p v-if="photoState.errors.photo" class="text-destructive">
           {{ photoState.errors.photo[0] }}
         </p>
-        <p v-if="photoState.error" class="text-xs text-destructive">{{ photoState.error }}</p>
-        <p v-if="photoState.ok" class="text-xs font-semibold text-moss">{{ photoState.ok }}</p>
+        <p v-if="photoState.error" class="text-destructive">{{ photoState.error }}</p>
+        <p v-if="photoState.ok" class="font-semibold text-moss">{{ photoState.ok }}</p>
       </div>
 
       <!-- Resumo dos jogos -->
@@ -218,19 +231,31 @@ onUnmounted(() => {
 
     <div class="space-y-6">
       <Card class="gap-0 py-0">
-        <h2 class="border-b px-5 pt-3 pb-2.5 text-lg font-bold">Dados da conta</h2>
+        <h2 class="ficha-titulo">Dados da conta</h2>
         <form class="space-y-4 p-5" @submit.prevent="saveData">
           <div class="grid gap-4 sm:grid-cols-2">
             <div class="space-y-2">
               <Label for="name">Nome</Label>
-              <Input id="name" v-model="form.name" maxlength="255" required />
+              <Input
+                id="name"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
+                v-model="form.name"
+                maxlength="255"
+                required
+              />
               <p v-if="dataState.errors.name" class="text-xs text-destructive">
                 {{ dataState.errors.name[0] }}
               </p>
             </div>
             <div class="space-y-2">
               <Label for="nickname">Nickname</Label>
-              <Input id="nickname" v-model="form.nickname" maxlength="20" required />
+              <Input
+                id="nickname"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
+                v-model="form.nickname"
+                maxlength="20"
+                required
+              />
               <p v-if="dataState.errors.nickname" class="text-xs text-destructive">
                 {{ dataState.errors.nickname[0] }}
               </p>
@@ -238,7 +263,13 @@ onUnmounted(() => {
           </div>
           <div class="space-y-2">
             <Label for="email">Email</Label>
-            <Input id="email" v-model="form.email" type="email" required />
+            <Input
+              id="email"
+              class="h-10 font-hand text-lg text-primary md:text-lg"
+              v-model="form.email"
+              type="email"
+              required
+            />
             <p v-if="dataState.errors.email" class="text-xs text-destructive">
               {{ dataState.errors.email[0] }}
             </p>
@@ -252,12 +283,13 @@ onUnmounted(() => {
       </Card>
 
       <Card class="gap-0 py-0">
-        <h2 class="border-b px-5 pt-3 pb-2.5 text-lg font-bold">Mudar a password</h2>
+        <h2 class="ficha-titulo">Mudar a password</h2>
         <form class="space-y-4 p-5" @submit.prevent="savePassword">
           <div class="space-y-2">
             <Label for="current">Password atual</Label>
             <Input
               id="current"
+              class="h-10 font-hand text-lg text-primary md:text-lg"
               v-model="passwords.current_password"
               type="password"
               autocomplete="current-password"
@@ -272,6 +304,7 @@ onUnmounted(() => {
               <Label for="new">Nova password</Label>
               <Input
                 id="new"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
                 v-model="passwords.password"
                 type="password"
                 autocomplete="new-password"
@@ -282,6 +315,7 @@ onUnmounted(() => {
               <Label for="confirm">Confirmar</Label>
               <Input
                 id="confirm"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
                 v-model="passwords.password_confirmation"
                 type="password"
                 autocomplete="new-password"
@@ -307,9 +341,7 @@ onUnmounted(() => {
       </Card>
 
       <Card v-if="isPlayer" class="gap-0 border-[#dcb3a7] py-0">
-        <h2 class="border-b border-[#dcb3a7] px-5 pt-3 pb-2.5 text-lg font-bold text-brick">
-          Apagar a conta
-        </h2>
+        <h2 class="ficha-titulo text-brick">Apagar a conta</h2>
         <div class="p-5">
           <p class="text-sm text-ink-soft">
             Os teus jogos ficam no histórico, mas perdes a conta e as Coroas que tiveres.
@@ -319,6 +351,7 @@ onUnmounted(() => {
               <Label for="delete-password">Password</Label>
               <Input
                 id="delete-password"
+                class="h-10 font-hand text-lg text-primary md:text-lg"
                 v-model="deletePassword"
                 type="password"
                 autocomplete="current-password"

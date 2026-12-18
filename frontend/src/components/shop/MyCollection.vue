@@ -41,12 +41,12 @@ onMounted(() => {
 
 <template>
   <Card class="gap-0 py-0">
-    <div class="flex flex-wrap items-baseline justify-between gap-2 border-b px-5 pt-3 pb-2.5">
-      <h2 class="text-lg font-bold">A minha coleção</h2>
+    <div class="ficha-titulo flex flex-wrap items-baseline justify-between gap-2">
+      <h2>A minha coleção</h2>
       <RouterLink
         v-if="!shop.soldOut"
         to="/shop"
-        class="text-sm font-semibold text-primary hover:underline"
+        class="text-sm text-primary underline decoration-dotted underline-offset-4 hover:decoration-solid"
       >
         Ir à papelaria →
       </RouterLink>
@@ -55,12 +55,13 @@ onMounted(() => {
     <div class="grid gap-6 p-5 lg:grid-cols-[minmax(0,1fr)_17rem]">
       <div class="space-y-5" :class="busy ? 'pointer-events-none opacity-70' : ''">
         <p class="text-sm text-ink-soft">
-          O que compraste na papelaria. Escolhe o tabuleiro e as peças com que jogas.
+          O que compraste na papelaria. Escolhe o tabuleiro e as peças com que jogas; o que está em
+          uso fica circulado.
         </p>
 
         <section>
           <h3 class="mb-2 font-heading font-bold">Tabuleiro</h3>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-5 pt-2">
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
             <button
               v-for="b in boards"
               :key="b.id"
@@ -71,14 +72,14 @@ onMounted(() => {
               @click="choose({ board: b.id })"
             >
               <span class="mx-auto block size-24" v-html="thumbs[b.id]" />
-              <span class="mt-1.5 block text-sm font-semibold">{{ b.name }}</span>
+              <span class="nome" :class="{ circulado: board === b.id }">{{ b.name }}</span>
             </button>
           </div>
         </section>
 
         <section>
           <h3 class="mb-2 font-heading font-bold">Peças</h3>
-          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-x-3 gap-y-5 pt-2">
+          <div class="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3">
             <button
               v-for="p in sets"
               :key="p.id"
@@ -92,7 +93,7 @@ onMounted(() => {
                 <span class="block size-9" v-html="pieceSvg(p.id, 'w')" />
                 <span class="block size-9" v-html="pieceSvg(p.id, 'b')" />
               </span>
-              <span class="mt-1.5 block text-sm font-semibold">{{ p.name }}</span>
+              <span class="nome" :class="{ circulado: pieces === p.id }">{{ p.name }}</span>
             </button>
           </div>
         </section>
@@ -106,14 +107,14 @@ onMounted(() => {
             <li
               v-for="s in songs"
               :key="s.id"
-              class="flex items-center gap-3 border-b border-[#ece4d2] py-2 text-sm"
+              class="flex items-center gap-3 border-b border-[#e4dac6] py-2 text-sm"
             >
               <span
                 class="h-5 w-8 shrink-0 rounded-[3px] border-t-4 bg-[#2b2b2e]"
                 :style="{ borderTopColor: s.color }"
               />
               <span class="flex-1 font-semibold">{{ s.name }}</span>
-              <span class="font-semibold text-moss">✓ Na Telefonia</span>
+              <span class="-my-1 circulado px-5 py-2 font-bold text-primary">na Telefonia</span>
             </li>
           </ul>
           <p v-if="songs.length" class="mt-2 text-xs text-muted-foreground">
@@ -138,8 +139,7 @@ onMounted(() => {
 
 <style scoped>
 .escolha {
-  position: relative;
-  padding: 8px;
+  padding: 8px 8px 6px;
   border: 2px solid #ddd3bf;
   border-radius: 8px;
   background: #fff;
@@ -151,19 +151,17 @@ onMounted(() => {
 }
 .escolha.on {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px rgb(31 79 143 / 0.15);
 }
-/* A etiqueta sobe acima do cartão: a grelha tem espaço por cima e entre as linhas */
-.escolha.on::after {
-  content: '✓ Em uso';
-  position: absolute;
-  top: -10px;
-  right: 8px;
-  padding: 1px 8px;
-  border-radius: 99px;
-  background: var(--primary);
-  color: #fff;
-  font-size: 11px;
+/* Nome; o escolhido fica circulado à mão */
+.nome {
+  display: inline-block;
+  margin-top: 2px;
+  padding: 6px 20px;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.escolha.on .nome {
+  color: var(--primary);
   font-weight: 700;
 }
 </style>

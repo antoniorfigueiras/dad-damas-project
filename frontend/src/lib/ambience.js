@@ -44,5 +44,8 @@ export function setAmbience(id) {
   const start = Math.floor(Math.random() * (LENGTH - 300))
   audio.src = `/audio/ambiente/${id}.m4a#t=${start}`
   audio.volume = level()
-  audio.play().catch(() => (ambience.scene = null))
+  // Mudar de estação depressa cancela a anterior (AbortError): isso não desliga o ambiente
+  audio.play().catch((e) => {
+    if (e.name !== 'AbortError' && ambience.scene === id) ambience.scene = null
+  })
 }

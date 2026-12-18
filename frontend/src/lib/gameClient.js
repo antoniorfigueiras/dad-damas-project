@@ -22,6 +22,19 @@ export function timeLabel(tc) {
   return `${Math.round(tc.base / 60000)} + ${Math.round(tc.increment / 1000)}`
 }
 
+// Relógio analógico: os ponteiros mostram o que falta até às 12, onde cai a bandeira (ângulos em graus)
+export function clockHands(ms) {
+  const s = Math.max(0, ms ?? 0) / 1000
+  return { h: -(s / 3600) * 30, m: -(s / 60) * 6, s: -(s % 60) * 6 }
+}
+
+// A bandeira pendurada; o ponteiro levanta-a nos últimos 3 minutos e ela cai no fim
+export function flagAngle(ms, flagged) {
+  if (flagged) return 170
+  const s = Math.max(0, ms ?? 0) / 1000
+  return s >= 180 ? 120 : 20 + (s / 180) * 100
+}
+
 export function formatClock(ms) {
   if (ms == null) return '–'
   const total = Math.max(0, Math.ceil(ms / 1000))
