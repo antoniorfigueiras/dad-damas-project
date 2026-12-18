@@ -2,11 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Models\AdminLog;
 use App\Models\CoinTransaction;
 use App\Models\Game;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
-use App\Models\TournamentPlayer;
 use App\Models\User;
 use App\Services\GameService;
 use App\Services\Shop;
@@ -21,7 +21,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 
 // Dados de exemplo dos últimos 90 dias: jogadores, compras e levantamentos de Coroas (também recusados),
 // compras na loja, jogos (casuais, competitivos e interrompidos), torneios (terminados, cancelado e aberto)
-// e jogadores bloqueados.
+// e jogadores bloqueados pelo administrador (com registo de administração).
 // Tudo passa pelos serviços da API, com o relógio do Laravel a avançar, por isso saldos,
 // transações, ratings e quadros dos torneios ficam como se os jogos tivessem sido jogados no site.
 // Os lances vêm de data/games.json (jogos do bot, gerados com websockets/scripts/gerar-jogos-seed.js).
@@ -56,6 +56,13 @@ class DemoDataSeeder extends Seeder
     // Saldo da conta de teste no fim, para a apresentação (loja, competitivos e torneios)
     private const DEMO_BALANCE = 5000;
 
+    // Motivos dos bloqueios definitivos
+    private const BLOCK_REASONS = [
+        'Linguagem ofensiva no chat com outros jogadores.',
+        'Abandonou de propósito vários jogos competitivos.',
+        'Várias contas para subir no ranking.',
+    ];
+
     private array $fixtures = [];
 
     private array $used = [];
@@ -73,6 +80,9 @@ class DemoDataSeeder extends Seeder
     private User $admin;
 
     private User $testUser;
+
+    // Jogador suspenso por uma semana, à espera de ser desbloqueado
+    private ?User $suspended = null;
 
     public function __construct(
         private Wallet $wallet,
@@ -125,6 +135,12 @@ class DemoDataSeeder extends Seeder
         for ($i = 0; $i < 30; $i++) {
             $events[] = [$this->randomTime($start->copy()->addDays(15), $now->copy()->subHours(12)), fn (Carbon $at) => $this->shopping($at)];
         }
+        // Bloqueios: três definitivos e um de uma semana (todos antes do torneio aberto)
+        for ($i = 0; $i < 3; $i++) {
+            $events[] = [$this->randomTime($start->copy()->addDays(40), $now->copy()->subDays(5)), fn (Carbon $at) => $this->block($at)];
+        }
+        $events[] = [$this->daytime($now->copy()->subDays(30)), fn (Carbon $at) => $this->block($at, suspension: true)];
+        $events[] = [$this->daytime($now->copy()->subDays(23)), fn (Carbon $at) => $this->unblock($at)];
         // A conta de teste já comprou um pacote e duas músicas; o resto fica para comprar na apresentação
         $events[] = [$this->daytime($now->copy()->subDays(12)), fn (Carbon $at) => $this->testUserShopping($at)];
 
@@ -144,7 +160,6 @@ class DemoDataSeeder extends Seeder
             $event($at);
         }
 
-        $this->blockPlayers();
         $this->demoBalance($now);
 
         Carbon::setTestNow();
@@ -360,18 +375,39 @@ class DemoDataSeeder extends Seeder
         $this->shop->buyItem($this->testUser->fresh(), 'song:verdes-anos');
     }
 
-    // Três jogadores de exemplo bloqueados pelo administrador (nenhum inscrito no torneio aberto)
-    private function blockPlayers(): void
-    {
-        $inOpenTournament = TournamentPlayer::whereHas('tournament', fn ($q) => $q->where('status', 'Open'))->pluck('user_id');
+    // ---------- Administração ----------
 
-        User::whereIn('id', $this->active->pluck('id'))
-            ->whereNotIn('email', array_column(DatabaseSeeder::ACCOUNTS, 0))
-            ->whereNotIn('id', $inOpenTournament)
-            ->inRandomOrder()
-            ->limit(3)
-            ->get()
-            ->each(fn (User $user) => $user->update(['blocked' => true]));
+    // O administrador bloqueia um jogador de exemplo (nunca as contas de teste); deixa de jogar
+    private function block(Carbon $at, bool $suspension = false): void
+    {
+        $user = $this->active
+            ->reject(fn (User $u) => in_array($u->email, array_column(DatabaseSeeder::ACCOUNTS, 0)))
+            ->random()
+            ->fresh();
+        $this->active = $this->active->reject(fn (User $u) => $u->id === $user->id)->values();
+
+        $this->travel($at);
+        $user->update(['blocked' => true]);
+        $reason = $suspension ? 'Insultos no chat: suspenso por uma semana.' : self::BLOCK_REASONS[random_int(0, 2)];
+        AdminLog::record($this->admin, 'block', $user, $reason);
+
+        if ($suspension) {
+            $this->suspended = $user;
+        }
+    }
+
+    // Fim da suspensão: volta a jogar
+    private function unblock(Carbon $at): void
+    {
+        if (! $this->suspended) {
+            return;
+        }
+
+        $this->travel($at);
+        $this->suspended->update(['blocked' => false]);
+        AdminLog::record($this->admin, 'unblock', $this->suspended, 'Fim da suspensão de uma semana.');
+        $this->active->push($this->suspended);
+        $this->suspended = null;
     }
 
     // ---------- Jogos ----------
