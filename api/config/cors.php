@@ -25,7 +25,8 @@ return [
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    // Content-Disposition: o frontend lê o nome do ficheiro CSV exportado (ponto 20)
+    'exposed_headers' => ['Content-Disposition'],
 
     'max_age' => 0,
 

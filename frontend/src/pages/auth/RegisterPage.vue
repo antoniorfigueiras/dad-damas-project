@@ -1,11 +1,17 @@
 <script setup>
-import { ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import AuthPanel from '@/components/layout/AuthPanel.vue'
 import { useAuthStore } from '@/stores/auth'
+import { useSettingsStore } from '@/stores/settings'
+
+// Ponto 18: registo aberto ou fechado pelo administrador
+const settingsStore = useSettingsStore()
+const registrationClosed = computed(() => settingsStore.settings?.registration_open === false)
+onMounted(() => settingsStore.load().catch(() => {}))
 
 const route = useRoute()
 const router = useRouter()
@@ -66,7 +72,14 @@ async function register() {
 
 <template>
   <AuthPanel title="Proposta de sócio" note="criar conta">
-    <form class="grid gap-x-6 gap-y-5 sm:grid-cols-2" @submit.prevent="register">
+    <!-- O administrador pode fechar o registo -->
+    <p
+      v-if="registrationClosed"
+      class="rounded-md bg-destructive/10 px-4 py-3 text-sm font-semibold text-destructive"
+    >
+      O registo de novas contas está fechado de momento. Tenta mais tarde.
+    </p>
+    <form v-else class="grid gap-x-6 gap-y-5 sm:grid-cols-2" @submit.prevent="register">
       <div
         v-for="field in fields"
         :key="field.key"

@@ -33,6 +33,7 @@ watch(
 const links = computed(() => [
   { to: '/lobby', label: 'Jogar', also: '/game' },
   { to: '/tournaments', label: 'Torneios' },
+  { to: '/ranking', label: 'Ranking' },
   ...(user.value?.type === 'P'
     ? [
         { to: '/history', label: 'Histórico' },
@@ -40,6 +41,8 @@ const links = computed(() => [
         { to: '/shop', label: 'Loja' },
       ]
     : []),
+  // Administração: só para administradores (pontos 17–20)
+  ...(user.value?.type === 'A' ? [{ to: '/admin', label: 'Administração' }] : []),
 ])
 
 // Dentro de um jogo, o separador ativo é o Jogar
@@ -61,12 +64,14 @@ async function logout() {
       </RouterLink>
 
       <!-- Separadores: o ativo fica sublinhado a azul -->
-      <div class="order-last flex w-full gap-5 overflow-x-auto sm:order-none sm:w-auto">
+      <div
+        class="order-last flex w-full justify-between gap-2 overflow-x-auto sm:order-none sm:w-auto sm:justify-start sm:gap-5"
+      >
         <RouterLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="flex items-center gap-1.5 border-b-[3px] py-2 font-semibold whitespace-nowrap transition-colors"
+          class="flex items-center gap-1.5 border-b-[3px] py-2 text-[15px] font-semibold whitespace-nowrap transition-colors sm:text-base"
           :class="
             isActive(link)
               ? 'border-gold text-white'
