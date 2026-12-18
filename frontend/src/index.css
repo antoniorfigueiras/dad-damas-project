@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Kalam:wght@400;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,400..900&family=JetBrains+Mono:wght@500;700&family=Kalam:wght@400;700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600;8..60,700&display=swap');
 
 @import 'tailwindcss';
 @import 'tw-animate-css';
@@ -9,11 +9,15 @@
   --font-sans: 'Source Sans 3', ui-sans-serif, system-ui, sans-serif;
   --font-heading: 'Source Serif 4', Georgia, serif;
   --font-hand: 'Kalam', cursive;
+  --font-letreiro: 'Bodoni Moda', 'Source Serif 4', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   --color-gold: var(--gold);
   --color-azul-pale: var(--azul-pale);
   --color-azul-dark: var(--azul-dark);
   --color-brick: var(--brick);
+  --color-correio: var(--correio);
+  --color-correio-dark: var(--correio-dark);
+  --color-creme: var(--creme);
   --color-moss: var(--moss);
   --color-frame: var(--frame);
   --color-ink-soft: var(--ink-soft);
@@ -59,31 +63,34 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Cores da Dama Lusa: papel creme, azul de azulejo, madeira e dourado */
+/* Cores da Dama Lusa: parede caiada, azul de azulejo, madeira e dourado */
 :root {
   --radius: 0.3rem;
-  --background: #efe7d6;
+  --background: #f2eee5;
   --foreground: #1d2433;
-  --card: #fbf8f1;
+  --card: #fffdf8;
   --card-foreground: #1d2433;
-  --popover: #fbf8f1;
+  --popover: #fffdf8;
   --popover-foreground: #1d2433;
   --primary: #1f4f8f;
   --primary-foreground: #ffffff;
-  --secondary: #e9dfca;
+  --secondary: #ece6d9;
   --secondary-foreground: #1d2433;
-  --muted: #e9dfca;
-  --muted-foreground: #6f6858;
+  --muted: #ece6d9;
+  --muted-foreground: #6b6659;
   --accent: #dde6f2;
   --accent-foreground: #1d2433;
   --destructive: #b8432c;
-  --border: #d9ceb8;
-  --input: #c9bda4;
+  --border: #ddd5c4;
+  --input: #cbc1ac;
   --ring: #1f4f8f;
   --gold: #d9a441;
   --azul-pale: #dde6f2;
   --azul-dark: #163d72;
   --brick: #b8432c;
+  --correio: #b3241c;
+  --correio-dark: #7e1712;
+  --creme: #fbf3e0;
   --moss: #3f7a55;
   --frame: #4a2a16;
   --ink-soft: #4a5163;
@@ -156,25 +163,133 @@
   }
 }
 
-/* Azulejos: o padrão inteiro, a barra por baixo da barra de cima e a calçada do rodapé */
+/* Papel do clube: cartões como impressos, legendas, e a opção escolhida circulada à mão */
+@layer components {
+  .papel {
+    border-radius: 2px;
+    border: 1px solid #d3c6ab;
+    background-color: var(--card);
+    box-shadow:
+      0 1px 0 #cdbfa3,
+      0 8px 16px -10px rgba(70, 50, 20, 0.35);
+    outline: 1px solid #e2d7c1;
+    outline-offset: -6px;
+  }
+  .ficha-titulo {
+    margin: 6px 6px 0;
+    padding: 0.55rem 14px 0.5rem;
+    border-bottom: 3px double #c9b995;
+    color: var(--primary);
+  }
+  .ficha-titulo :is(h2, h3),
+  :is(h2, h3).ficha-titulo {
+    font-size: 0.9rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .rotulo {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .circulado {
+    background: url('./assets/identidade/circulo.svg') center / 100% 100% no-repeat;
+  }
+}
+
+/* Mesas de café do lobby: a mesa é o botão; ao passar o rato a cadeira livre é puxada
+   para trás e, nos jogos a decorrer, chega uma cadeira para quem vem ver */
+.mesa-cafe {
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 2px;
+  text-align: center;
+  cursor: pointer;
+}
+.mesa-cafe:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 4px;
+}
+.mesa-cafe:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+.mesa-cafe :is(.cadeira-livre, .cadeira-espectador) {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition:
+    transform 0.35s cubic-bezier(0.3, 1.4, 0.5, 1),
+    opacity 0.25s;
+}
+.mesa-cafe:not(:disabled):is(:hover, :focus-visible) .cadeira-livre {
+  transform: translate(-8px, -18px) rotate(-20deg);
+}
+.mesa-cafe .cadeira-espectador {
+  opacity: 0;
+  transform: translate(14px, 4px) rotate(10deg);
+}
+.mesa-cafe:is(:hover, :focus-visible) .cadeira-espectador {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .mesa-cafe :is(.cadeira-livre, .cadeira-espectador) {
+    transition: none;
+  }
+}
+
+/* Azulejos pintados à mão: o painel, a cercadura por baixo do menu, os letreiros dos títulos e a calçada do rodapé */
 .azulejos {
   background-color: #f6f1e5;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'56'%20height%3D'56'%20viewBox%3D'0%200%2056%2056'%3E%3Cdefs%3E%3CradialGradient%20id%3D'g'%20cx%3D'.35'%20cy%3D'.3'%20r%3D'.9'%3E%3Cstop%20offset%3D'0'%20stop-color%3D'%23fffdf7'%2F%3E%3Cstop%20offset%3D'1'%20stop-color%3D'%23efe8d8'%2F%3E%3C%2FradialGradient%3E%3C%2Fdefs%3E%3Crect%20width%3D'56'%20height%3D'56'%20fill%3D'url(%23g)'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%231f4f8f'%20stroke-width%3D'2.2'%20stroke-linecap%3D'round'%3E%3Cpath%20d%3D'M28%208%20C33%2016%2036%2020%2048%2028%20C36%2036%2033%2040%2028%2048%20C23%2040%2020%2036%208%2028%20C20%2020%2023%2016%2028%208Z'%20fill%3D'%231f4f8f'%20fill-opacity%3D'.12'%2F%3E%3Cpath%20d%3D'M0%2012%20Q8%208%2012%200%20M44%200%20Q48%208%2056%2012%20M56%2044%20Q48%2048%2044%2056%20M12%2056%20Q8%2048%200%2044'%20stroke-opacity%3D'.85'%2F%3E%3C%2Fg%3E%3Cg%20fill%3D'%231f4f8f'%3E%3Ccircle%20cx%3D'28'%20cy%3D'28'%20r%3D'4.5'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'28'%20r%3D'8'%20fill%3D'none'%20stroke%3D'%231f4f8f'%20stroke-width%3D'1.4'%20stroke-opacity%3D'.7'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'15'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Ccircle%20cx%3D'28'%20cy%3D'41'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Ccircle%20cx%3D'15'%20cy%3D'28'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Ccircle%20cx%3D'41'%20cy%3D'28'%20r%3D'1.8'%20fill-opacity%3D'.8'%2F%3E%3Cpath%20d%3D'M0%200h6a6%206%200%200%201-6%206Z%20M56%200v6a6%206%200%200%201-6-6Z%20M56%2056h-6a6%206%200%200%201%206-6Z%20M0%2056v-6a6%206%200%200%201%206%206Z'%20fill-opacity%3D'.9'%2F%3E%3C%2Fg%3E%3Crect%20x%3D'.5'%20y%3D'.5'%20width%3D'55'%20height%3D'55'%20fill%3D'none'%20stroke%3D'%23d8cfbd'%20stroke-width%3D'1'%2F%3E%3C%2Fsvg%3E");
-  background-size: 56px 56px;
+  background-image: url('./assets/identidade/azulejos.svg');
+  background-size: 120px 120px;
 }
 
 .barra-azulejo {
-  height: 28px;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'28'%20height%3D'28'%20viewBox%3D'0%200%2028%2028'%3E%3Crect%20width%3D'28'%20height%3D'28'%20fill%3D'%23f6f1e5'%2F%3E%3Crect%20y%3D'0'%20width%3D'28'%20height%3D'3'%20fill%3D'%231f4f8f'%2F%3E%3Crect%20y%3D'25'%20width%3D'28'%20height%3D'3'%20fill%3D'%231f4f8f'%2F%3E%3Cpath%20d%3D'M0%2014%20C7%206%207%206%2014%2014%20S21%2022%2028%2014'%20fill%3D'none'%20stroke%3D'%231f4f8f'%20stroke-width%3D'2.4'%2F%3E%3Ccircle%20cx%3D'7'%20cy%3D'17'%20r%3D'2'%20fill%3D'%231f4f8f'%20fill-opacity%3D'.75'%2F%3E%3Ccircle%20cx%3D'21'%20cy%3D'11'%20r%3D'2'%20fill%3D'%231f4f8f'%20fill-opacity%3D'.75'%2F%3E%3C%2Fsvg%3E");
-  background-size: 28px 28px;
+  height: 30px;
+  border-top: 1px solid #d8cfba;
+  border-bottom: 1px solid #c9bea6;
+  background-image: url('./assets/identidade/cercadura.svg');
+  background-size: 112px 28px;
   background-repeat: repeat-x;
 }
 
+/* Letreiro pintado na parede: letras romanas e uma pincelada ocre por baixo */
+.letreiro {
+  font-family: var(--font-letreiro);
+  font-weight: 800;
+  /* Corte para letra pequena: os traços finos ficam mais grossos e lê-se melhor */
+  font-variation-settings: 'opsz' 6;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  filter: url(#pincel);
+}
+.pincelada {
+  background: url('./assets/identidade/pincelada.svg') 0 100% / 100% 0.5em no-repeat;
+  padding-bottom: 0.5em;
+}
+
+/* Um azulejo que falta na parede (páginas vazias) */
+.azulejo-falta {
+  background: url('./assets/identidade/falta.svg') 0 0 / 100% 100%;
+}
+
+/* Parede caiada */
+.parede {
+  background-image: url('./assets/identidade/cal.svg');
+  background-size: 220px;
+}
+
 .calcada {
-  height: 40px;
-  background-color: #f4f1ea;
-  background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20width%3D'120'%20height%3D'40'%20viewBox%3D'0%200%20120%2040'%3E%3Cpath%20d%3D'M0%2020%20C20%204%2040%204%2060%2020%20S100%2036%20120%2020%20V40%20H0Z'%20fill%3D'%2326231f'%2F%3E%3Cpath%20d%3D'M0%2030%20C20%2014%2040%2014%2060%2030%20S100%2046%20120%2030'%20fill%3D'none'%20stroke%3D'%23f4f1ea'%20stroke-width%3D'3'%20stroke-dasharray%3D'3%203'%20opacity%3D'.25'%2F%3E%3C%2Fsvg%3E");
-  background-size: 120px 40px;
+  height: 54px;
+  background-color: #8f8775;
+  background-image: url('./assets/identidade/calcada.svg');
+  background-size: 216px 54px;
 }
 
 /* Animações pequenas da interface */
@@ -245,6 +360,101 @@
   translate: 0 4px;
 }
 
+/* Conversas como correio: a aba é a boca de um marco vermelho, as mensagens por ler um selo
+   picotado, as conversas minimizadas envelopes e a conversa aberta um bilhete-postal */
+.marco {
+  background: linear-gradient(rgb(255 255 255 / 0.12), transparent 45%), var(--correio);
+  border: 1px solid var(--correio-dark);
+  border-bottom: 0;
+  border-radius: 2px 2px 0 0;
+  color: var(--creme);
+  box-shadow: 0 -6px 16px -8px rgb(80 20 10 / 0.5);
+}
+.marco-titulo {
+  font-family: var(--font-letreiro);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.ranhura {
+  width: 22px;
+  height: 7px;
+  flex: none;
+  border-radius: 4px;
+  background: #2a0c08;
+  box-shadow:
+    inset 0 2px 2px #000,
+    0 1px 0 rgb(255 255 255 / 0.25);
+}
+.selo {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 24px;
+  height: 28px;
+  padding: 3px;
+  background: #f1dfbd;
+  color: var(--correio);
+  font: 700 0.8rem/1 var(--font-heading);
+  transform: rotate(-6deg);
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, transparent 1.5px, #000 1.7px) -3px -3px / 6px 6px;
+}
+.selo::before {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid var(--correio);
+}
+.marco .selo {
+  background: var(--creme);
+}
+/* Selo com uma peça: desafiar para um jogo */
+.selo-peca {
+  width: 26px;
+  height: 31px;
+}
+.selo-peca::after {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #5a4a3c, #1d1611 70%);
+  box-shadow:
+    0 0 0 2px var(--creme),
+    0 0 0 3px #1d1611;
+}
+button.selo-peca {
+  background: var(--creme);
+  transition: transform 150ms;
+}
+button.selo-peca:hover {
+  transform: translateY(-1px);
+}
+.envelope {
+  position: relative;
+  overflow: hidden;
+  padding-top: 5px;
+  background: #fffefb;
+  border: 1px solid #d3c6ab;
+  border-radius: 2px;
+  box-shadow: 0 4px 10px -6px rgb(70 50 20 / 0.4);
+}
+.envelope::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: repeating-linear-gradient(-45deg, var(--correio) 0 7px, transparent 7px 13px);
+}
+.postal-cab {
+  background: linear-gradient(rgb(255 255 255 / 0.12), transparent 60%), var(--correio);
+  color: var(--creme);
+}
+
 /* Avisos (vue-sonner): bilhete de papel preso com fita */
 .toaster [data-sonner-toast][data-styled='true'] {
   --normal-bg: #fffdf6;
@@ -283,6 +493,77 @@
 .toaster [data-sonner-toast][data-styled='true'] [data-cancel] {
   background: rgb(0 0 0 / 0.07);
   color: var(--foreground);
+}
+
+/* A carregar (LoadingState e o arranque no index.html): uma peça a saltar de casa escura em casa escura */
+.arranque {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.carregar {
+  position: relative;
+  display: flex;
+  border: 3px solid var(--wood-dark);
+  border-radius: 3px;
+  box-shadow: 0 4px 10px rgb(60 35 15 / 0.18);
+}
+.carregar > span:not(.peca) {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+.carregar .escura {
+  background: var(--wood-dark);
+}
+.carregar .clara {
+  background: var(--wood-light);
+}
+.carregar .peca {
+  position: absolute;
+  top: 0.1875rem;
+  left: 0.1875rem;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fffdf6, #e6dcc8);
+  box-shadow: 0 2px 0 #b9ab90;
+  animation: saltar 2.4s ease-in-out infinite;
+}
+@keyframes saltar {
+  0%,
+  8% {
+    transform: translate(0, 0);
+  }
+  16% {
+    transform: translate(1.5rem, -0.9rem) scale(1.1);
+  }
+  25%,
+  33% {
+    transform: translate(3rem, 0);
+  }
+  41% {
+    transform: translate(4.5rem, -0.9rem) scale(1.1);
+  }
+  50%,
+  58% {
+    transform: translate(6rem, 0);
+  }
+  66% {
+    transform: translate(4.5rem, -0.9rem) scale(1.1);
+  }
+  75%,
+  83% {
+    transform: translate(3rem, 0);
+  }
+  91% {
+    transform: translate(1.5rem, -0.9rem) scale(1.1);
+  }
+  100% {
+    transform: translate(0, 0);
+  }
 }
 
 /* Quem pede menos movimento no sistema não vê animações */

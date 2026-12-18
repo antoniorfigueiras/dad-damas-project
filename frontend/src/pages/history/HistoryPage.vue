@@ -1,13 +1,15 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { Button } from '@/components/ui/button'
+import { RouterLink } from 'vue-router'
 import { Card } from '@/components/ui/card'
 import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
 import EmptyState from '@/components/layout/EmptyState.vue'
+import LoadingState from '@/components/layout/LoadingState.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
 import ResultStamp from '@/components/layout/ResultStamp.vue'
 import { api } from '@/lib/api'
 import { GAME_MODES, GAME_TYPES, playerName, ratingChangeFor, resultFor } from '@/lib/history'
+import { pieceSvg } from '@/lib/shop'
 import { useAuthStore } from '@/stores/auth'
 
 const authStore = useAuthStore()
@@ -46,6 +48,10 @@ async function load(newPage = 1) {
 
 const opponent = (g) => (g.player1_user_id === me.value?.id ? g.player2 : g.player1)
 const myColor = (g) => (g.player1_user_id === me.value?.id ? 'brancas' : 'pretas')
+const myPiece = (g) =>
+  pieceSvg(me.value?.custom?.pieces ?? 'classicas', g.player1_user_id === me.value?.id ? 'w' : 'b')
+// Os jogos ainda a decorrer não se podem rever
+const canReplay = (g) => g.status !== 'Playing'
 
 // "Hoje", "Ontem" ou o dia e o mês
 function day(g) {
@@ -63,10 +69,12 @@ const time = (g) =>
     minute: '2-digit',
   })
 
+// Rating escrito à mão: azul quando sobe, vermelho quando desce
+const rating = (g) => ratingChangeFor(g, me.value?.id).replace('-', '−')
 function ratingClass(g) {
-  const change = ratingChangeFor(g, me.value?.id)
-  if (!change) return 'text-muted-foreground'
-  return change.startsWith('-') ? 'text-brick' : 'text-moss'
+  const change = rating(g)
+  if (!change) return 'font-normal text-muted-foreground'
+  return change.startsWith('−') ? 'text-brick' : 'text-primary'
 }
 
 watch(mode, () => load(1))
@@ -85,89 +93,138 @@ onMounted(() => load(1))
     {{ error }}
   </p>
 
-  <Card class="gap-0 py-0">
-    <p v-if="loading" class="p-6 text-sm text-muted-foreground">A carregar…</p>
-    <EmptyState v-else-if="!games.length" kind="folha" class="p-6">
+  <!-- Livro de registos: uma linha pautada por jogo; a linha inteira abre o replay -->
+  <Card class="gap-0 pt-0 pb-1.5">
+    <div class="ficha-titulo flex items-baseline justify-between">
+      <h2>Registo de jogos</h2>
+    </div>
+    <LoadingState v-if="loading" class="p-6">A carregar os teus jogos…</LoadingState>
+    <EmptyState v-else-if="!games.length" class="p-6">
       Ainda não tens jogos guardados.
       <RouterLink to="/lobby" class="font-semibold text-primary hover:underline"
         >Vai jogar!</RouterLink
       >
     </EmptyState>
     <template v-else>
-      <div
-        class="hidden grid-cols-[8rem_minmax(0,1fr)_9rem_4rem_6rem] gap-4 border-b px-5 py-2.5 text-xs text-muted-foreground md:grid"
-      >
-        <span>Data</span>
-        <span>Adversário</span>
-        <span>Resultado</span>
-        <span class="text-right">Rating</span>
+      <div class="registo-linha registo-cab mx-1.5 border-b border-[#c9b995] pt-2.5 pb-1.5">
+        <span class="rotulo">Data</span>
+        <span class="rotulo">Adversário</span>
+        <span class="rotulo">Resultado</span>
+        <span class="rotulo text-right">Rating</span>
         <span />
       </div>
-      <ul class="divide-y">
-        <li
-          v-for="g in games"
-          :key="g.id"
-          class="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[8rem_minmax(0,1fr)_9rem_4rem_6rem]"
-        >
-          <div class="text-sm">
-            <p class="font-semibold">{{ day(g) }}</p>
-            <p class="text-muted-foreground">
-              {{ time(g) }}<template v-if="g.total_moves"> · {{ g.total_moves }} lances</template>
-            </p>
-          </div>
-          <div class="col-span-2 row-start-2 min-w-0 md:col-span-1 md:row-start-auto">
-            <p class="truncate">
-              <b>{{ playerName(opponent(g)) }}</b>
-            </p>
-            <p class="text-sm text-muted-foreground">
-              {{ GAME_MODES[g.mode] ?? g.mode }} ·
-              {{ (GAME_TYPES[g.type] ?? g.type).toLowerCase() }} · jogaste de {{ myColor(g) }}
-            </p>
-          </div>
-          <div class="justify-self-end md:justify-self-start">
-            <ResultStamp :kind="resultFor(g, me?.id).kind">
-              {{ resultFor(g, me?.id).label }}
-            </ResultStamp>
-          </div>
-          <p class="hidden text-right font-heading font-bold md:block" :class="ratingClass(g)">
-            {{ ratingChangeFor(g, me?.id) || '–' }}
-          </p>
-          <div class="hidden md:block">
-            <Button
-              v-if="g.status !== 'Playing'"
-              size="sm"
-              variant="outline"
-              class="w-full"
-              as-child
-            >
-              <RouterLink :to="{ name: 'replay', params: { id: g.id } }">Rever</RouterLink>
-            </Button>
-          </div>
-          <div class="col-span-2 flex items-center justify-between md:hidden">
-            <span class="font-heading font-bold" :class="ratingClass(g)">
-              {{ ratingChangeFor(g, me?.id) }}
+      <ul class="mx-1.5">
+        <li v-for="g in games" :key="g.id">
+          <component
+            :is="canReplay(g) ? RouterLink : 'div'"
+            v-bind="canReplay(g) ? { to: { name: 'replay', params: { id: g.id } } } : {}"
+            class="registo-linha group relative border-b border-[#e4dac6] py-2.5 transition-colors"
+            :class="{ 'hover:bg-[#f6efdf] focus-visible:bg-[#f6efdf]': canReplay(g) }"
+          >
+            <span class="registo-data text-sm">
+              <b class="font-heading font-semibold">{{ day(g) }}</b>
+              <span class="text-muted-foreground">
+                {{ time(g) }}<template v-if="g.total_moves"> · {{ g.total_moves }} lances</template>
+              </span>
             </span>
-            <Button v-if="g.status !== 'Playing'" size="sm" variant="outline" as-child>
-              <RouterLink :to="{ name: 'replay', params: { id: g.id } }">Rever</RouterLink>
-            </Button>
-          </div>
+            <span class="registo-adv min-w-0">
+              <span class="flex items-center gap-1.5 font-heading font-semibold">
+                <span class="size-3.5 shrink-0" v-html="myPiece(g)" />
+                <span class="truncate">{{ playerName(opponent(g)) }}</span>
+              </span>
+              <span class="block pl-5 text-[13px] text-muted-foreground">
+                {{ GAME_MODES[g.mode] ?? g.mode }} ·
+                {{ (GAME_TYPES[g.type] ?? g.type).toLowerCase() }} · jogaste de {{ myColor(g) }}
+              </span>
+            </span>
+            <span class="registo-res">
+              <ResultStamp filled :kind="resultFor(g, me?.id).kind">
+                {{ resultFor(g, me?.id).label }}
+              </ResultStamp>
+            </span>
+            <span class="registo-rt text-right font-hand text-xl font-bold" :class="ratingClass(g)">
+              {{ rating(g) || '–' }}
+            </span>
+            <span
+              v-if="canReplay(g)"
+              class="hidden justify-self-end text-sm text-primary underline decoration-dotted underline-offset-4 opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 md:inline"
+            >
+              rever ›
+            </span>
+          </component>
         </li>
       </ul>
     </template>
   </Card>
 
-  <div v-if="lastPage > 1" class="mt-4 flex items-center justify-center gap-3 text-sm">
-    <Button size="sm" variant="outline" :disabled="page <= 1 || loading" @click="load(page - 1)">
-      Anterior
-    </Button>
-    <span class="text-muted-foreground">Página {{ page }} de {{ lastPage }}</span>
-    <Button
-      size="sm"
-      variant="outline"
-      :disabled="page >= lastPage || loading"
-      @click="load(page + 1)"
-    >
-      Seguinte
-    </Button>
-  </div>
+  <p
+    v-if="lastPage > 1"
+    class="mt-4 flex items-center justify-center gap-2.5 text-sm text-muted-foreground [&_button]:text-primary [&_button]:underline [&_button]:decoration-dotted [&_button]:underline-offset-4 [&_button:disabled]:text-muted-foreground [&_button:disabled]:no-underline [&_button:disabled]:opacity-50"
+  >
+    <button type="button" :disabled="page <= 1 || loading" @click="load(page - 1)">
+      ‹ anterior
+    </button>
+    <span>·</span>
+    <span>página {{ page }} de {{ lastPage }}</span>
+    <span>·</span>
+    <button type="button" :disabled="page >= lastPage || loading" @click="load(page + 1)">
+      seguinte ›
+    </button>
+  </p>
 </template>
+
+<style scoped>
+/* Colunas do registo; no telemóvel cada jogo ocupa duas linhas */
+.registo-linha {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 12px;
+  padding-inline: 14px;
+}
+.registo-adv {
+  grid-area: 1 / 1;
+}
+.registo-res {
+  grid-area: 1 / 2;
+  justify-self: end;
+}
+.registo-data {
+  grid-area: 2 / 1;
+}
+.registo-data b {
+  margin-right: 0.35em;
+}
+.registo-cab {
+  display: none;
+}
+.registo-rt {
+  grid-area: 2 / 2;
+}
+@media (min-width: 768px) {
+  .registo-linha {
+    grid-template-columns: 7.5rem minmax(0, 1fr) 8rem 4rem 4.5rem;
+    gap: 16px;
+  }
+  .registo-cab {
+    display: grid;
+  }
+  .registo-linha > * {
+    grid-area: auto;
+    justify-self: auto;
+  }
+  .registo-data b,
+  .registo-data span {
+    display: block;
+    margin: 0;
+  }
+  /* A linha vertical da margem, como na folha de jogo */
+  li .registo-linha::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    left: 8.3rem;
+    border-left: 1px solid #e0cfa9;
+  }
+}
+</style>

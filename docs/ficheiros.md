@@ -133,6 +133,8 @@ Todas começam por `/api`.
 | Só o servidor WS | `GET /ws/users/{id}`, `GET /ws/tournament-matches/{id}`, `POST /ws/games`, `POST /ws/games/{id}/end`, `POST /ws/games/interrupt` |
 
 ### Tabelas
+![Diagrama da base de dados](base-de-dados.png)
+
 | Tabela | O que guarda |
 |---|---|
 | `users` | contas: tipo (A administrador, P jogador), nickname, foto, bloqueado, saldo de Coroas, rating. As contas apagadas ficam marcadas (soft delete), para o histórico dos outros não se estragar |
@@ -143,6 +145,8 @@ Todas começam por `/api`.
 | `tournament_players` | inscritos em cada torneio: ronda em que saíram, posição final, prémio |
 | `tournament_matches` | encontros do quadro: ronda, posição, jogadores, vencedor, jogo, repetições |
 | `matches` | vinha do esquema inicial (partidas com vários jogos). A API deixa consultá-la, mas os jogos da plataforma não a preenchem |
+| `admin_logs` | ações dos administradores: quem fez, ação, utilizador afetado, motivo e pormenores |
+| `settings` | definições da plataforma (chave e valor) e quem as mudou |
 | `personal_access_tokens` | os tokens do Sanctum |
 
 ---
@@ -198,7 +202,7 @@ Todas começam por `/api`.
 | `tournaments/TournamentsPage.vue` | lista de torneios |
 | `tournaments/TournamentPage.vue` | um torneio |
 | `history/HistoryPage.vue` | Histórico |
-| `history/ReplayPage.vue` | replay de um jogo |
+| `history/ReplayPage.vue` | replay de um jogo: plaquinhas dos jogadores, controlos e a ficha "O jogo" com o marcador |
 | `wallet/WalletPage.vue` | Carteira |
 | `profile/ProfilePage.vue` | Perfil |
 | `shop/ShopPage.vue` | Loja (a papelaria) |
@@ -212,31 +216,34 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 |---|---|
 | `layout/NavBar.vue` | a barra de cima |
 | `layout/AppLogo.vue` | o logótipo |
-| `layout/AppFooter.vue` | o rodapé com a faixa de calçada |
-| `layout/PageHeader.vue` | o título da página numa placa, com o texto ao lado |
-| `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …) |
-| `layout/ChoiceGroup.vue` | botões lado a lado em que só um fica escolhido (modo, ritmo, …) |
-| `layout/EmptyState.vue` | o desenho das páginas vazias: mesa de café (lobby), folha de jogo (histórico), quadro sem cartazes (torneios) |
-| `layout/CoinIcon.vue` | a moeda das Coroas |
+| `layout/AppFooter.vue` | o rodapé: o nome e, por baixo, a calçada |
+| `layout/PageHeader.vue` | o título da página pintado como um letreiro, com o texto ao lado |
+| `layout/ResultStamp.vue` | o carimbo de um resultado (Vitória, Derrota, Empate, …), de contorno ou cheio |
+| `layout/ChoiceGroup.vue` | opções lado a lado em que só uma fica escolhida (modo, ritmo, …), circulada à mão |
+| `layout/EmptyState.vue` | as páginas vazias: uma fila de azulejos com um a faltar e a frase por baixo |
+| `layout/LoadingState.vue` | a carregar: uma peça a saltar numa fila de casas, com o texto à mão (o CSS está no `index.css`, porque o `index.html` usa o mesmo ao arrancar) |
+| `layout/CoinIcon.vue` | a moeda das Coroas: dourada, com uma coroa cunhada e a borda serrilhada |
+| `layout/RatingIcon.vue` | a medalha do clube ao lado do rating, na barra de cima |
 | `layout/UserAvatar.vue` | a foto do jogador, ou a inicial se não tiver foto |
-| `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta |
-| `layout/TelefoniaPanel.vue` | o rádio da barra de cima e o painel da Telefonia: música, ambiente, volumes (música, ambiente, efeitos) |
-| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a voar para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
-| `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (mesas do lobby) |
-| `game/ChessClock.vue` | o relógio de xadrez com os dois tempos e a bandeira que cai quando acaba o tempo |
-| `game/PlayerBar.vue` | foto, nome, rating e peças capturadas de cada jogador (e o relógio, no telemóvel) |
-| `game/BotFace.vue` | a cara de cada bot do café, do nível 1 ao 4 |
+| `layout/AuthPanel.vue` | o cartão sobre azulejos das páginas Entrar e Criar conta, com o título de ficha do impresso |
+| `layout/TelefoniaPanel.vue` | o ícone da barra de cima e a Telefonia, um rádio de válvulas por cima da página: escala com os ambientes, teclas da música e botões de volume (música, ambiente, efeitos) |
+| `game/DamasBoard.vue` | o tabuleiro: clicar e arrastar, marcas dos lances possíveis, animações salto a salto, peças arrumadas no início, a segunda peça na promoção e as capturadas a sair para o lado de quem as apanhou. Desenhado com o tabuleiro e as peças escolhidos no Perfil |
+| `game/MiniBoard.vue` | um tabuleiro pequeno, só para ver (Entrar, Criar conta e página não encontrada) |
+| `game/CafeTable.vue` | uma mesa de café vista de cima para o lobby: tampo de mármore, cadeiras de palhinha e o tabuleiro do Perfil, ou vazia, só com uma chávena |
+| `game/ChessClock.vue` | o relógio de clube em SVG: dois mostradores com ponteiros, a bandeira que levanta e cai, e as plaquinhas com o nome e o tempo |
+| `game/PlayerBar.vue` | a plaquinha de cada jogador: foto, cor, nome, rating e peças capturadas (e o relógio, no telemóvel) |
+| `game/BotFace.vue` | o retrato de cada bot do café, do nível 1 ao 4 |
 | `game/MoveHistory.vue` | a folha de jogo com os lances (no jogo e no replay): o lance novo escrito letra a letra e uma coroa nos lances de dama |
 | `game/GameChat.vue` | a conversa do jogo |
-| `game/GameResult.vue` | o cartão de resultado no fim do jogo |
+| `game/GameResult.vue` | a ficha do resultado no fim do jogo: marcador (1 – 0, 0 – 1 ou ½ – ½), carimbo, rating e Coroas |
 | `chat/ChatUserList.vue` | lista de jogadores online |
-| `chat/ChatDock.vue` | as conversas no canto de todas as páginas: barra, lista, janelas, bolhas e, no telemóvel, o ecrã inteiro |
+| `chat/ChatDock.vue` | as conversas no canto de todas as páginas: aba, lista, janelas, envelopes e, no telemóvel, o ecrã inteiro |
 | `chat/ChatConversation.vue` | as mensagens com um jogador e o campo para escrever |
-| `chat/ChallengeForm.vue` | o formulário para desafiar alguém |
+| `chat/ChallengeForm.vue` | o postal de convite para desafiar alguém |
 | `shop/ShopShelf.vue` | uma prateleira da loja, que se arrasta para o lado |
-| `shop/MyCollection.vue` | A minha coleção, no Perfil: escolher o tabuleiro e as peças, e ver como fica |
+| `shop/MyCollection.vue` | A minha coleção, no Perfil: escolher o tabuleiro e as peças (o que está em uso fica circulado), e ver como fica |
 | `shop/ShopArticle.vue` | um artigo da montra: caixa, saco, cassete ou embrulho, com a etiqueta do preço |
-| `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos) |
+| `ui/` | os componentes base do shadcn-vue (botão, cartão, campo, etiqueta, avatar, avisos), com o aspeto de papel do clube |
 
 ### Stores (`stores/`)
 | Ficheiro | O que guarda |
@@ -254,7 +261,7 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 | `api.js` | o axios já com o endereço da API e o token |
 | `gameClient.js` | enviar eventos ao servidor WS com resposta, os ritmos, os nomes dos modos, das aberturas e dos motivos de fim |
 | `board.js` | a numeração das casas do tabuleiro |
-| `shop.js` | os nomes e os desenhos (SVG) dos tabuleiros e das peças, e as músicas da loja |
+| `shop.js` | os nomes e os desenhos (SVG) dos tabuleiros e das peças, e as músicas da loja. O tabuleiro das mesas do lobby é feito uma vez como imagem e reutilizado |
 | `replay.js` | refaz as posições de um jogo a partir dos lances guardados |
 | `countUp.js` | o saldo de Coroas a contar até ao valor novo |
 | `history.js` | textos do histórico: resultado, modo, ritmo, variação de rating |
@@ -272,7 +279,8 @@ O que se encontra em cada página está no [`projeto.md`](projeto.md), secção 
 |---|---|
 | `main.js` | arranca o site; primeiro recupera a sessão, depois mostra as páginas |
 | `App.vue` | a moldura: barra de cima, página atual e os avisos |
-| `index.css` | as cores, as letras, o padrão de azulejo e os avisos em bilhete |
+| `index.css` | as cores, as letras, os azulejos, o letreiro dos títulos, a parede, a calçada e os avisos em bilhete |
+| `assets/identidade/` | os desenhos em SVG: painel de azulejos, cercadura, azulejo que falta, parede caiada, pincelada, calçada e o círculo à mão das opções escolhidas |
 | `../public/audio/musica/` | as faixas de guitarra portuguesa e as 8 músicas da loja, `loja-01` a `loja-08` (AAC, 64 kbps) |
 | `../public/audio/ambiente/` | os 5 ambientes, 2 horas cada (AAC mono, 32 kbps, -26 LUFS) |
 | `router/index.js` | as rotas e quais pedem sessão |

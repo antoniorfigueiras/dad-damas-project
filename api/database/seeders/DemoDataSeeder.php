@@ -2,11 +2,14 @@
 
 namespace Database\Seeders;
 
+use App\Models\AdminLog;
+use App\Models\CoinTransaction;
 use App\Models\Game;
 use App\Models\Tournament;
 use App\Models\TournamentMatch;
 use App\Models\User;
 use App\Services\GameService;
+use App\Services\Shop;
 use App\Services\TournamentService;
 use App\Services\Wallet;
 use Illuminate\Database\Seeder;
@@ -14,9 +17,11 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 
-// Dados de exemplo dos últimos 90 dias: jogadores, compras e levantamentos de Coroas, jogos
-// (casuais, competitivos e interrompidos) e torneios (terminados, cancelado e aberto).
+// Dados de exemplo dos últimos 90 dias: jogadores, compras e levantamentos de Coroas (também recusados),
+// compras na loja, jogos (casuais, competitivos e interrompidos), torneios (terminados, cancelado e aberto)
+// e jogadores bloqueados pelo administrador (com registo de administração).
 // Tudo passa pelos serviços da API, com o relógio do Laravel a avançar, por isso saldos,
 // transações, ratings e quadros dos torneios ficam como se os jogos tivessem sido jogados no site.
 // Os lances vêm de data/games.json (jogos do bot, gerados com websockets/scripts/gerar-jogos-seed.js).
@@ -48,6 +53,16 @@ class DemoDataSeeder extends Seeder
 
     private const PAYMENT_TYPES = ['MBWAY', 'MBWAY', 'PAYPAL', 'IBAN', 'MB', 'VISA'];
 
+    // Saldo da conta de teste no fim, para a apresentação (loja, competitivos e torneios)
+    private const DEMO_BALANCE = 5000;
+
+    // Motivos dos bloqueios definitivos
+    private const BLOCK_REASONS = [
+        'Linguagem ofensiva no chat com outros jogadores.',
+        'Abandonou de propósito vários jogos competitivos.',
+        'Várias contas para subir no ranking.',
+    ];
+
     private array $fixtures = [];
 
     private array $used = [];
@@ -66,10 +81,14 @@ class DemoDataSeeder extends Seeder
 
     private User $testUser;
 
+    // Jogador suspenso por uma semana, à espera de ser desbloqueado
+    private ?User $suspended = null;
+
     public function __construct(
         private Wallet $wallet,
         private GameService $games,
         private TournamentService $tournaments,
+        private Shop $shop,
     ) {}
 
     public function run(): void
@@ -107,6 +126,23 @@ class DemoDataSeeder extends Seeder
         for ($i = 0; $i < 10; $i++) {
             $events[] = [$this->randomTime($start->copy()->addDays(20), $now->copy()->subDays(1)), fn (Carbon $at) => $this->withdrawal($at)];
         }
+        for ($i = 0; $i < 6; $i++) {
+            $events[] = [$this->randomTime($start->copy()->addDays(5), $now->copy()->subDays(1)), fn (Carbon $at) => $this->failedPurchase($at)];
+        }
+        for ($i = 0; $i < 3; $i++) {
+            $events[] = [$this->randomTime($start->copy()->addDays(20), $now->copy()->subDays(1)), fn (Carbon $at) => $this->failedWithdrawal($at)];
+        }
+        for ($i = 0; $i < 30; $i++) {
+            $events[] = [$this->randomTime($start->copy()->addDays(15), $now->copy()->subHours(12)), fn (Carbon $at) => $this->shopping($at)];
+        }
+        // Bloqueios: três definitivos e um de uma semana (todos antes do torneio aberto)
+        for ($i = 0; $i < 3; $i++) {
+            $events[] = [$this->randomTime($start->copy()->addDays(40), $now->copy()->subDays(5)), fn (Carbon $at) => $this->block($at)];
+        }
+        $events[] = [$this->daytime($now->copy()->subDays(30)), fn (Carbon $at) => $this->block($at, suspension: true)];
+        $events[] = [$this->daytime($now->copy()->subDays(23)), fn (Carbon $at) => $this->unblock($at)];
+        // A conta de teste já comprou um pacote e duas músicas; o resto fica para comprar na apresentação
+        $events[] = [$this->daytime($now->copy()->subDays(12)), fn (Carbon $at) => $this->testUserShopping($at)];
 
         $tournaments = [
             [70, 'Torneio Relâmpago', 'Quatro jogadores, partidas rápidas de 3 minutos.', 4, 10, 3, 2, 'Finished', 4],
@@ -123,6 +159,8 @@ class DemoDataSeeder extends Seeder
         foreach ($events as [$at, $event]) {
             $event($at);
         }
+
+        $this->demoBalance($now);
 
         Carbon::setTestNow();
 
@@ -202,6 +240,68 @@ class DemoDataSeeder extends Seeder
         ]);
     }
 
+    // Compra recusada pelo gateway: fica registada como Failed e o saldo não muda
+    private function failedPurchase(Carbon $at): void
+    {
+        $user = $this->active->random();
+        $euros = [5, 10, 20][random_int(0, 2)];
+        [$type, $reference] = $this->payment[$user->id];
+
+        $this->travel($at);
+        CoinTransaction::create([
+            'user_id' => $user->id,
+            'type' => 'Purchase',
+            'status' => 'Failed',
+            'coins' => intdiv($euros * config('wallet.coins_per_euro') * (100 - config('wallet.fee_percent')), 100),
+            'euros' => $euros,
+            'fee_euros' => round($euros * config('wallet.fee_percent') / 100, 2),
+            'payment_type' => $type,
+            'payment_reference' => $reference,
+            'description' => 'O pagamento foi recusado pelo serviço de pagamentos.',
+        ]);
+    }
+
+    // Levantamento recusado pelo gateway: o débito fica Failed e o saldo é reposto
+    private function failedWithdrawal(Carbon $at): void
+    {
+        $euros = [5, 10][random_int(0, 1)];
+        $coins = intdiv($euros * config('wallet.coins_per_euro') * (100 + config('wallet.fee_percent')) + 99, 100);
+
+        $user = User::whereIn('id', $this->active->pluck('id'))
+            ->where('coins_balance', '>=', $coins)
+            ->inRandomOrder()
+            ->first();
+        if (! $user) {
+            return;
+        }
+
+        $this->travel($at);
+        [$type, $reference] = $this->payment[$user->id];
+        $transaction = $this->wallet->debit($user, $coins, [
+            'type' => 'Withdrawal',
+            'status' => 'Pending',
+            'euros' => $euros,
+            'fee_euros' => round($euros * config('wallet.fee_percent') / 100, 2),
+            'payment_type' => $type,
+            'payment_reference' => $reference,
+        ]);
+        if ($transaction) {
+            $this->wallet->cancel($transaction);
+        }
+    }
+
+    // A conta de teste é a da apresentação: fica com um saldo alto
+    private function demoBalance(Carbon $now): void
+    {
+        $missing = self::DEMO_BALANCE - $this->testUser->fresh()->coins_balance;
+        if ($missing <= 0) {
+            return;
+        }
+
+        $this->travel($now->copy()->subHour());
+        $this->wallet->credit($this->testUser, $missing, ['type' => 'Bonus', 'description' => 'Conta de demonstração']);
+    }
+
     // Antes de um jogo competitivo ou de um torneio, quem não tem saldo compra Coroas
     private function topUp(User $user, int $coins, Carbon $at): void
     {
@@ -227,6 +327,87 @@ class DemoDataSeeder extends Seeder
             'MB' => $digits(5).'-'.$digits(9),
             'VISA' => '4'.$digits(15),
         }];
+    }
+
+    // ---------- Loja e moderação ----------
+
+    // Um jogador compra um artigo que ainda não tem; às vezes um pacote
+    private function shopping(Carbon $at): void
+    {
+        $user = $this->active->reject(fn (User $u) => $u->id === $this->testUser->id)->random()->fresh();
+        $owned = $this->shop->owned($user);
+        $this->travel($at);
+
+        try {
+            if (random_int(1, 4) === 1) {
+                $bundle = collect($this->shop->catalog($user)['bundles'])
+                    ->filter(fn (array $b) => count($b['missing']) >= 2 && $b['price'] <= $user->coins_balance)
+                    ->shuffle()
+                    ->first();
+                if ($bundle) {
+                    $this->shop->buyBundle($user, $bundle['id']);
+
+                    return;
+                }
+            }
+
+            $item = collect($this->shop->items())
+                ->filter(fn (array $item, string $id) => $item['price'] > 0 && $item['price'] <= $user->coins_balance && ! in_array($id, $owned, true))
+                ->keys()
+                ->shuffle()
+                ->first();
+            if ($item) {
+                $this->shop->buyItem($user, $item);
+            }
+        } catch (HttpException) {
+            // Já tem o artigo ou o saldo não chega: fica sem comprar
+        }
+    }
+
+    private function testUserShopping(Carbon $at): void
+    {
+        $this->topUp($this->testUser, 400, $at);
+        $this->travel($at);
+        $this->shop->buyBundle($this->testUser->fresh(), 'azulejo');
+
+        $this->travel($at->copy()->addMinutes(random_int(2, 10)));
+        $this->shop->buyItem($this->testUser->fresh(), 'song:gaivota');
+        $this->shop->buyItem($this->testUser->fresh(), 'song:verdes-anos');
+    }
+
+    // ---------- Administração ----------
+
+    // O administrador bloqueia um jogador de exemplo (nunca as contas de teste); deixa de jogar
+    private function block(Carbon $at, bool $suspension = false): void
+    {
+        $user = $this->active
+            ->reject(fn (User $u) => in_array($u->email, array_column(DatabaseSeeder::ACCOUNTS, 0)))
+            ->random()
+            ->fresh();
+        $this->active = $this->active->reject(fn (User $u) => $u->id === $user->id)->values();
+
+        $this->travel($at);
+        $user->update(['blocked' => true]);
+        $reason = $suspension ? 'Insultos no chat: suspenso por uma semana.' : self::BLOCK_REASONS[random_int(0, 2)];
+        AdminLog::record($this->admin, 'block', $user, $reason);
+
+        if ($suspension) {
+            $this->suspended = $user;
+        }
+    }
+
+    // Fim da suspensão: volta a jogar
+    private function unblock(Carbon $at): void
+    {
+        if (! $this->suspended) {
+            return;
+        }
+
+        $this->travel($at);
+        $this->suspended->update(['blocked' => false]);
+        AdminLog::record($this->admin, 'unblock', $this->suspended, 'Fim da suspensão de uma semana.');
+        $this->active->push($this->suspended);
+        $this->suspended = null;
     }
 
     // ---------- Jogos ----------

@@ -8,7 +8,16 @@
     <title>Dama Lusa</title>
   </head>
   <body>
-    <div id="app"></div>
+    <div id="app">
+      <!-- Enquanto a sessão carrega (o Vue substitui isto) -->
+      <div class="arranque" role="status">
+        <div class="carregar" aria-hidden="true">
+          <span class="escura"></span><span class="clara"></span><span class="escura"></span
+          ><span class="clara"></span><span class="escura"></span><span class="peca"></span>
+        </div>
+        <p class="font-hand text-lg text-ink-soft">A abrir o clube…</p>
+      </div>
+    </div>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

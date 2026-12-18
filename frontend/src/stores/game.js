@@ -125,8 +125,10 @@ export const useGameStore = defineStore('game', () => {
     if (res.ok) {
       chat.value = res.chat ?? []
       applyState(res.game)
-      // Não conseguiu entrar num jogo à espera (ex.: sem Coroas para a inscrição): mostra porquê
-      if (!joined.ok && res.game.status === 'waiting') error.value = joined.error
+      // Não conseguiu entrar num jogo à espera (ex.: sem Coroas para a inscrição): mostra porquê.
+      // Sem sessão nem nome de convidado, quem explica é a janela "Entrar no jogo"
+      const identified = useAuthStore().isLoggedIn || !!guestName.value
+      if (!joined.ok && res.game.status === 'waiting' && identified) error.value = joined.error
     } else {
       error.value = res.error
     }

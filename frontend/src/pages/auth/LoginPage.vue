@@ -34,21 +34,18 @@ async function login() {
 </script>
 
 <template>
-  <AuthPanel>
-    <h1 class="text-2xl font-bold">Entrar</h1>
-    <p class="mt-1 text-sm text-muted-foreground">
-      Ainda não tens conta?
-      <RouterLink
-        :to="{ name: 'register', query: route.query }"
-        class="font-semibold text-primary hover:underline"
-      >
-        Regista-te
-      </RouterLink>
-    </p>
-    <form class="mt-6 space-y-4" @submit.prevent="login">
+  <AuthPanel title="Entrar" note="sócios do clube">
+    <form class="space-y-5" @submit.prevent="login">
       <div class="space-y-2">
         <Label for="email">Email</Label>
-        <Input id="email" v-model="email" type="email" autocomplete="username" required />
+        <Input
+          id="email"
+          v-model="email"
+          type="email"
+          autocomplete="username"
+          required
+          class="h-10 font-hand text-lg text-primary md:text-lg"
+        />
       </div>
       <div class="space-y-2">
         <Label for="password">Password</Label>
@@ -58,16 +55,33 @@ async function login() {
           type="password"
           autocomplete="current-password"
           required
+          class="h-10 font-hand text-lg text-primary md:text-lg"
         />
       </div>
       <p v-if="error" class="text-sm text-destructive">{{ error }}</p>
       <Button type="submit" size="lg" class="w-full" :disabled="busy">Entrar</Button>
     </form>
-    <div class="my-5 flex items-center gap-3 text-xs text-muted-foreground">
-      <span class="h-px flex-1 bg-border" /> ou <span class="h-px flex-1 bg-border" />
-    </div>
-    <Button variant="outline" class="w-full" as-child>
-      <RouterLink :to="{ name: 'lobby' }">Jogar como convidado</RouterLink>
-    </Button>
+    <p class="mt-5 mb-3.5 flex items-center gap-3 rotulo">
+      <span class="flex-1 border-t-[3px] border-double border-[#c9b995]" /> ou
+      <span class="flex-1 border-t-[3px] border-double border-[#c9b995]" />
+    </p>
+    <p class="font-hand text-lg text-primary">
+      Sem conta?
+      <RouterLink
+        :to="{ name: 'lobby' }"
+        class="underline decoration-dotted underline-offset-4 hover:decoration-solid"
+      >
+        Joga já como convidado
+      </RouterLink>
+    </p>
+    <p class="mt-4 border-t pt-3 text-sm text-muted-foreground">
+      Ainda não és sócio?
+      <RouterLink
+        :to="{ name: 'register', query: route.query }"
+        class="font-semibold text-primary hover:underline"
+      >
+        Regista-te
+      </RouterLink>
+    </p>
   </AuthPanel>
 </template>

@@ -96,7 +96,7 @@ const STEP_MS = 230 // um lance simples
 const shown = ref([...props.board]) // tabuleiro desenhado
 const flying = ref(null) // { piece, sq, hop, ms }: a peça em movimento
 const taken = ref(new Set()) // capturadas já tiradas da casa
-const ghosts = ref([]) // capturadas a voar para o lado de quem as apanhou
+const ghosts = ref([]) // capturadas a sair do tabuleiro
 const landed = ref(null) // casa onde a peça acabou de pousar
 const promoted = ref(null) // casa onde a peça passou a dama
 const crowning = ref(null) // casa onde está a cair a segunda peça que faz a dama
@@ -116,40 +116,26 @@ function followsFrom(prev, next, move) {
   return sameBoard(expected, next)
 }
 
-// A peça capturada voa para as capturadas de quem a apanhou (data-tray na PlayerBar)
+// A peça capturada levanta e sai para o lado de quem a apanhou
 const CELL = (100 - 2 * FRAME_PERCENT) / 8
-const root = ref(null)
 let ghostId = 0
 function sendAway(sq, piece) {
   taken.value = new Set([...taken.value, sq])
   if (reducedMotion()) return
   const { x, y } = gridPos(sq)
-  const left = FRAME_PERCENT + x * CELL
-  const top = FRAME_PERCENT + y * CELL
-  // Sem barra (replay): sai pelo canto de cima ou de baixo
   const up = piece.toLowerCase() === (props.flipped ? 'b' : 'w')
-  let toLeft = 96 - CELL
-  let toTop = up ? -9 : 103
-  const tray = document.querySelector(`[data-tray="${piece.toLowerCase() === 'w' ? 'b' : 'w'}"]`)
-  const box = root.value?.getBoundingClientRect()
-  const r = tray?.getBoundingClientRect()
-  if (box?.width && r?.width) {
-    toLeft = ((r.right - 7 - box.left) / box.width) * 100 - CELL / 2
-    toTop = ((r.top + r.height / 2 - box.top) / box.width) * 100 - CELL / 2
-  }
   const ghost = {
     id: ++ghostId,
     piece,
     style: {
-      left: `${left}%`,
-      top: `${top}%`,
+      left: `${FRAME_PERCENT + x * CELL}%`,
+      top: `${FRAME_PERCENT + y * CELL}%`,
       width: `${CELL}%`,
-      '--tx': `${((toLeft - left) / CELL) * 100}%`,
-      '--ty': `${((toTop - top) / CELL) * 100}%`,
+      '--ty': up ? '-80%' : '80%',
     },
   }
   ghosts.value = [...ghosts.value, ghost]
-  setTimeout(() => (ghosts.value = ghosts.value.filter((g) => g.id !== ghost.id)), 700)
+  setTimeout(() => (ghosts.value = ghosts.value.filter((g) => g.id !== ghost.id)), 500)
 }
 
 function showNow(board) {
@@ -195,57 +181,70 @@ function arrange() {
   setTimeout(() => arriving.value === delays && (arriving.value = null), 1400)
 }
 
+// Os lances animam-se um de cada vez (o do bot espera que o nosso acabe);
+// com mais de um à espera (ex.: ao voltar a ligar), salta-se para a posição final
+let queue = Promise.resolve()
+let pending = 0
 watch(
   () => props.board,
-  async (next, prev) => {
+  (next, prev) => {
     // O servidor reenvia o estado sem lance novo (relógio, rating…): não interrompe a animação
     if (prev && sameBoard(prev, next)) return
     selected.value = null
     partialPath.value = []
-    const id = ++run
     const move = props.lastMove
-
-    // Lance arrastado por nós: a peça já está no sítio, só se confirma
-    if (held && sameMove(held, move)) {
-      clearTimeout(heldTimer)
-      held = null
-      showNow(next)
-      settle(move.to, prev?.[move.from], next[move.to])
-      return
-    }
-    held = null
-
-    if (!prev || !followsFrom(prev, next, move)) return showNow(next)
-    const piece = prev[move.from]
-    const capture = move.captured?.length > 0
-    if (reducedMotion()) {
-      playSound(capture ? 'capture' : 'move')
-      showNow(next)
-      return settle(move.to, piece, next[move.to])
-    }
-
-    // Salto a salto: a peça levanta, passa por cima e pousa; a capturada desaparece
-    const ms = capture ? HOP_MS : STEP_MS
-    const start = [...prev]
-    start[move.from] = null
-    shown.value = start
-    taken.value = new Set()
-    flying.value = { piece, sq: move.from, hop: 0, ms }
-    await nextFrame()
-    for (let i = 0; i < move.path.length; i++) {
-      if (id !== run) return
-      flying.value = { piece, sq: move.path[i], hop: i + 1, ms }
-      await sleep(ms)
-      if (id !== run) return
-      playSound(capture ? 'capture' : 'move')
-      if (move.captured?.[i]) sendAway(move.captured[i], prev[move.captured[i]])
-    }
-    await sleep(120)
-    if (id !== run) return
-    showNow(next)
-    settle(move.to, piece, next[move.to])
+    const id = run
+    pending++
+    queue = queue
+      .then(() => animate(next, prev, move, id))
+      .catch(() => {})
+      .finally(() => pending--)
   },
 )
+
+async function animate(next, prev, move, id) {
+  if (id !== run) return
+
+  // Lance arrastado por nós: a peça já está no sítio, só se confirma
+  if (held && sameMove(held, move)) {
+    clearTimeout(heldTimer)
+    held = null
+    showNow(next)
+    settle(move.to, prev?.[move.from], next[move.to])
+    return
+  }
+  held = null
+
+  if (!prev || !followsFrom(prev, next, move) || pending > 1) return showNow(next)
+  const piece = prev[move.from]
+  const capture = move.captured?.length > 0
+  if (reducedMotion()) {
+    playSound(capture ? 'capture' : 'move')
+    showNow(next)
+    return settle(move.to, piece, next[move.to])
+  }
+
+  // Salto a salto: a peça levanta, passa por cima e pousa; a capturada desaparece
+  const ms = capture ? HOP_MS : STEP_MS
+  const start = [...prev]
+  start[move.from] = null
+  shown.value = start
+  taken.value = new Set()
+  flying.value = { piece, sq: move.from, hop: 0, ms }
+  await nextFrame()
+  for (let i = 0; i < move.path.length; i++) {
+    if (id !== run) return
+    flying.value = { piece, sq: move.path[i], hop: i + 1, ms }
+    await sleep(ms)
+    if (id !== run) return
+    playSound(capture ? 'capture' : 'move')
+    if (move.captured?.[i]) sendAway(move.captured[i], prev[move.captured[i]])
+  }
+  await sleep(120)
+  if (id !== run) return
+  showNow(next)
+  settle(move.to, piece, next[move.to])
+}
 
 onUnmounted(() => {
   run++
@@ -368,13 +367,16 @@ function onPointerCancel() {
 function squareClass(cell) {
   if (!cell.sq) return ''
   const classes = []
-  if (selected.value === cell.sq) classes.push('shadow-[inset_0_0_0_3px_#7fb6e6]')
+  // Marcas em duas cores (clara com contorno escuro), para se verem em qualquer tabuleiro
+  if (selected.value === cell.sq)
+    classes.push('shadow-[inset_0_0_0_3px_#fffdf6,inset_0_0_0_4.5px_rgba(20,15,5,.6)]')
   else if (lastMoveSquares.value.has(cell.sq))
-    classes.push('shadow-[inset_0_0_0_3px_rgba(240,200,90,.65)]')
+    classes.push('shadow-[inset_0_0_0_3px_rgba(242,196,90,.9),inset_0_0_0_4.5px_rgba(20,15,5,.4)]')
   if (props.interactive && movablePieces.value.has(cell.sq) && partialPath.value.length === 0)
     classes.push('cursor-grab touch-none')
+  // Casas para onde se pode jogar: sombreadas, com a marca dourada por cima
   if (nextTargets.value.has(cell.sq) || finalTargets.value.has(cell.sq))
-    classes.push('cursor-pointer')
+    classes.push('cursor-pointer bg-[rgba(20,15,5,.3)]')
   return classes.join(' ')
 }
 </script>
@@ -382,7 +384,6 @@ function squareClass(cell) {
 <template>
   <!-- O desenho do tabuleiro (moldura e casas) por baixo; as casas do jogo, transparentes, por cima -->
   <div
-    ref="root"
     class="relative aspect-square w-full rounded-[5px] shadow-[0_14px_28px_rgba(60,35,15,.3)] select-none"
   >
     <div class="absolute inset-0" aria-hidden="true" v-html="background" />
@@ -405,7 +406,7 @@ function squareClass(cell) {
         >
           <span
             v-if="cell.sq"
-            class="pointer-events-none absolute top-px left-1 text-[9px]"
+            class="pointer-events-none absolute top-px left-1 text-[9px] [text-shadow:0_1px_1px_rgba(0,0,0,.55)]"
             :style="{ color: numberColor }"
           >
             {{ cell.sq }}
@@ -423,7 +424,7 @@ function squareClass(cell) {
               promoted === cell.sq ? 'piece-promoted' : '',
               arriving?.has(cell.sq) ? 'piece-arrive' : '',
               interactive && movablePieces.has(cell.sq) && !selected
-                ? 'ring-2 ring-sky-300 hover:-translate-y-0.5'
+                ? 'shadow-[0_0_0_2.5px_#f2c45a,0_0_0_4px_rgba(20,15,5,.55)] hover:-translate-y-0.5'
                 : '',
             ]"
             :style="
@@ -441,16 +442,16 @@ function squareClass(cell) {
 
           <div
             v-else-if="nextTargets.has(cell.sq)"
-            class="size-1/3 rounded-full bg-sky-400/70 animate-in zoom-in-50 duration-150"
+            class="size-[30%] rounded-full bg-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65)] animate-in zoom-in-50 duration-150"
           />
           <div
             v-else-if="finalTargets.has(cell.sq)"
-            class="size-1/2 rounded-full border-4 border-sky-400/70 animate-in zoom-in-50 duration-150"
+            class="size-1/2 rounded-full border-4 border-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65),inset_0_0_0_2px_rgba(20,15,5,.65)] animate-in zoom-in-50 duration-150"
           />
 
           <div
             v-if="partialPath.includes(cell.sq)"
-            class="pointer-events-none absolute size-1/4 rounded-full bg-sky-200"
+            class="pointer-events-none absolute size-1/5 rounded-full bg-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65)]"
           />
         </div>
       </template>
@@ -513,21 +514,18 @@ function squareClass(cell) {
   }
 }
 
-/* Peça capturada: levanta e voa para o lado de quem a apanhou */
+/* Peça capturada: levanta e sai para o lado de quem a apanhou */
 .piece-away {
-  animation: away 650ms cubic-bezier(0.45, 0, 0.55, 1) forwards;
+  animation: away 450ms ease-in forwards;
 }
 @keyframes away {
-  0% {
-    transform: translate(0, 0) scale(1);
-  }
-  30% {
-    transform: translate(calc(var(--tx) * 0.15), calc(var(--ty) * 0.15 - 25%)) scale(1.15);
-    filter: drop-shadow(0 12px 8px rgb(0 0 0 / 0.35));
+  35% {
+    transform: translateY(-20%) scale(1.12);
+    filter: drop-shadow(0 10px 6px rgb(0 0 0 / 0.3));
   }
   100% {
-    transform: translate(var(--tx), var(--ty)) scale(0.25);
-    opacity: 0.3;
+    transform: translateY(var(--ty)) scale(0.6);
+    opacity: 0;
   }
 }
 

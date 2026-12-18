@@ -1,17 +1,15 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
-import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import ChoiceGroup from '@/components/layout/ChoiceGroup.vue'
 import CoinIcon from '@/components/layout/CoinIcon.vue'
-import EmptyState from '@/components/layout/EmptyState.vue'
 import PageHeader from '@/components/layout/PageHeader.vue'
-import MiniBoard from '@/components/game/MiniBoard.vue'
+import CafeTable from '@/components/game/CafeTable.vue'
 import BotFace from '@/components/game/BotFace.vue'
-import { initialBoard } from '@/lib/replay'
+import { pieceSvg } from '@/lib/shop'
 import { useAuthStore } from '@/stores/auth'
 import { useSocketStore } from '@/stores/socket'
 import { useGameStore } from '@/stores/game'
@@ -53,8 +51,12 @@ watch(mode, (m) => {
   if (m === 'ranked' && !TIME_CONTROLS[timeIndex.value].value) timeIndex.value = 1
 })
 
+// Telemóvel: se ao entrar já há alguém à espera, as mesas livres vêm antes do formulário.
+// Fica decidido ao entrar, para o formulário não saltar quando alguém abre uma mesa
+const tablesFirst = ref(false)
+
 onMounted(() => {
-  gameStore.joinLobby()
+  gameStore.joinLobby().then(() => (tablesFirst.value = gameStore.waitingGames.length > 0))
   settingsStore.load().catch(() => {})
   // Saldo e rating atualizados (podem ter mudado no último jogo)
   if (authStore.isLoggedIn) authStore.fetchUser().catch(() => {})
@@ -138,7 +140,13 @@ const tableMeta = (g) =>
     .filter(Boolean)
     .join(' · ')
 
-const START = initialBoard()
+// Quem não se pode sentar numa mesa, e porquê
+function sitBlock(g) {
+  if (!myName.value) return 'Escolhe um nome para te sentares'
+  if (g.mode === 'ranked' && !loggedUser.value) return 'Só com sessão iniciada'
+  return ''
+}
+const myPiece = (c) => pieceSvg(authStore.user?.custom?.pieces ?? 'classicas', c)
 const pieceClass = (c) =>
   c === 'w'
     ? 'bg-[radial-gradient(circle_at_35%_30%,#fffdf6,#e6d8b8)] shadow-[0_1px_0_#b39d73]'
@@ -163,131 +171,137 @@ const pieceClass = (c) =>
     {{ gameStore.error }}
   </p>
 
-  <div class="grid grid-cols-1 items-start gap-6 md:grid-cols-[19rem_minmax(0,1fr)]">
+  <!-- No telemóvel é uma coluna só (tablesFirst põe as mesas livres antes do formulário) -->
+  <div
+    class="flex flex-col gap-8 md:grid md:grid-cols-[19rem_minmax(0,1fr)] md:items-start md:gap-6"
+  >
     <!-- Abrir mesa (ou escolher um nome de convidado) -->
     <Card class="gap-0 overflow-hidden py-0">
       <div class="azulejos h-14 border-b-[3px] border-primary" />
-      <div v-if="!myName" class="space-y-3 p-4">
-        <h2 class="text-xl font-bold">Quem és?</h2>
-        <p class="text-sm text-muted-foreground">
-          <RouterLink to="/login" class="font-semibold text-primary hover:underline"
-            >Inicia sessão</RouterLink
-          >
-          para jogos competitivos, ou joga em modo casual como convidado.
-        </p>
-        <form class="flex gap-2" @submit.prevent="playAsGuest">
-          <Input v-model="guestInput" placeholder="Nome de convidado" maxlength="20" />
-          <Button type="submit">Entrar</Button>
-        </form>
+      <div v-if="!myName">
+        <h2 class="ficha-titulo">Quem és?</h2>
+        <div class="space-y-3 p-4">
+          <p class="text-sm text-muted-foreground">
+            <RouterLink to="/login" class="font-semibold text-primary hover:underline"
+              >Inicia sessão</RouterLink
+            >
+            para jogos competitivos, ou joga em modo casual como convidado.
+          </p>
+          <form class="flex gap-2" @submit.prevent="playAsGuest">
+            <Input v-model="guestInput" placeholder="Nome de convidado" maxlength="20" />
+            <Button type="submit">Entrar</Button>
+          </form>
+        </div>
       </div>
 
-      <form v-else class="space-y-4 p-4" @submit.prevent="createGame">
-        <div>
-          <h2 class="flex items-center gap-2 text-xl font-bold">
-            Abrir mesa
-            <Badge v-if="!loggedUser" variant="secondary">Convidado</Badge>
-          </h2>
-          <!-- O convidado não tem o nome na barra de cima -->
-          <p v-if="!loggedUser" class="text-sm text-muted-foreground">{{ myName }}</p>
+      <form v-else @submit.prevent="createGame">
+        <!-- O convidado não tem o nome na barra de cima -->
+        <div class="ficha-titulo flex items-baseline justify-between gap-3">
+          <h2 class="shrink-0">Abrir mesa</h2>
+          <span v-if="!loggedUser" class="min-w-0 truncate text-xs text-muted-foreground">
+            convidado · {{ myName }}
+          </span>
         </div>
-
-        <div class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Modo</p>
-          <ChoiceGroup v-model="mode" :options="modeOptions" label="Modo" />
-          <p
-            v-if="mode === 'ranked' && settings"
-            class="flex gap-2 rounded-md bg-gold/15 px-3 py-2 text-sm text-ink-soft"
-          >
-            <CoinIcon class="mt-0.5" />
-            <span>
-              Inscrição de {{ settings.ranked_entry_fee }} {{ settings.currency }}. Quem ganha leva
-              {{ settings.ranked_prize }}; no empate a inscrição é devolvida. Conta para o rating.
-            </span>
-          </p>
-          <p v-if="rankedBlocked" class="text-sm text-destructive">
-            A plataforma está em manutenção: os jogos competitivos voltam em breve.
-          </p>
-          <p v-if="cannotPayRanked" class="text-sm text-destructive">
-            Saldo insuficiente.
-            <RouterLink to="/wallet" class="font-semibold underline"
-              >Comprar {{ settings.currency }}</RouterLink
+        <div class="space-y-4 p-4">
+          <div class="space-y-1.5">
+            <p class="rotulo">Modo</p>
+            <ChoiceGroup v-model="mode" :options="modeOptions" label="Modo" />
+            <p
+              v-if="mode === 'ranked' && settings"
+              class="flex gap-2 rounded-md bg-gold/15 px-3 py-2 text-sm text-ink-soft"
             >
-          </p>
-        </div>
-
-        <div class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Jogar com</p>
-          <div role="radiogroup" aria-label="Jogar com" class="grid grid-cols-3 gap-2">
-            <button
-              v-for="c in COLORS"
-              :key="c.value"
-              type="button"
-              role="radio"
-              :aria-checked="color === c.value"
-              class="flex flex-col items-center gap-1.5 rounded-md border bg-white px-1 py-2.5 text-sm transition-colors"
-              :class="
-                color === c.value
-                  ? 'border-primary font-semibold text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
-                  : 'border-input text-ink-soft hover:bg-accent'
-              "
-              @click="color = c.value"
-            >
-              <span class="size-6 rounded-full" :class="pieceClass(c.piece)" />
-              {{ c.label }}
-            </button>
-          </div>
-        </div>
-
-        <div v-if="mode !== 'ranked'" class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Abertura</p>
-          <ChoiceGroup v-model="opening" :options="openingOptions" label="Abertura" />
-          <p v-if="opening !== 'free'" class="text-xs text-muted-foreground">
-            Os primeiros lances são sorteados da lista oficial da FPD.
-          </p>
-        </div>
-
-        <div v-if="mode === 'bot'" class="space-y-1.5">
-          <p class="text-[13px] font-semibold text-ink-soft">Nível do bot</p>
-          <ChoiceGroup v-model="botLevel" :options="levelOptions" label="Nível do bot" />
-          <div class="flex items-center gap-2.5 pt-1">
-            <BotFace
-              :level="Number(botLevel)"
-              class="size-10 shrink-0 rounded-[3px] border border-input bg-secondary"
-            />
-            <p class="text-sm">
-              <span class="font-semibold">{{ BOTS[botLevel - 1].name }}</span>
-              <span class="text-muted-foreground"> · {{ BOTS[botLevel - 1].level }}</span>
+              <CoinIcon class="mt-0.5" />
+              <span>
+                Inscrição de {{ settings.ranked_entry_fee }} {{ settings.currency }}. Quem ganha
+                leva {{ settings.ranked_prize }}; no empate a inscrição é devolvida. Conta para o
+                rating.
+              </span>
+            </p>
+            <p v-if="rankedBlocked" class="text-sm text-destructive">
+              A plataforma está em manutenção: os jogos competitivos voltam em breve.
+            </p>
+            <p v-if="cannotPayRanked" class="text-sm text-destructive">
+              Saldo insuficiente.
+              <RouterLink to="/wallet" class="font-semibold underline"
+                >Comprar {{ settings.currency }}</RouterLink
+              >
             </p>
           </div>
-        </div>
 
-        <template v-else>
           <div class="space-y-1.5">
-            <p class="text-[13px] font-semibold text-ink-soft">Ritmo</p>
-            <ChoiceGroup v-model="timeIndex" :options="timeOptions" label="Ritmo" />
-            <p class="text-xs text-muted-foreground">Minutos por jogador + segundos por lance</p>
+            <p class="rotulo">Jogar com</p>
+            <div role="radiogroup" aria-label="Jogar com" class="grid grid-cols-3 gap-2">
+              <button
+                v-for="c in COLORS"
+                :key="c.value"
+                type="button"
+                role="radio"
+                :aria-checked="color === c.value"
+                class="flex flex-col items-center gap-1.5 rounded-[2px] border bg-transparent px-1 py-2.5 text-sm transition-colors"
+                :class="
+                  color === c.value
+                    ? 'border-primary font-semibold text-primary shadow-[inset_0_0_0_1px_var(--primary)]'
+                    : 'border-dashed border-[#b3a588] text-ink-soft hover:text-primary'
+                "
+                @click="color = c.value"
+              >
+                <span class="size-6 rounded-full" :class="pieceClass(c.piece)" />
+                {{ c.label }}
+              </button>
+            </div>
           </div>
 
-          <label v-if="mode === 'casual'" class="flex items-center gap-2 text-sm">
-            <input v-model="isPublic" type="checkbox" class="size-4 accent-primary" />
-            Pública (outros podem assistir)
-          </label>
-        </template>
+          <div v-if="mode !== 'ranked'" class="space-y-1.5">
+            <p class="rotulo">Abertura</p>
+            <ChoiceGroup v-model="opening" :options="openingOptions" label="Abertura" />
+            <p v-if="opening !== 'free'" class="text-xs text-muted-foreground">
+              Os primeiros lances são sorteados da lista oficial da FPD.
+            </p>
+          </div>
 
-        <Button
-          type="submit"
-          size="lg"
-          class="w-full"
-          :disabled="busy || !socketStore.isConnected || cannotPayRanked || rankedBlocked"
-        >
-          Abrir mesa
-        </Button>
+          <div v-if="mode === 'bot'" class="space-y-1.5">
+            <p class="rotulo">Nível do bot</p>
+            <ChoiceGroup v-model="botLevel" :options="levelOptions" label="Nível do bot" />
+            <div class="flex items-center gap-2.5 pt-1">
+              <BotFace
+                :level="Number(botLevel)"
+                class="size-10 shrink-0 rounded-[3px] border border-input bg-secondary"
+              />
+              <p class="text-sm">
+                <span class="font-semibold">{{ BOTS[botLevel - 1].name }}</span>
+                <span class="text-muted-foreground"> · {{ BOTS[botLevel - 1].level }}</span>
+              </p>
+            </div>
+          </div>
+
+          <template v-else>
+            <div class="space-y-1.5">
+              <p class="rotulo">Ritmo</p>
+              <ChoiceGroup v-model="timeIndex" :options="timeOptions" label="Ritmo" />
+              <p class="text-xs text-muted-foreground">Minutos por jogador + segundos por lance</p>
+            </div>
+
+            <label v-if="mode === 'casual'" class="flex items-center gap-2 text-sm">
+              <input v-model="isPublic" type="checkbox" class="size-4 accent-primary" />
+              Pública (outros podem assistir)
+            </label>
+          </template>
+
+          <Button
+            type="submit"
+            size="lg"
+            class="w-full"
+            :disabled="busy || !socketStore.isConnected || cannotPayRanked || rankedBlocked"
+          >
+            Abrir mesa
+          </Button>
+        </div>
       </form>
     </Card>
 
-    <div class="space-y-8">
+    <div class="contents md:block md:space-y-8">
       <!-- Mesas livres: alguém sentado à espera de adversário -->
-      <section>
+      <section :class="{ 'max-md:order-first': tablesFirst }">
         <h2 class="mb-3 text-2xl font-bold">
           Mesas livres
           <span
@@ -296,97 +310,102 @@ const pieceClass = (c) =>
           >
             {{ gameStore.waitingGames.length }}
             {{ gameStore.waitingGames.length === 1 ? 'jogador à espera' : 'jogadores à espera' }}
+            · escolhe uma mesa para te sentares
           </span>
         </h2>
-        <EmptyState v-if="!gameStore.waitingGames.length" kind="mesa">
-          Não há mesas livres de momento. Abre uma!
-        </EmptyState>
+        <div
+          v-if="!gameStore.waitingGames.length"
+          class="flex flex-col items-center gap-2 py-4 text-center"
+        >
+          <CafeTable empty class="w-36" />
+          <p class="text-sm text-muted-foreground">Não há mesas livres de momento. Abre uma!</p>
+        </div>
         <TransitionGroup
           v-else
           name="mesa"
           tag="ul"
-          class="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2 xl:grid-cols-3"
+          class="mt-6 grid grid-cols-2 gap-x-2 gap-y-6 xl:grid-cols-3"
         >
-          <li v-for="g in gameStore.waitingGames" :key="g.id" class="flex flex-col items-center">
-            <span
-              class="relative z-10 -mb-3 flex max-w-full items-center gap-1.5 rounded-full border bg-card px-2.5 py-0.5 text-sm shadow-sm"
-            >
-              <span class="size-3.5 shrink-0 rounded-full" :class="pieceClass(seatedColor(g))" />
-              <b class="truncate">{{ playerName(seated(g)) }}</b>
-              <span v-if="seated(g)?.rating" class="text-xs text-muted-foreground">
-                {{ seated(g).rating }}
-              </span>
-            </span>
-            <!-- A mesa vista de cima, com o tabuleiro -->
-            <div
-              class="flex size-36 items-center justify-center rounded-full border-[6px] border-[#bdb3a0] bg-[radial-gradient(circle_at_40%_35%,#f7f3ea,#e4ddcf)] shadow-[0_6px_14px_rgba(60,45,20,.18)]"
-            >
-              <MiniBoard :board="g.opening ? null : START" class="w-20 rotate-[-8deg] shadow-md" />
-            </div>
-            <span
-              class="-mt-3 rounded-full border border-dashed border-[#bdb3a0] bg-background px-2.5 text-sm text-muted-foreground"
-            >
-              lugar livre · {{ freeSeat(g) }}
-            </span>
-            <p class="mt-2 text-center text-[13px] text-ink-soft">{{ tableMeta(g) }}</p>
-            <Button
-              size="sm"
-              class="mt-2"
-              :variant="g.mode === 'ranked' ? 'default' : 'outline'"
-              :disabled="!myName || (g.mode === 'ranked' && !loggedUser)"
+          <!-- A mesa é o botão: ao passar o rato, a cadeira livre é puxada para trás -->
+          <li v-for="g in gameStore.waitingGames" :key="g.id">
+            <button
+              type="button"
+              class="mesa-cafe"
+              :disabled="!!sitBlock(g)"
+              :aria-label="`Sentar à mesa de ${playerName(seated(g))}, lugar das ${freeSeat(g)}`"
               @click="openGame(g.id)"
             >
-              Sentar
-            </Button>
+              <CafeTable :pos="g.opening ? 'vazio' : 'inicio'" class="w-full max-w-56" />
+              <span class="mt-2.5 flex items-baseline gap-1.5 font-heading font-semibold">
+                <span class="size-4 self-center" v-html="myPiece(seatedColor(g))" />
+                {{ playerName(seated(g)) }}
+                <span
+                  v-if="seated(g)?.rating"
+                  class="font-sans text-xs font-normal text-muted-foreground"
+                >
+                  {{ seated(g).rating }}
+                </span>
+              </span>
+              <span class="text-[13px] text-muted-foreground">{{ tableMeta(g) }}</span>
+              <span v-if="sitBlock(g)" class="text-xs text-brick">{{ sitBlock(g) }}</span>
+            </button>
           </li>
         </TransitionGroup>
       </section>
 
       <!-- Jogos a decorrer -->
       <section>
-        <h2 class="mb-3 flex items-baseline gap-2 text-2xl font-bold">
+        <h2 class="mb-3 text-2xl font-bold">
           A decorrer
           <span
             v-if="gameStore.liveGames.length"
-            class="flex items-center gap-1.5 font-sans text-sm font-semibold text-brick"
+            class="ml-1 inline-flex items-center gap-1.5 font-sans text-sm font-semibold text-brick"
           >
             <span class="size-2 rounded-full bg-brick" />
             {{ gameStore.liveGames.length }}
             {{ gameStore.liveGames.length === 1 ? 'jogo ao vivo' : 'jogos ao vivo' }}
           </span>
+          <span
+            v-if="gameStore.liveGames.length"
+            class="font-sans text-sm font-normal text-muted-foreground"
+          >
+            · escolhe uma para assistir
+          </span>
         </h2>
-        <p v-if="!gameStore.liveGames.length" class="text-sm text-muted-foreground">
-          Ninguém está a jogar neste momento.
-        </p>
-        <Card v-else class="gap-0 py-0">
-          <TransitionGroup name="mesa" tag="ul" class="divide-y">
-            <li
-              v-for="g in gameStore.liveGames"
-              :key="g.id"
-              class="flex items-center gap-3 px-4 py-3"
+        <div
+          v-if="!gameStore.liveGames.length"
+          class="flex flex-col items-center gap-2 py-4 text-center"
+        >
+          <CafeTable empty class="w-36" />
+          <p class="text-sm text-muted-foreground">Ninguém está a jogar neste momento.</p>
+        </div>
+        <TransitionGroup
+          v-else
+          name="mesa"
+          tag="ul"
+          class="mt-4 grid grid-cols-2 gap-x-2 gap-y-5 sm:grid-cols-3 xl:grid-cols-4"
+        >
+          <!-- Ao passar o rato chega uma cadeira para quem vem ver -->
+          <li v-for="g in gameStore.liveGames" :key="g.id">
+            <button
+              type="button"
+              class="mesa-cafe"
+              :aria-label="`Assistir a ${playerName(g.players.w)} contra ${playerName(g.players.b)}`"
+              @click="openGame(g.id)"
             >
-              <div class="flex shrink-0 -space-x-1.5">
-                <span class="size-5 rounded-full" :class="pieceClass('w')" />
-                <span class="size-5 rounded-full" :class="pieceClass('b')" />
-              </div>
-              <div class="min-w-0 flex-1">
-                <p class="truncate">
-                  <b>{{ playerName(g.players.w) }}</b>
-                  <span class="text-muted-foreground"> contra </span>
-                  <b>{{ playerName(g.players.b) }}</b>
-                </p>
-                <p class="text-[13px] text-muted-foreground">
-                  {{ g.tournament ? g.tournament.name : MODE_LABELS[g.mode] }} ·
-                  {{ timeLabel(g.timeControl) }}
-                </p>
-              </div>
-              <span class="hidden text-[13px] text-muted-foreground sm:inline">
-                {{ g.spectators }} a ver
+              <CafeTable pos="meio" live class="w-full max-w-40" />
+              <span class="mt-1.5 text-center text-sm">
+                <b class="font-heading">{{ playerName(g.players.w) }}</b>
+                <span class="mx-1 text-xs text-muted-foreground">contra</span>
+                <b class="font-heading">{{ playerName(g.players.b) }}</b>
               </span>
-              <Button size="sm" variant="outline" @click="openGame(g.id)">Assistir</Button>
-            </li>
-          </TransitionGroup>
-        </Card>
+              <span class="text-[13px] text-muted-foreground">
+                {{ g.tournament ? g.tournament.name : MODE_LABELS[g.mode] }} ·
+                {{ timeLabel(g.timeControl) }} · {{ g.spectators }} a ver
+              </span>
+            </button>
+          </li>
+        </TransitionGroup>
       </section>
     </div>
   </div>

@@ -29,9 +29,6 @@ onMounted(() => nextTick(update))
   <section class="relative">
     <div v-if="label" class="relative h-0">
       <span class="rotulo font-hand">{{ label }}</span>
-      <span v-if="scroll && (canLeft || canRight)" class="dica font-hand">
-        arrasta para ver mais →
-      </span>
     </div>
     <div class="relative">
       <div
@@ -71,14 +68,6 @@ onMounted(() => nextTick(update))
   color: #3c4660;
   transform: rotate(-1.5deg);
   box-shadow: 0 2px 3px rgb(0 0 0 / 0.15);
-}
-.dica {
-  position: absolute;
-  right: 12px;
-  top: 8px;
-  z-index: 6;
-  font-size: 15px;
-  color: #6b7389;
 }
 .fila {
   display: flex;
@@ -133,6 +122,16 @@ onMounted(() => nextTick(update))
 }
 .seta:hover {
   background: #fff;
+}
+/* Telemóvel: menos margem, o artigo seguinte espreita */
+@media (max-width: 639px) {
+  .fila {
+    gap: 28px;
+    padding-inline: 16px;
+  }
+  .fila-scroll {
+    scroll-padding: 0 16px;
+  }
 }
 .tabua {
   height: 16px;
