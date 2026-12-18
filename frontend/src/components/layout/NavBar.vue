@@ -34,6 +34,7 @@ const links = computed(() => [
   { to: '/lobby', label: 'Jogar', also: '/game' },
   { to: '/tournaments', label: 'Torneios' },
   { to: '/ranking', label: 'Ranking' },
+  { to: '/rules', label: 'Regras' },
   ...(user.value?.type === 'P'
     ? [
         { to: '/history', label: 'Histórico' },
