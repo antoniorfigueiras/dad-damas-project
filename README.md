@@ -22,15 +22,43 @@ Plataforma online de Damas Portuguesas (regras da Federação Portuguesa de Dama
 
 ## Arranque rápido (local)
 
+Requisitos: **PHP 8.5 + Composer** e **Node.js 22.18+ / 24.12+**.
+
+1. **API** (`http://localhost:8000`):
 ```bash
-cd api && composer install && cp .env.example .env && php artisan key:generate && php artisan migrate --seed && php artisan serve
-cd websockets && npm install && cp .env.example .env && npm run dev
-cd frontend && npm install && npm run dev
+cd api
+composer install
+cp .env.example .env
+php artisan key:generate
+php artisan storage:link
+```
+Definir um valor qualquer para `WS_API_TOKEN` em `api/.env` e arrancar:
+```bash
+php artisan migrate --seed
+php artisan serve
 ```
 
-Definir o mesmo `WS_API_TOKEN` em `api/.env` e `websockets/.env`. Detalhes, testes e deploy em [`docs/guia.md`](docs/guia.md).
+2. **Servidor WebSocket** (`http://localhost:3000`):
+```bash
+cd websockets
+npm install
+cp .env.example .env
+```
+Colocar o **mesmo** `WS_API_TOKEN` em `websockets/.env` e arrancar:
+```bash
+npm run dev
+```
 
-Contas de teste (password `password`): `test@example.com` (a da apresentação, com 5000 Coroas), `second@example.com`, `player1@example.com`, `player2@example.com`. Para testar depressa: `teste1@example.com` a `teste4@example.com`, que no jogo têm botões para ganhar, perder ou empatar logo.
+3. **Frontend** (`http://localhost:5173`):
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Detalhes, testes e deploy em [`docs/guia.md`](docs/guia.md).
+
+Contas de teste (password `password`): `admin@example.com` (administrador), `test@example.com` (a da apresentação, com 5000 Coroas), `second@example.com`, `player1@example.com`, `player2@example.com`. Para testar depressa: `teste1@example.com` a `teste4@example.com`, que no jogo têm botões para ganhar, perder ou empatar logo.
 
 ## Sons
 
