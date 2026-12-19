@@ -818,8 +818,8 @@ export function boardSvg(boardId, { pieces = null, numbers = !!pieces } = {}) {
     ${frame}<g transform="translate(${FRAME} ${FRAME})">${cells}${b.overlay ?? ''}${gloss ? `<rect width="${B}" height="${B}" fill="url(#P-gl)"/>` : ''}${ps}</g></svg>`)
 }
 
-// Uma peça em SVG (w, W, b ou B), à medida do círculo; a sombra e a espessura saem para fora.
-// Guarda-se o desenho de cada uma, porque o jogo desenha muitas
+// Uma peça em SVG isolado (Blob URL em <img>) para o browser nunca perder gradientes/clipPaths
+// quando as peças se movem ou saem do DOM, e para a GPU reutilizar o desenho em cache
 const pieceCache = new Map()
 export function pieceSvg(piecesId, piece) {
   const key = `${piecesId}:${piece}`
@@ -827,9 +827,11 @@ export function pieceSvg(piecesId, piece) {
     const white = piece === 'w' || piece === 'W'
     const king = piece === 'W' || piece === 'B'
     const body = piecesById(piecesId).draw(28, 27, 20, white, king)
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0.5 0.5 55 55" width="110" height="110">${body}</svg>`
+    const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }))
     pieceCache.set(
       key,
-      `<svg viewBox="6 6 44 44" width="100%" height="100%" style="display:block;overflow:visible">${body}</svg>`,
+      `<img src="${url}" alt="" draggable="false" style="display:block;width:125%;height:125%;max-width:none;margin:-12.5%;pointer-events:none">`,
     )
   }
   return pieceCache.get(key)

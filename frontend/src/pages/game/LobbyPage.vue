@@ -158,6 +158,14 @@ const pieceClass = (c) =>
 <template>
   <PageHeader title="Sala de jogo" subtitle="Damas portuguesas" />
 
+  <div
+    v-if="gameStore.myActiveGame"
+    class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-md border border-primary/40 bg-primary/10 px-4 py-3 text-sm"
+  >
+    <span>Tens um jogo em curso.</span>
+    <Button size="sm" @click="openGame(gameStore.myActiveGame.id)">Voltar ao jogo</Button>
+  </div>
+
   <p
     v-if="socketStore.connectionLost"
     class="mb-4 rounded-md border border-brick/40 bg-brick/10 px-3 py-2 text-sm text-brick"

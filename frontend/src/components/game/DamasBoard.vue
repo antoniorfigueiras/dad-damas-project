@@ -1,7 +1,7 @@
 <script setup>
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { COORDS, squareAt } from '@/lib/board'
-import { FRAME_PERCENT, boardById, boardSvg, pieceSvg } from '@/lib/shop'
+import { FRAME_PERCENT, boardById, boardImage, pieceSvg } from '@/lib/shop'
 import { playSound } from '@/lib/sounds'
 import { useAuthStore } from '@/stores/auth'
 
@@ -21,7 +21,7 @@ const emit = defineEmits(['move'])
 const authStore = useAuthStore()
 const boardId = computed(() => authStore.user?.custom?.board ?? 'madeira')
 const piecesId = computed(() => authStore.user?.custom?.pieces ?? 'classicas')
-const background = computed(() => boardSvg(boardId.value))
+const background = computed(() => boardImage(boardId.value, null, 'vazio'))
 const numberColor = computed(() => boardById(boardId.value).num)
 const pieceArt = (p) => pieceSvg(piecesId.value, p)
 
@@ -341,7 +341,7 @@ function onPointerMove(e) {
   const rect = grid.value.getBoundingClientRect()
   drag.value = {
     sq: press.sq,
-    piece: shown.value[press.sq],
+    piece: shown.value[press.sq] ?? props.board[press.sq],
     x: ((e.clientX - rect.left) / rect.width) * 100,
     y: ((e.clientY - rect.top) / rect.height) * 100,
   }
@@ -386,7 +386,13 @@ function squareClass(cell) {
   <div
     class="relative aspect-square w-full rounded-[5px] shadow-[0_14px_28px_rgba(60,35,15,.3)] select-none"
   >
-    <div class="absolute inset-0" aria-hidden="true" v-html="background" />
+    <img
+      :src="background"
+      alt=""
+      aria-hidden="true"
+      draggable="false"
+      class="pointer-events-none absolute inset-0 size-full"
+    />
     <div
       ref="grid"
       class="absolute grid grid-cols-8 grid-rows-8 overflow-hidden"
@@ -430,22 +436,27 @@ function squareClass(cell) {
             :style="
               arriving?.has(cell.sq) ? { animationDelay: `${arriving.get(cell.sq)}ms` } : null
             "
-            v-html="pieceArt(crowning === cell.sq ? shown[cell.sq].toLowerCase() : shown[cell.sq])"
+            v-html="
+              pieceArt(
+                crowning === cell.sq ? shown[cell.sq].toLowerCase() : shown[cell.sq],
+                `sq${cell.sq}`,
+              )
+            "
           />
           <!-- A segunda peça a cair por cima, na promoção -->
           <div
             v-if="crowning === cell.sq && shown[cell.sq]"
             class="piece-crown-drop pointer-events-none absolute size-[78%] rounded-full"
             :style="{ animationDuration: `${CROWN_MS}ms` }"
-            v-html="pieceArt(shown[cell.sq].toLowerCase())"
+            v-html="pieceArt(shown[cell.sq].toLowerCase(), `cr${cell.sq}`)"
           />
 
           <div
-            v-else-if="nextTargets.has(cell.sq)"
+            v-if="!shown[cell.sq] && nextTargets.has(cell.sq)"
             class="size-[30%] rounded-full bg-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65)] animate-in zoom-in-50 duration-150"
           />
           <div
-            v-else-if="finalTargets.has(cell.sq)"
+            v-else-if="!shown[cell.sq] && finalTargets.has(cell.sq)"
             class="size-1/2 rounded-full border-4 border-[#f2c45a] shadow-[0_0_0_2px_rgba(20,15,5,.65),inset_0_0_0_2px_rgba(20,15,5,.65)] animate-in zoom-in-50 duration-150"
           />
 
@@ -470,7 +481,7 @@ function squareClass(cell) {
           class="size-[78%] rounded-full"
           :class="flying.hop ? 'piece-hop' : ''"
           :style="{ animationDuration: `${flying.ms}ms` }"
-          v-html="pieceArt(flying.piece)"
+          v-html="pieceArt(flying.piece, 'fly')"
         />
       </div>
 
@@ -480,7 +491,7 @@ function squareClass(cell) {
         class="pointer-events-none absolute z-20 flex size-[12.5%] -translate-x-1/2 -translate-y-1/2 items-center justify-center"
         :style="{ left: `${drag.x}%`, top: `${drag.y}%` }"
       >
-        <div class="size-[86%] rounded-full drop-shadow-xl" v-html="pieceArt(drag.piece)" />
+        <div class="size-[86%] rounded-full drop-shadow-xl" v-html="pieceArt(drag.piece, 'drag')" />
       </div>
     </div>
 
@@ -491,7 +502,7 @@ function squareClass(cell) {
       class="piece-away pointer-events-none absolute z-30 flex aspect-square items-center justify-center"
       :style="g.style"
     >
-      <div class="size-[78%] rounded-full" v-html="pieceArt(g.piece)" />
+      <div class="size-[78%] rounded-full" v-html="pieceArt(g.piece, `gh${g.id}`)" />
     </div>
   </div>
 </template>

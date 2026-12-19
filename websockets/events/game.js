@@ -370,14 +370,16 @@ function parseTimeControl(tc) {
 async function setupGame(socket, me, opts) {
   const mode = MODES.includes(opts.mode) ? opts.mode : 'casual';
   if (mode === 'ranked' && me.guest) return { ok: false, error: 'Jogos competitivos são apenas para utilizadores registados.' };
-  if (busyGames(me.key).length > 0) return { ok: false, error: 'Já estás num jogo em curso.' };
+  const active = busyGames(me.key)[0];
+  if (active) return { ok: false, error: 'Já estás num jogo em curso.', gameId: active.id };
 
   let ranked = null;
   if (mode === 'ranked') {
     ranked = await rankedCheck(me.id);
     if (!socket.connected) return { ok: false, error: 'Ligação perdida.' }; // fechou o separador enquanto esperava pela API
     if (!ranked.ok) return { ok: false, error: ranked.error };
-    if (busyGames(me.key).length > 0) return { ok: false, error: 'Já estás num jogo em curso.' };
+    const activeAfter = busyGames(me.key)[0];
+    if (activeAfter) return { ok: false, error: 'Já estás num jogo em curso.', gameId: activeAfter.id };
   }
 
   const color = opts.color === 'w' || opts.color === 'b' ? opts.color : Math.random() < 0.5 ? 'w' : 'b';
@@ -437,7 +439,9 @@ export const handleGameEvents = (ioServer, socket) => {
   socket.on('game:lobby', (_, ack) => {
     socket.join(LOBBY_ROOM);
     broadcastLobby();
-    reply(ack, { ok: true });
+    const me = identity(socket);
+    const active = me ? busyGames(me.key)[0] : null;
+    reply(ack, { ok: true, myGame: active ? summary(active) : null });
   });
 
   socket.on('game:lobby-leave', () => socket.leave(LOBBY_ROOM));
@@ -446,7 +450,7 @@ export const handleGameEvents = (ioServer, socket) => {
     const me = identity(socket);
     if (!me) return fail(ack, 'Inicia sessão ou escolhe um nome de convidado primeiro.');
     const res = await setupGame(socket, me, { ...opts, openingNumber: null, invited: null });
-    if (!res.ok) return fail(ack, res.error);
+    if (!res.ok) return reply(ack, { ok: false, error: res.error, gameId: res.gameId });
     reply(ack, { ok: true, gameId: res.game.id, color: res.color });
   });
 

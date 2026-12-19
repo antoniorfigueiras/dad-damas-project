@@ -26,6 +26,7 @@ export const useGameStore = defineStore('game', () => {
 
   // Lobby
   const lobbyGames = ref([])
+  const myActiveGame = ref(null)
   const inLobby = ref(false)
 
   // Jogo ativo
@@ -68,7 +69,8 @@ export const useGameStore = defineStore('game', () => {
   async function joinLobby() {
     inLobby.value = true
     await restoreGuest()
-    await emitAck('game:lobby')
+    const res = await emitAck('game:lobby')
+    myActiveGame.value = res.ok ? (res.myGame ?? null) : null
   }
 
   function leaveLobby() {
@@ -79,7 +81,10 @@ export const useGameStore = defineStore('game', () => {
   async function createGame(options) {
     error.value = ''
     const res = await emitAck('game:create', options)
-    if (!res.ok) error.value = res.error
+    if (!res.ok) {
+      error.value = res.error
+      if (res.gameId) myActiveGame.value = { id: res.gameId }
+    }
     return res
   }
 
@@ -283,6 +288,7 @@ export const useGameStore = defineStore('game', () => {
   return {
     guestName,
     lobbyGames,
+    myActiveGame,
     waitingGames,
     liveGames,
     game,
